@@ -1,0 +1,8 @@
+{
+  "name": "slides-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks slide decks in headless Chrome: JS errors, overflow, every visualization frame.",
+  "scripts": { "check": "node check.mjs" },
+  "devDependencies": { "puppeteer-core": "^23.0.0" }
+}

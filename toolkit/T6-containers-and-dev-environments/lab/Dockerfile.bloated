@@ -1,0 +1,15 @@
+# A deliberately bad Dockerfile, of the kind an AI often produces on the first try.
+# It works. Your job is to find everything wrong with it (see TASKS.md).
+FROM python:latest
+
+RUN apt-get update
+RUN apt-get install -y build-essential vim curl git
+
+WORKDIR /app
+COPY . .
+
+ENV SECRET_KEY=dev-secret-123
+RUN pip install -r app/requirements.txt
+
+EXPOSE 8080
+CMD python app/app.py

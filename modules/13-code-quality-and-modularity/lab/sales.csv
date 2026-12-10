@@ -1,0 +1,10 @@
+event_id,event_name,ticket_price,quantity,status,buyer_email
+E2,Jazz Night,45.00,2,paid,ana@example.com
+E1,Robotics Expo,12.50,4,paid,ben@example.com
+E1,Robotics Expo,12.50,1,refunded,ben@example.com
+E2,Jazz Night,45.00,3,paid,cai@example.com
+E3,Poetry Slam,0.00,10,comp,staff@example.com
+E2,Jazz Night,45.00,1,paid,ana@example.com
+E1,Robotics Expo,abc,1,paid,dee@example.com
+E4,Film Club,8.00,1,pending,eve@example.com
+E1,Robotics Expo,12.50,2

@@ -7,15 +7,17 @@
 
 ## Why this matters
 
-Two customers click "Buy" on the last concert ticket within the same 10 milliseconds. Both see "Success!" One of them is going to have a very bad evening. Two bank transfers between the same accounts in opposite directions freeze forever. A counter of page views is always a little too low, and nobody knows why.
+Two customers click "Buy" on the last concert ticket within the same 10 milliseconds (a millisecond is a thousandth of a second). Both see "Success!" One of them is going to have a very bad evening. Two bank transfers between the same accounts in opposite directions freeze forever. A counter of page views is always a little too low, and nobody knows why.
+
+**Concurrency** means a program doing several things during overlapping periods of time. Two words you'll see constantly: a **thread** is an independent line of execution inside a program (several threads can run in one program and share its memory), and a **process** is a running program with its own private memory (Module 10). **Shared state** is data that more than one thread or process can read and change.
 
 These are **concurrency bugs**, and they have three properties that make them the most dangerous class of AI-generated defects:
 
 1. **They pass tests.** A race might occur once in 10,000 runs, and unit tests run each path once.
-2. **They're invisible when reading code line by line.** Each line is correct. The bug is in how lines from *different* executions interleave.
-3. **AI models write sequential-looking code by default.** Ask for "a function to book a seat" and you get *check if available → mark as booked*, which is a textbook race the moment two requests run at once, as every web server does.
+2. **They're invisible when reading code line by line** (code is plain text; each line is read and run in order, but separate executions of the same code can run between each other's lines). Each line is correct. The bug is in how lines from *different* executions interleave.
+3. **AI models write sequential-looking code by default.** Ask for "a function to book a seat" and you get *check if available → mark as booked*, which is a textbook race the moment two requests run at once, as every web server (a program that answers requests from browsers and other programs over the network; Module 12) does.
 
-This module teaches you to see interleavings, to know which tools prevent which bugs, and to *test* for races rather than hope. It's the direct foundation for Project 2, a ticketing service that must never double-book.
+This module teaches you to see interleavings, to know which tools prevent which bugs, and to *test* for races rather than hope. It's the direct foundation for Project 2, a ticketing service (a program that sells tickets) that must never double-book.
 
 ## Learning objectives
 
@@ -26,15 +28,15 @@ After this module, students can:
 - **Explain** atomicity and use locks to protect critical sections correctly.
 - **Explain** the four conditions for deadlock and prevent deadlock with lock ordering and timeouts.
 - **Apply** safe patterns: immutable data, message passing with queues, thread-safe structures, and confinement.
-- **Explain** Python's GIL and choose threads, processes, or `asyncio` for a given workload.
-- **Recognize** races *across processes and machines* and fix them with database-level atomicity (conditional updates, transactions, constraints).
+- **Explain** Python's GIL (Global Interpreter Lock, defined in section 7) and choose threads, processes, or `asyncio` (Python's built-in toolkit for running many waiting tasks on one thread) for a given workload.
+- **Recognize** races *across processes and machines* and fix them with database-level atomicity (all-or-nothing operations; conditional updates, transactions, constraints, each defined in section 8).
 - **Design** tests that reliably expose races.
 
 ## Core concepts
 
 ### 1. Concurrency vs. parallelism
 
-- **Concurrency:** multiple tasks *in progress* over the same period, possibly interleaved on one core. It's about structure: dealing with many things at once.
+- **Concurrency:** multiple tasks *in progress* over the same period, possibly interleaved on one core (**core**: one independent processing unit of the CPU, the chip that executes instructions). It's about structure: dealing with many things at once.
 - **Parallelism:** multiple tasks *executing at the same instant* on multiple cores. It's about speed.
 
 A web server handling 1,000 open connections on one core is concurrent but not parallel. A video encoder using 8 cores is parallel.
@@ -43,15 +45,15 @@ Units of concurrency:
 
 | Unit | Memory | Switch cost | Typical use |
 |---|---|---|---|
-| **Process** | Separate address space (isolated) | Highest | Isolation, true parallelism in Python, multiple web workers |
+| **Process** | Separate address space (its own private memory; isolated) | Highest | Isolation, true parallelism in Python, multiple web workers |
 | **Thread** | Shared address space within a process | Medium | Concurrent I/O; parallel CPU work in most languages |
-| **Async task / coroutine** | Shared, cooperatively scheduled on one thread | Lowest | Thousands of concurrent network operations |
+| **Async task / coroutine** (a function that can pause and let others run) | Shared, cooperatively scheduled on one thread (each task voluntarily pauses) | Lowest | Thousands of concurrent network operations |
 
 **Shared memory is what makes threads both useful and dangerous.**
 
 ### 2. Interleavings: the mental model
 
-The scheduler can pause a thread between *any* two machine-level steps and run another. Even `count += 1` is not one step. It's three:
+The **scheduler** (the part of the OS that decides which thread runs when; Module 10) can pause a thread between *any* two machine-level steps and run another. An **interleaving** is one particular order in which the steps of several threads get mixed together. Even `count += 1` ("add 1 to `count`") is not one step. It's three, using a **register** (a tiny scratch slot inside the CPU):
 
 ```
 read count      → register
@@ -74,7 +76,7 @@ This is a **lost update**. To reason about concurrent code, ask: **"What if anot
 
 ### 3. Race condition patterns
 
-A **race condition** is when correctness depends on timing. Three patterns cover most real bugs:
+A **race condition** is when the result depends on the exact timing of independent threads (they "race" to get there first). Three patterns cover most real bugs:
 
 **(a) Read-modify-write** (lost update): `counter += 1`, `balance = balance - amount`, `cache[k] = cache.get(k, 0) + 1`.
 
@@ -91,11 +93,11 @@ def book_seat(seat):
 
 Also: `if not os.path.exists(p): create(p)`, `if key not in cache: cache[key] = compute()`, and "if the username isn't taken, insert it."
 
-**(c) Publication before initialization:** another thread sees an object before it's fully set up, such as a half-built config.
+**(c) Publication before initialization:** another thread sees an object before it's fully set up (initialized), such as a half-built config (a settings object).
 
 ### 4. Atomicity and locks
 
-An operation is **atomic** if no other thread can observe it half done. We make a sequence of steps atomic by protecting it with a **lock** (mutex): only one thread can hold the lock at a time, and the others wait.
+An operation is **atomic** if no other thread can observe it half done. We make a sequence of steps atomic by protecting it with a **lock** (also called a **mutex**, short for "mutual exclusion"): only one thread can hold the lock at a time, and the others wait. The protected code is a **critical section**.
 
 ```python
 import threading
@@ -117,11 +119,11 @@ Rules for using locks correctly:
 3. **Keep critical sections short.** Never do slow I/O (network calls, sleeps) while holding a lock if you can avoid it, because everyone else waits.
 4. **Use `with lock:`** so the lock is released on exceptions.
 
-Locks trade correctness for throughput. A single global lock is correct but can serialize your whole program. Finer-grained locks (one per seat, per account) allow more parallelism but invite deadlock.
+Locks trade throughput (work done per second) for correctness. A single global lock is correct but can serialize your whole program. Finer-grained locks (one per seat, per account) allow more parallelism but invite deadlock.
 
 ### 5. Deadlock, livelock, starvation
 
-**Deadlock:** threads wait for each other forever.
+**Deadlock:** threads wait for each other forever (like two cars each blocking the other at a narrow bridge).
 
 ```python
 def transfer(a, b, amount):
@@ -133,30 +135,30 @@ def transfer(a, b, amount):
 
 Thread 1 holds x's lock and waits for y's. Thread 2 holds y's lock and waits for x's. Neither ever proceeds.
 
-Deadlock requires **all four** (Coffman) conditions:
+Deadlock requires **all four** (Coffman, after the researcher who described them) conditions:
 
 1. **Mutual exclusion:** resources are held exclusively.
 2. **Hold and wait:** a thread holds one resource while waiting for another.
-3. **No preemption:** resources can't be taken away.
+3. **No preemption:** resources can't be forcibly taken away from the thread holding them.
 4. **Circular wait:** a cycle of threads each waiting for the next.
 
 Break any one to prevent it. In practice:
 
 - **Lock ordering** (breaks circular wait): always acquire locks in a global order, e.g., by account ID: `first, second = sorted([a, b], key=lambda acct: acct.id)`.
-- **Timeouts** (breaks hold-and-wait): `lock.acquire(timeout=1)`, then back off and retry.
+- **Timeouts** (breaks hold-and-wait): `lock.acquire(timeout=1)` (give up waiting after 1 second), then release what you hold, back off (wait a bit), and retry.
 - **Coarser locking:** one lock for the whole operation.
 
-**Livelock:** threads keep reacting to each other and make no progress, like two people repeatedly stepping aside the same way in a hallway. Fix it with randomized backoff. **Starvation:** one thread never gets the resource because others keep winning.
+**Livelock:** threads keep reacting to each other and make no progress, like two people repeatedly stepping aside the same way in a hallway. Fix it with randomized backoff. **Starvation:** one thread never gets the resource because others keep winning (a never-ending line-cutter problem).
 
 ### 6. Safer patterns: avoid sharing mutable state
 
 The best lock is the one you don't need:
 
-- **Immutability:** data that never changes can be shared freely. Use frozen dataclasses and tuples.
+- **Immutability:** data that never changes can be shared freely. Use frozen dataclasses (Python classes whose fields can't be changed after creation) and tuples (fixed lists).
 - **Confinement:** each piece of state is owned by exactly one thread or task.
-- **Message passing:** threads communicate by sending messages through a thread-safe **queue** instead of sharing objects ("don't communicate by sharing memory; share memory by communicating"). Python's `queue.Queue` is thread-safe.
+- **Message passing:** threads communicate by sending messages through a thread-safe **queue** (a first-in, first-out waiting line of items; "thread-safe" means safe for several threads to use at once) instead of sharing objects ("don't communicate by sharing memory; share memory by communicating"). Python's `queue.Queue` is thread-safe.
 
-**Producer/consumer** with a bounded queue:
+**Producer/consumer** (one side creates work items, the other side processes them) with a bounded queue (one with a maximum size):
 
 ```python
 import queue, threading
@@ -173,18 +175,18 @@ def consumer():
         handle(item)
 ```
 
-The bounded queue provides **backpressure**: a fast producer can't exhaust memory (Modules 19 and 24). With multiple consumers, send one sentinel per consumer.
+The bounded queue provides **backpressure**: a fast producer can't exhaust memory (Modules 19 and 24). The `None` item is a **sentinel**, a special marker value meaning "no more work". With multiple consumers, send one sentinel per consumer.
 
 ### 7. Python specifics: the GIL, threads, processes, asyncio
 
-CPython has a **Global Interpreter Lock (GIL)**: only one thread executes Python bytecode at a time. Consequences:
+CPython (the standard Python implementation) has a **Global Interpreter Lock (GIL)**: only one thread executes Python bytecode (Python's compiled instructions; Module 09) at a time. Consequences:
 
-- **Threads don't speed up CPU-bound pure-Python code.** Use `multiprocessing` / `ProcessPoolExecutor`, or libraries that release the GIL (NumPy, many C extensions).
-- **Threads do help I/O-bound work.** The GIL is released while waiting on network or disk.
+- **Threads don't speed up CPU-bound pure-Python code.** Use `multiprocessing` / `ProcessPoolExecutor` (a pool of worker processes), or libraries that release the GIL (NumPy, a fast numeric library, and many C extensions, i.e. modules written in the C language).
+- **Threads do help I/O-bound work.** The GIL is released while waiting on network or disk (**I/O**, input/output).
 - **The GIL does not make your code thread-safe.** Thread switches can still happen between the bytecodes of `count += 1`. Races are rarer in modern CPython, which makes them *harder* to catch, not absent.
-- Python 3.13+ offers an experimental **free-threaded** build without the GIL. In that build, races in code that "always worked" can start appearing more often.
+- Python 3.13+ offers an experimental **free-threaded** build (a special version) without the GIL. In that build, races in code that "always worked" can start appearing more often.
 
-**`asyncio`** runs many coroutines on one thread. A coroutine runs until it hits `await`, then yields to the event loop.
+**`asyncio`** runs many coroutines on one thread. A coroutine runs until it hits `await` (a marker meaning "I'm waiting for something; let others run"), then yields to the **event loop** (the scheduler that decides which task runs next).
 
 ```python
 async def fetch_all(urls):
@@ -195,7 +197,7 @@ async def fetch_all(urls):
 Two key facts:
 
 1. **Races can still happen across `await` points.** Check-then-act with an `await` in between is a race: `if not await cache.has(k): await cache.set(k, ...)`.
-2. **Never block the event loop.** Calling a blocking function (`time.sleep`, `requests.get`, a heavy CPU loop, a synchronous DB driver) inside `async def` freezes *every* task. Use async libraries, or `await asyncio.to_thread(blocking_fn)`.
+2. **Never block the event loop.** Calling a blocking function (one that sits and waits without yielding) (`time.sleep`, `requests.get`, a heavy CPU loop, a synchronous DB driver) inside `async def` freezes *every* task. Use async libraries, or `await asyncio.to_thread(blocking_fn)`.
 
 Choosing:
 
@@ -208,11 +210,11 @@ Choosing:
 
 ### 8. Races beyond one process: the ones that matter most in web services
 
-A production web service usually runs **many processes on many machines**. A `threading.Lock` only protects one process. Two requests for the same seat can hit two different servers, and **your in-memory lock does nothing**.
+A production web service usually runs **many processes on many machines**. A `threading.Lock` only protects one process (**database**: a separate program that stores data and lets many clients read and change it safely; Module 15). Two requests for the same seat can hit two different servers, and **your in-memory lock does nothing**.
 
 The shared state lives in the database, so atomicity must be enforced *there* (Module 15 goes deeper):
 
-**Atomic conditional update:** make the check and the act a single statement.
+**Atomic conditional update:** make the check and the act a single statement. The snippets below are **SQL**, the language databases understand: `UPDATE` changes rows in a table, `SET` says what to change, `WHERE` picks which rows.
 
 ```sql
 UPDATE seats
@@ -221,20 +223,20 @@ WHERE id = :seat_id AND status = 'available';
 -- then check the affected row count: 1 = you got it, 0 = someone else did
 ```
 
-**Uniqueness constraints:** let the database reject duplicates instead of checking first.
+**Uniqueness constraints:** a rule the database enforces. Let it reject duplicates instead of checking first.
 
 ```sql
 CREATE UNIQUE INDEX one_booking_per_seat ON bookings(event_id, seat_id);
--- INSERT fails with a constraint violation if the seat is already booked
+-- INSERT (add a new row) fails with a constraint violation if the seat is already booked
 ```
 
-**Row locks inside a transaction:** `SELECT ... FOR UPDATE` locks the row until commit.
+**Row locks inside a transaction:** a **transaction** groups several statements so they succeed or fail together, ending with a **commit** (make permanent). `SELECT ... FOR UPDATE` (read a row and lock it) locks the row until commit.
 
-**Optimistic concurrency:** keep a `version` column and update with `WHERE id = :id AND version = :seen_version`. If 0 rows change, someone else won: reload and retry.
+**Optimistic concurrency:** (assume conflicts are rare and detect them afterward) keep a `version` column and update with `WHERE id = :id AND version = :seen_version`. If 0 rows change, someone else won: reload and retry.
 
 **Atomic increments:** `UPDATE counters SET n = n + 1 WHERE id = :id`, never read-then-write in application code.
 
-**Idempotency:** retries and double-clicks mean the same request can arrive twice. Idempotency keys (Module 16) make "do it twice" equal "do it once".
+**Idempotency** (doing it twice has the same effect as doing it once): retries and double-clicks mean the same request can arrive twice. Idempotency keys (Module 16) make "do it twice" equal "do it once".
 
 Rule of thumb: **if correctness depends on state shared across requests, the database (or another single authority) must enforce it atomically.** Application-level checks are for nice error messages, not for correctness.
 
@@ -242,19 +244,19 @@ Rule of thumb: **if correctness depends on state shared across requests, the dat
 
 Races are probabilistic. If a race window is open 0.1% of the time per request, the chance of hitting it at least once in n concurrent attempts is 1 − (0.999)ⁿ. For n = 100 that's about 10%. For n = 5,000 it's about 99%. So:
 
-- **Stress tests:** run many threads or processes hammering the same resource. Assert invariants afterwards (exactly one booking per seat, total balance unchanged).
+- **Stress tests:** run many threads or processes hammering the same resource (**invariant**: a fact that must always be true, such as "total money never changes"). Assert invariants afterwards (exactly one booking per seat, total balance unchanged).
 - **Widen the window:** inject `time.sleep(0.001)` between the check and the act (in test builds or via a hook). A race that occurs once in 10,000 runs then happens almost every run. The lab code does exactly this.
 - **Use barriers to start threads together** (`threading.Barrier`) so they collide.
-- **Test at the right layer:** for web services, fire concurrent HTTP requests at a real running server and database, not just function calls.
-- **Tools:** ThreadSanitizer (C/C++/Go/Rust), Go's `-race` flag, and deterministic-simulation testing frameworks. In Python, mostly stress plus invariant checks.
+- **Test at the right layer:** for web services, fire concurrent HTTP requests (messages sent to a server over the web; Module 12) at a real running server and database, not just function calls.
+- **Tools:** ThreadSanitizer (a tool that detects unsynchronized memory access in C/C++/Go/Rust), Go's `-race` flag, and deterministic-simulation testing frameworks (which replay thread timing in a controlled, repeatable way). In Python, mostly stress plus invariant checks.
 - **Invariants over outputs:** you often can't predict *which* request wins, but you can assert that *exactly one* did.
 
 ## What we skip (and why)
 
-- **Implementing locks, semaphores, and condition variables from atomic instructions.** You use the library versions.
-- **Lock-free and wait-free data structures, memory models, and memory barriers.** Specialist territory; high-level languages and libraries hide them. Know that "lock-free" code is extremely hard to get right and should be treated with suspicion in review.
+- **Implementing locks, semaphores (counters that limit how many threads enter), and condition variables (a way to wait until something changes) from atomic instructions.** You use the library versions.
+- **Lock-free and wait-free data structures (designs that avoid locks), memory models, and memory barriers.** Specialist territory; high-level languages and libraries hide them. Know that "lock-free" code is extremely hard to get right and should be treated with suspicion in review.
 - **Classic puzzles** (dining philosophers, sleeping barber) beyond the deadlock conditions they illustrate.
-- **GPU programming and SIMD.** Elective material.
+- **GPU programming and SIMD** (graphics-chip and single-instruction-many-data parallelism). Elective material.
 - **Distributed consensus.** Introduced conceptually in Module 24.
 
 ## How AI gets this wrong
@@ -299,14 +301,14 @@ Races are probabilistic. If a race window is open 0.1% of the time per request, 
 ### Lab 11.3: The double-booking hunt (preparation for P2)
 
 - **Goal:** Find a cross-request race in an AI-generated web endpoint and fix it at the database level.
-- **Setup:** Largest model with Aider; Python with `fastapi`, `uvicorn`, and `httpx`; SQLite (or Postgres in Docker if you've set it up).
+- **Setup:** Largest model with Aider (a command-line AI coding assistant); Python with `fastapi` (a web framework), `uvicorn` (a server that runs it), and `httpx` (an HTTP client library); SQLite (a small file-based database) or Postgres (a larger database server) in Docker (a tool for running programs in containers; Module 10) if you've set it up.
 - **Steps:**
   1. In a new repo, prompt: `"Create a FastAPI app with SQLite storing seats (id, status). Add POST /seats/{id}/book which books the seat if available and returns 200, or 409 if already booked. Seed 10 available seats."`
   2. Review the handler. Mark the check and the act.
-  3. Write a script that fires 50 concurrent `POST /seats/1/book` requests with `httpx.AsyncClient` and counts the 200s. Run the server with multiple workers (`uvicorn app:app --workers 4`). Run the script several times. If you never see more than one success, add `time.sleep(0.01)` between the check and the act in the handler and try again. Then remove it after the fix.
+  3. Write a script that fires 50 concurrent `POST /seats/1/book` requests with `httpx.AsyncClient` and counts the 200s. Run the server with multiple workers (`uvicorn app:app --workers 4` starts four separate processes, each able to handle requests). Run the script several times. If you never see more than one success, add `time.sleep(0.01)` between the check and the act in the handler and try again. Then remove it after the fix.
   4. Fix it with a single conditional `UPDATE ... WHERE status = 'available'` and check the row count. Re-run the stress test (with the artificial sleep re-added to prove it's fixed).
   5. Explain why a `threading.Lock` in the handler would *not* fix the bug with `--workers 4`.
-- **What to look for:** ORM code that loads the object, checks a field, and saves it; SQLite "database is locked" errors under concurrency (a separate issue: note it and how you handled it).
+- **What to look for:** ORM (object-relational mapper, a library that lets you treat database rows as Python objects) code that loads the object, checks a field, and saves it; SQLite "database is locked" errors under concurrency (a separate issue: note it and how you handled it).
 - **Deliverable:** Original handler, stress-test results before and after, the fix, and the explanation from step 5.
 
 ## Review checklist

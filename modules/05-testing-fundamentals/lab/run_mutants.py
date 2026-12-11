@@ -1,9 +1,11 @@
 """A tiny mutation tester for shipping.py (Lab 5.2).
 
-Each mutant is a small deliberate bug. For each one, this script copies the lab
+A "mutant" is a copy of the code with one small deliberate bug added. For each one, this script copies the lab
 folder to a temporary directory, applies the change, and runs your tests.
 If the tests FAIL, the mutant is "killed" (good: your tests noticed the bug).
 If the tests PASS, the mutant "survived" (your tests missed a real bug).
+(Run it in a terminal; "python3 file.py" runs a Python program. A command-line
+argument like my_other_tests.py is extra text typed after the command.)
 
     python3 run_mutants.py                       # uses test_shipping.py
     python3 run_mutants.py my_other_tests.py     # uses a different test file
@@ -50,7 +52,7 @@ EQUIVALENT = [
 
 
 def run_tests(workdir, test_file):
-    # Remove cached bytecode: two mutants of the same size written within the
+    # Remove cached bytecode (Python's saved, pre-translated copy of a file): two mutants of the same size written within the
     # same second could otherwise reuse a stale .pyc and give wrong results.
     for cache in pathlib.Path(workdir).rglob("__pycache__"):
         shutil.rmtree(cache)
@@ -59,7 +61,7 @@ def run_tests(workdir, test_file):
         [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", test_file],
         cwd=workdir, capture_output=True, text=True, env=env,
     )
-    return result.returncode
+    return result.returncode  # the exit code: 0 means every test passed
 
 
 def main():

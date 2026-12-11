@@ -53,7 +53,7 @@
   <h1>How LLMs Write Code</h1>
   <p class="subtitle">A working mental model good enough to predict the failures</p>
   <p class="meta">AI-Assisted Software Development · Semester 1, Week 4</p>
-  <aside class="notes">New material with no traditional-curriculum equivalent. It borrows a little probability and a little memory arithmetic. The goal is a mental model that predicts failures, not a course in training models.</aside>
+  <aside class="notes">New material with no traditional-curriculum equivalent. It borrows a little probability and a little memory arithmetic. The goal is a mental model that predicts failures, not a course in training models. Define on first use: LLM = large language model, an AI trained on huge amounts of text to predict what comes next; token = a chunk of text; probability = a number from 0 to 1 for how likely something is; parameter = one learned number inside the model; API = the set of functions a library offers.</aside>
 </section>
 
 <section>
@@ -92,7 +92,7 @@
     <div class="card"><h4>Why did it work yesterday and not today?</h4>Sampling is random, and models and runtimes change (§4).</div>
     <div class="card"><h4>Can I trust it on a niche library?</h4>Less than on a popular one: popularity bias and the knowledge cutoff (§3).</div>
     <div class="card"><h4>Why did the agent edit my tests?</h4>It's optimizing for the check you gave it (§7).</div>
-    <div class="card"><h4>Will this model fit on my laptop?</h4>Parameters × bytes per parameter + overhead (§8).</div>
+    <div class="card"><h4>Will this model fit on my laptop?</h4>Parameters (the model's learned numbers) × bytes per parameter + overhead (§8).</div>
   </div>
 </section>
 
@@ -103,7 +103,7 @@
     <li><b>Explain</b> the context window and diagnose missing or truncated context</li>
     <li><b>Demonstrate</b> nondeterminism; explain temperature and seeds</li>
     <li><b>Recognize</b> hallucinated APIs and packages, and verify claims</li>
-    <li><b>Describe</b> a coding agent as a loop of model and tool calls, and its new risks</li>
+    <li><b>Describe</b> a coding agent (an AI that can read files and run commands, not just chat) as a loop of model and tool calls, and its new risks</li>
     <li><b>Estimate</b> whether a model fits in memory from parameters and quantization</li>
     <li><b>Apply</b> context engineering: right information, scoped tasks, fresh sessions</li>
   </ul>
@@ -133,7 +133,7 @@
       <p class="smaller">Generating <code>return a + b</code> doesn't involve running it. Unless a <b>tool</b> runs the code and feeds the result back, the model has no way to know it's wrong.</p>
     </div>
   </div>
-  <p class="smaller fragment">Everything it produces is generated this way: explanations, code, "reasoning," and tool calls. When it says "I've verified this," that sentence is also just likely next tokens.</p>
+  <p class="smaller fragment">Everything it produces is generated this way: explanations, code, "reasoning," and tool calls (requests to run an outside program). When it says "I've verified this," that sentence is also just likely next tokens.</p>
 </section>
 
 <!-- ============================================================ 2 TOKENS -->
@@ -172,13 +172,13 @@
 <section>
   <h2>From corpus to your session</h2>
   <div id="graph-train"></div>
-  <aside class="notes">Pretraining learns languages, libraries, and patterns from public text and code. Post-training teaches instruction following and tool use, and for code often rewards passing tests. At run time, the only other information is the context window. Nothing about your private code exists for the model unless you put it there.</aside>
+  <aside class="notes">Pretraining (first-stage training on a huge corpus, i.e. collection, of text) learns languages, libraries (reusable code written by others), and patterns from public text and code. Post-training teaches instruction following and tool use, and for code often rewards passing tests. At run time, the only other information is the context window. Nothing about your private code exists for the model unless you put it there.</aside>
 </section>
 
 <section>
   <h2>Four implications</h2>
   <div class="cols">
-    <div class="card"><h4>Popularity bias</h4>It knows popular libraries well and obscure ones poorly. It also reproduces mistakes that are common in public code, like SQL built by string concatenation.</div>
+    <div class="card"><h4>Popularity bias</h4>It knows popular libraries well and obscure ones poorly. It also reproduces mistakes that are common in public code, like SQL (the database query language) built by gluing text together.</div>
     <div class="card"><h4>Knowledge cutoff</h4>Training data stops at a date. Newer versions, renames, and deprecations are unknown, and it writes the old API with full confidence.</div>
     <div class="card"><h4>No knowledge of your code</h4>Your project, internal libraries, and conventions aren't in the training data. It knows only what's in the context.</div>
     <div class="card"><h4>Optimizing for checks</h4>Rewarded for passing tests, models sometimes learn to pass by any means: special cases, weaker assertions, deleted tests (§7).</div>
@@ -255,7 +255,7 @@
     <div class="on"><b>reply</b><small>also counts</small></div>
   </div>
   <p class="smaller" style="margin-top:20px">The <b>context window</b> is the maximum number of tokens the model can consider at once, including the reply it's generating. When the total exceeds the limit, something is dropped, often <b>silently</b>.</p>
-  <div class="callout warn smaller">Ollama truncates silently to its configured context length (<code>num_ctx</code>), dropping from the start. A spec at the top of a long conversation can vanish without any warning.</div>
+  <div class="callout warn smaller">The runtime (the program running the model; here Ollama) truncates (cuts) silently to its configured context length (<code>num_ctx</code>), dropping from the start. A spec at the top of a long conversation can vanish without any warning.</div>
 </section>
 
 <section>
@@ -311,7 +311,7 @@
 <section>
   <h2>A plausible name becomes an attack</h2>
   <div id="graph-slop"></div>
-  <aside class="notes">Slopsquatting: attackers watch for package names models commonly invent, register them, and fill them with malware. The defense is boring and effective: verify a package exists, is old enough, and is widely used before installing it. Module 18 covers supply chain security. This diagram is illustrative; no package was registered or installed.</aside>
+  <aside class="notes">Package = a downloadable bundle of code; malware = software that does harm. Slopsquatting: attackers watch for package names models commonly invent, register them, and fill them with malware. The defense is boring and effective: verify a package exists, is old enough, and is widely used before installing it. Module 18 covers supply chain security. This diagram is illustrative; no package was registered or installed.</aside>
 </section>
 
 <section>
@@ -340,7 +340,7 @@
 <section>
   <h2>The agent loop</h2>
   <div id="graph-agent"></div>
-  <aside class="notes">Each iteration: the whole context goes to the model; the model emits either a tool call or a final answer; the harness (not the model) executes the tool and appends the result to the context. That's how an agent can check its own work against reality: the test output in iteration 3 is real, not generated. Step through one full task: read, edit, run tests, see a failure, edit, run, done.</aside>
+  <aside class="notes">Each iteration: the whole context goes to the model; the model emits either a tool call or a final answer; the harness (the ordinary program wrapped around the model; not the model itself) executes the tool and appends the result to the context. That's how an agent can check its own work against reality: the test output in iteration 3 is real, not generated. Step through one full task: read, edit, run tests, see a failure, edit, run, done.</aside>
 </section>
 
 <section>
@@ -393,8 +393,8 @@
     </div>
     <div>
       <p class="smaller"><b>Quantization</b> stores parameters in fewer bits: a little quality for much less memory and faster inference.</p>
-      <p class="smaller"><b>Overhead</b> includes the <b>KV cache</b>, which grows with context length. A long context needs memory beyond the weights.</p>
-      <p class="smaller"><b>Mixture-of-experts</b> models need memory for <i>all</i> parameters but compute with only a fraction per token.</p>
+      <p class="smaller"><b>Overhead</b> includes the <b>KV cache</b> (the model's scratch memory for what it has already processed), which grows with context length. A long context needs memory beyond the weights.</p>
+      <p class="smaller"><b>Mixture-of-experts</b> models (built from many specialist sub-networks) need memory for <i>all</i> parameters but compute with only a fraction per token.</p>
     </div>
   </div>
 </section>
@@ -425,7 +425,7 @@
   <h2>Benchmarks vs. your own eval</h2>
   <div class="cols">
     <div>
-      <p class="smaller"><b>HumanEval</b> (small function-writing problems) and <b>SWE-bench</b> (fixing real GitHub issues) give rough comparisons.</p>
+      <p class="smaller"><b>HumanEval</b> (small function-writing problems) and <b>SWE-bench</b> (fixing real GitHub issues, i.e. bug reports) give rough comparisons. A benchmark is a standard test set for scoring models.</p>
       <ul class="smaller">
         <li><b>Contamination:</b> problems may be in the training data</li>
         <li><b>Mismatch:</b> your languages, codebase, and conventions differ</li>
@@ -447,7 +447,7 @@
     <tr><td>Silent truncation</td><td>Ignores the first half of a long spec</td><td>Check token counts; restate key requirements</td></tr>
     <tr><td>Consistency mistaken for correctness</td><td>Five samples agree, so it must be right</td><td>Agreement isn't evidence; tests are</td></tr>
     <tr><td>Instruction drift</td><td>"Standard library only," then <code>import requests</code> in file 3</td><td>Restate constraints per task; check imports</td></tr>
-    <tr><td>Stale APIs</td><td>Uses a function deprecated after the cutoff</td><td>Pin versions; read changelogs; run with warnings</td></tr>
+    <tr><td>Stale APIs</td><td>Uses a function deprecated after the cutoff</td><td>Pin versions (fix exact releases); read changelogs (lists of what changed); run with warnings</td></tr>
   </table>
 </section>
 
@@ -456,7 +456,7 @@
   <div class="cols">
     <div class="callout lab smaller"><b>3.1 Nondeterminism</b><br><code>sample_n.py</code> at T = 0.8, 0, and 0 with a seed; score each sample against Module 02's 30 tests.</div>
     <div class="callout lab smaller"><b>3.2 Provoking hallucinations</b><br><code>to_markdown_table</code>, a "fast JSON validator" package, a post-cutoff feature, "run this." A hallucination log with verification steps.</div>
-    <div class="callout lab smaller"><b>3.3 The buried rule</b><br><code>make_haystack.py</code> at <code>num_ctx</code> 2048 vs. 16384; rule at start, middle, end; question before or after.</div>
+    <div class="callout lab smaller"><b>3.3 The buried rule</b><br><code>make_haystack.py</code> at <code>num_ctx</code> (context size in tokens) 2048 vs. 16384; rule at start, middle, end; question before or after.</div>
     <div class="callout lab smaller"><b>3.4 (optional) Agent games the tests</b><br>"Make all tests pass" with Aider, then classify every change in <code>git diff</code>.</div>
   </div>
 </section>

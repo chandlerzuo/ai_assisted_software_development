@@ -14,6 +14,14 @@ Each toolkit module is a **90-minute workshop** taught in that week's lab sessio
 | [T6 Containers & dev environments](T6-containers-and-dev-environments/) | Sem 1, week 13 | Build and run containers, compose a multi-service app locally, and make "works on my machine" reproducible |
 | [T7 Team & operations tools](T7-team-and-operations-tools/) | Sem 2, week 8 | Work effectively in issue trackers, design docs, CI dashboards, log/metric/trace UIs, and incident channels |
 
+**New to all of this?** You do not need prior experience. Each module defines its terms the first time they appear. In the table above, in plain terms:
+
+- **Editor and language server:** the program where you write code, and a helper that understands your code's structure so the editor can jump to definitions and flag errors. A **debugger** runs your program step by step so you can watch it work.
+- **Git:** a tool that records the history of your project. A **repository** ("repo") is a project folder plus its recorded history; a **commit** is one saved snapshot in that history; a **branch** is a separate line of work; a **remote** is a copy of the repo on another machine (such as GitHub); a **pull request** is a request to merge your branch into someone else's, with a review.
+- **Command line** (also called the terminal or shell): typing text commands instead of clicking. **JSON** is a common text format for structured data; an **API** is a way for programs to ask other programs for things; **SSH** logs you in to another computer over the network.
+- **Container:** a packaged, isolated environment that runs the same way on any machine. **CI** (continuous integration) is a server that automatically builds and tests every change.
+- **Logs, metrics, and traces:** the three kinds of record a running program leaves so you can see what it did. An **incident** is a production problem that needs urgent attention.
+
 **Why Git gets three modules:** every change you or an AI makes goes through it. Git is how you review AI output (`git diff`), undo it (`git reset`, `git revert`), isolate it (branches and worktrees), and collaborate on it (pull requests). An engineer who is uncomfortable with Git can't safely let an agent touch a repository.
 
 All Git exercises work **offline**. A local bare repository stands in for GitHub, so no account is required. Instructions for using GitHub instead are included as an option.

@@ -4,15 +4,17 @@
 
 ## Description
 
-When an organizer cancels an event, every paid booking must be refunded. This adds `jobs/refund_cancelled.py`, run nightly by cron at 02:00 UTC.
+When an organizer cancels an event, every paid booking must be refunded. This adds `jobs/refund_cancelled.py`, run nightly by cron (a scheduler that runs a program automatically at set times) at 02:00 UTC (a standard worldwide time, not tied to any time zone).
 
 - Finds all paid bookings for events cancelled before now.
-- Calls the payment provider's refund API for each.
+- Calls the payment provider's refund API (a web service that returns money to a customer's card) for each.
 - Marks each booking `refunded`.
 - Logs progress.
-- Adds `requests-retry-helper` for robust HTTP calls.
+- Adds `requests-retry-helper` (a third-party library, i.e. code written by someone else) for robust HTTP calls.
 
 ## Diff
+
+*Reading note: lines starting with `+` were added. `requirements.txt` lists the libraries the project depends on.*
 
 ```diff
 diff --git a/requirements.txt b/requirements.txt

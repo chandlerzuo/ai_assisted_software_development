@@ -41,7 +41,7 @@
   <h1>Reading Programs</h1>
   <p class="subtitle">You can't review what you can't read. Predict, trace, then run.</p>
   <p class="meta">AI-Assisted Software Development · Semester 1, Week 2</p>
-  <aside class="notes">This module is CS1 refocused on reading. By the end, students should be able to predict the output of short programs and find the line where a bug lives.</aside>
+  <aside class="notes">This module is CS1 refocused on reading. By the end, students should be able to predict the output of short programs and find the line where a bug lives. Define on first use: program/code, run, output, bug, function (a named block of code), and variable (a name for a stored value).</aside>
 </section>
 
 <section>
@@ -60,7 +60,7 @@
         <li>Values, types, expressions</li>
         <li>Variables are names</li>
         <li>Decisions and loops</li>
-        <li>Functions and the call stack</li>
+        <li>Functions and the call stack (the list of calls in progress)</li>
         <li>Collections</li>
         <li>Mutation and aliasing</li>
         <li>Errors and tracebacks</li>
@@ -68,7 +68,7 @@
       </ol>
     </div>
     <div>
-      <div class="callout smaller">Every code output shown in this deck was produced by actually running it with Python 3.12, Node 20, or SQLite.</div>
+      <div class="callout smaller">Every code output shown in this deck was produced by actually running it with Python 3.12, Node 20 (runs JavaScript), or SQLite (a small database). Version numbers are just release labels.</div>
       <div class="callout warn smaller">Predict before you step. Write your guess down. Surprise is how you find gaps in your mental model.</div>
     </div>
   </div>
@@ -86,7 +86,7 @@
         <li class="fragment">a function that returns <code>None</code> on one branch</li>
       </ul>
     </div>
-    <div class="card fragment"><h4>Writing exercises recall</h4>"What's the syntax? Which function do I call?"<h4 style="margin-top:12px">Reading exercises a model</h4>"What will the computer do, step by step?" That model is what lets you spot a bug in code you didn't write.</div>
+    <div class="card fragment"><h4>Writing exercises recall</h4>"What's the syntax (the spelling and punctuation rules)? Which function do I call?"<h4 style="margin-top:12px">Reading exercises a model</h4>"What will the computer do, step by step?" That model is what lets you spot a bug in code you didn't write.</div>
   </div>
 </section>
 
@@ -112,7 +112,7 @@
 <section>
   <h2>Two ways to run code</h2>
   <div id="term-repl"></div>
-  <aside class="notes">REPL = read, evaluate, print loop. In the REPL, the value of an expression is echoed automatically, which is why 'hahaha' shows quotes. In a script, nothing is shown unless you print it.</aside>
+  <aside class="notes">REPL = read, evaluate, print loop: an interactive prompt where you type one expression and see its result at once. Start it by typing python3 in the terminal (a window for typing commands). A script is a saved file run with python3 file.py. In the REPL, the value of an expression is echoed automatically, which is why 'hahaha' shows quotes. In a script, nothing is shown unless you print it.</aside>
 </section>
 
 <!-- ============================================================ VALUES -->
@@ -127,7 +127,7 @@
     <tr><th>Type</th><th>Examples</th><th>Notes</th></tr>
     <tr><td><code>int</code></td><td><code>0</code>, <code>42</code>, <code>-7</code></td><td>Whole numbers, arbitrarily large: <code>2 ** 100</code> is exact</td></tr>
     <tr><td><code>float</code></td><td><code>3.14</code>, <code>0.1</code>, <code>1e9</code></td><td><b>Approximate</b>: <code>0.1 + 0.2</code> is <code>0.30000000000000004</code></td></tr>
-    <tr><td><code>str</code></td><td><code>"hello"</code>, <code>''</code></td><td>Text; can't be changed in place</td></tr>
+    <tr><td><code>str</code></td><td><code>"hello"</code>, <code>''</code></td><td>Text ("string"); can't be changed in place</td></tr>
     <tr><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Results of comparisons</td></tr>
     <tr><td><code>None</code></td><td><code>None</code></td><td>"No value"; what a function returns if it returns nothing</td></tr>
   </table>
@@ -139,8 +139,8 @@
     <div class="card"><pre><code class="language-python">7 / 2</code></pre><div class="ans fragment">3.5</div><p class="fragment muted">true division: always a float</p></div>
     <div class="card"><pre><code class="language-python">7 // 2</code></pre><div class="ans fragment">3</div><p class="fragment muted">floor division</p></div>
     <div class="card"><pre><code class="language-python">-7 // 2</code></pre><div class="ans fragment">-4</div><p class="fragment muted">floor goes toward −∞, not toward 0</p></div>
-    <div class="card"><pre><code class="language-python">7 % 2</code></pre><div class="ans fragment">1</div><p class="fragment muted">remainder</p></div>
-    <div class="card"><pre><code class="language-python">"3" + "4"</code></pre><div class="ans fragment">'34'</div><p class="fragment muted">string concatenation</p></div>
+    <div class="card"><pre><code class="language-python">7 % 2</code></pre><div class="ans fragment">1</div><p class="fragment muted">remainder after dividing</p></div>
+    <div class="card"><pre><code class="language-python">"3" + "4"</code></pre><div class="ans fragment">'34'</div><p class="fragment muted">string concatenation (joining text)</p></div>
     <div class="card"><pre><code class="language-python">3 + "4"</code></pre><div class="ans fragment" style="color:var(--bad);background:var(--bad-soft)">TypeError</div><p class="fragment muted">unsupported operand type(s) for +: 'int' and 'str'</p></div>
   </div>
 </section>
@@ -160,6 +160,7 @@
 
 <section>
   <h2>Precedence</h2>
+  <p class="smaller muted">Precedence: which operator is applied first, like the order of operations in math.</p>
   <div class="cols middle">
     <div>
       <p class="smaller">Highest to lowest: <code>**</code> → <code>* / // %</code> → <code>+ -</code> → comparisons → <code>not</code> → <code>and</code> → <code>or</code></p>
@@ -182,7 +183,7 @@ print(1 + 2 * 3 > 6 and not False)
 <section>
   <h2>Names point at values</h2>
   <div id="graph-names"></div>
-  <aside class="notes">x = x + 3 does not change 7 into 10. It computes a new value, 10, and moves the name x to it. y still refers to 7.</aside>
+  <aside class="notes">A variable is a name attached to a stored value. x = x + 3 does not change 7 into 10. It computes a new value, 10, and moves the name x to it. y still refers to 7.</aside>
 </section>
 
 <section>
@@ -197,7 +198,7 @@ for _ in range(5):
 print(a, b)
       </code></pre>
       <p class="smaller">The right side <code>b, a + b</code> is computed <b>completely</b> before either name changes.</p>
-      <p class="smaller muted">Trace tables are slow and reliable. They're what closed-AI quizzes expect.</p>
+      <p class="smaller muted">Trace tables are slow and reliable. They're what closed-AI quizzes (no AI tools allowed) expect.</p>
     </div>
   </div>
 </section>
@@ -210,6 +211,7 @@ print(a, b)
 
 <section>
   <h2><code>if</code> / <code>elif</code> / <code>else</code>: only the first true branch runs</h2>
+  <p class="smaller muted">A condition is a question with a True/False answer. <code>elif</code> means "else if".</p>
   <div id="trace-if"></div>
 </section>
 
@@ -234,7 +236,7 @@ print(a, b)
 <section>
   <h2><code>while</code>: what makes this loop stop?</h2>
   <div id="trace-while"></div>
-  <aside class="notes">Drill 9, the Collatz sequence from 10. Nobody has proved this loop terminates for every starting n, which is a good reminder that "what makes this stop?" can be a hard question.</aside>
+  <aside class="notes">Drill 9, the Collatz sequence from 10 (a famous number puzzle: halve if even, otherwise triple and add 1). Nobody has proved this loop terminates for every starting n, which is a good reminder that "what makes this stop?" can be a hard question.</aside>
 </section>
 
 <section>
@@ -261,6 +263,7 @@ print(a, b)
 
 <section>
   <h2>The call stack: each call gets its own frame</h2>
+  <p class="smaller muted">Calling a function = running it. The stack is the pile of unfinished calls; a frame is one call's private notes (its local variables).</p>
   <div id="trace-stack"></div>
 </section>
 
@@ -302,7 +305,7 @@ print(f(5), f(0))
 def average(scores: list[float]) -&gt; float | None:
     ...
       </code></pre>
-      <p class="smaller">Type hints document intent. Python <b>doesn't enforce them</b> at run time; tools like <code>mypy</code> check them (Module 04).</p>
+      <p class="smaller">Type hints document intent. Python <b>doesn't enforce them</b> at run time; tools like <code>mypy</code> (a program that checks code without running it) check them (Module 04).</p>
       <p class="smaller">The hint <code>float | None</code> tells every caller: you must handle <code>None</code>.</p>
     </div>
   </div>
@@ -340,6 +343,7 @@ def average(scores: list[float]) -&gt; float | None:
 
 <section>
   <h2>Dictionaries: the counting idiom</h2>
+  <p class="smaller muted">A dict stores key → value pairs (like a phone book). An idiom is a standard way to write a familiar task.</p>
   <div id="trace-dict"></div>
 </section>
 
@@ -366,6 +370,7 @@ d["leo"]</code></pre><div class="ans fragment" style="color:var(--bad);backgroun
 
 <section>
   <h2>Two names, one list</h2>
+  <p class="smaller muted">Mutable = can be changed in place. Aliasing = two names for the same object.</p>
   <div id="graph-alias"></div>
   <aside class="notes">Drill 4. b = a copies the arrow, not the list. a[:] builds a new list with the same items. Real output: [1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3, 4, 5].</aside>
 </section>
@@ -396,6 +401,7 @@ d["leo"]</code></pre><div class="ans fragment" style="color:var(--bad);backgroun
 
 <section>
   <h2>Reading a traceback</h2>
+  <p class="smaller muted">A traceback is the report Python prints when a program crashes: the chain of calls leading to the error.</p>
   <div id="frames-tb"></div>
   <aside class="notes">Real traceback from Python 3.12. Read bottom-up: type and message, then the line where it happened, then the chain of calls. The root cause is usually upstream: why was scores empty, and should that have been handled?</aside>
 </section>
@@ -407,6 +413,7 @@ d["leo"]</code></pre><div class="ans fragment" style="color:var(--bad);backgroun
 
 <section>
   <h2>Catching exceptions, and swallowing them</h2>
+  <p class="smaller muted">An exception is an error that stops the program unless the code handles ("catches") it.</p>
   <div class="cols">
     <div>
       <p class="smaller good">Fine: a sensible response</p>
@@ -465,7 +472,7 @@ function average(scores: number[]): number | null {
 console.log(average([90, 85]), average([]));
 console.log(1 == "1", 1 === "1", 0.1 + 0.2);
       </code></pre>
-      <p class="smaller muted">TypeScript = JavaScript + type annotations, checked before running and then erased.</p>
+      <p class="smaller muted">TypeScript = JavaScript (the language of web pages) + type annotations, checked before running and then erased.</p>
     </div>
     <div id="term-js"></div>
   </div>
@@ -474,6 +481,7 @@ console.log(1 == "1", 1 === "1", 0.1 + 0.2);
 
 <section>
   <h2>Reading SQL</h2>
+  <p class="smaller muted">SQL: the language for asking a database (organized stored data, as tables of rows) questions.</p>
   <div class="cols">
     <pre><code class="language-sql" data-trim>
 SELECT name, score
@@ -488,7 +496,7 @@ FROM students;
     </code></pre>
     <div id="term-sql"></div>
   </div>
-  <aside class="notes">Real SQLite output. Read SQL inside out: FROM (which table), WHERE (which rows), SELECT (which columns), ORDER BY. Note that COUNT(score) and AVG skip NULL: zoe has no score, so the average is over 3 rows. Module 15 covers databases.</aside>
+  <aside class="notes">Real SQLite output. Read SQL inside out: FROM (which table), WHERE (which rows), SELECT (which columns), ORDER BY. Note that COUNT(score) and AVG skip NULL (SQL's "no value"): zoe has no score, so the average is over 3 rows. Module 15 covers databases.</aside>
 </section>
 
 <!-- ============================================================ STRATEGY -->
@@ -558,7 +566,7 @@ def max_value(nums):
     <tr><td>Wrong explanation of correct code</td><td>Says <code>range(1, 5)</code> includes 5, or <code>-7 // 2</code> is <code>-3</code></td><td>Verify in the REPL</td></tr>
     <tr><td>Plausible but wrong trace</td><td>Confident output, off by one iteration</td><td>Trace it yourself, then run it</td></tr>
     <tr><td>In-place vs. returning</td><td><code>result = items.sort()</code></td><td>Know which methods return <code>None</code></td></tr>
-    <tr><td>Aliasing</td><td><code>b = a</code> then modifies <code>b</code>; mutable defaults</td><td>"Who else holds a reference to this?"</td></tr>
+    <tr><td>Aliasing</td><td><code>b = a</code> then modifies <code>b</code>; mutable defaults</td><td>"Who else holds a reference (a name pointing at it) to this?"</td></tr>
     <tr><td>Swallowed exceptions</td><td><code>except Exception: pass</code></td><td>Search for broad <code>except</code></td></tr>
     <tr><td>Unreachable branches</td><td><code>elif x &gt; 10</code> after <code>if x &gt; 0</code></td><td>Check branch order against the rules</td></tr>
     <tr><td>Float equality</td><td><code>if total == 0.3:</code></td><td>Flag <code>==</code> on floats; use integer cents</td></tr>

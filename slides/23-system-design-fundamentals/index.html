@@ -74,7 +74,7 @@
       <div class="callout smaller">Terminals show <b>real output</b> from small standard-library Python simulations written for this deck (no Redis or Docker needed). File names are in the speaker notes.</div>
     </div>
   </div>
-  <aside class="notes">The labs use Redis and nginx in Docker. The simulations on these slides use only the standard library so every student can rerun them.</aside>
+  <aside class="notes">The labs use Redis and nginx in Docker. The simulations on these slides use only the standard library so every student can rerun them. Plain terms: a server is a computer that answers requests; a load balancer spreads requests across servers; a cache keeps copies of answers for reuse; a CDN (content delivery network) keeps copies near users worldwide; replication keeps copies of data on several machines; partitioning splits data across machines; Redis is an in-memory database often used as a cache; nginx is a web server that can act as a load balancer; Docker runs programs in containers; SLO is a promised performance target; percentiles describe the slowest fraction of requests.</aside>
 </section>
 
 <section>
@@ -92,7 +92,7 @@
     <div class="callout ai smaller">AI writes a fine request handler. It can't know your traffic, your failure budget, or which inconsistency your users will tolerate. <b>Those are your calls.</b></div>
   </div>
   <p class="smaller muted" style="margin-top:12px">Also: every SDE interview loop has a design round. New-grad loops expect clear reasoning about a small system. That's today's depth.</p>
-  <aside class="notes">Walk the cascade. The retry step is the one students don't anticipate: clients that time out and retry turn a slowdown into an outage. Module 24 covers backoff and backpressure.</aside>
+  <aside class="notes">Walk the cascade. The retry step is the one students don't anticipate: clients that time out and retry turn a slowdown into an outage. Module 24 covers backoff and backpressure. Plain terms: a request is a message asking a server to do something; latency is how long a request takes; a connection pool is a limited set of reusable database connections; a timeout is giving up after waiting too long; an SDE interview loop is the series of interviews for a software development engineer job.</aside>
 </section>
 
 <!-- ============================================================ SCALE -->
@@ -116,7 +116,7 @@
     <div class="card smaller"><span class="bignum">20 GB</span> fits in RAM on one machine. Sharding isn't needed for size.</div>
     <div class="card smaller"><span class="bignum">95%</span> reads → caching and read replicas pay off most</div>
   </div>
-  <aside class="notes">Back-of-the-envelope arithmetic is the first design tool. The 2k RPS per server is an assumption you'd measure (Module 21 load testing). Note that 20 GB is tiny: the hard part of ticketing is the write hot spot at on-sale, not data size.</aside>
+  <aside class="notes">Back-of-the-envelope arithmetic is the first design tool. The 2k RPS per server is an assumption you'd measure (Module 21 load testing). Note that 20 GB is tiny: the hard part of ticketing is the write hot spot at on-sale, not data size. Plain terms: RPS is requests per second; read:write ratio is how many reads there are per change; 'peak' is the busiest moment; p99 means 99% of requests are faster than this number; availability of 99.9% is the share of time the system must work; consistency here means whether everyone sees the same latest data.</aside>
 </section>
 
 <section>
@@ -134,7 +134,7 @@
 <section>
   <h2>Scale up or scale out</h2>
   <div id="viz-scale"></div>
-  <aside class="notes">Don't dismiss vertical scaling. One modern server with 64 cores and 512 GB RAM handles a surprising amount of traffic, and "just buy a bigger database" is often the right answer for years. Horizontal scaling has no hard ceiling and survives a machine failure, but only if the app is stateless.</aside>
+  <aside class="notes">Don't dismiss vertical scaling. One modern server with 64 cores and 512 GB RAM handles a surprising amount of traffic, and "just buy a bigger database" is often the right answer for years. Horizontal scaling has no hard ceiling and survives a machine failure, but only if the app is stateless. Plain terms: scaling up means a bigger machine (vertical); scaling out means more machines (horizontal); cores are a processor's independent working units; RAM is working memory; a single point of failure is one component whose breakdown takes everything down; stateless means a server keeps nothing between requests.</aside>
 </section>
 
 <section>
@@ -158,13 +158,13 @@ def my_tickets(token):
     </div>
     <div id="viz-term-stateless"></div>
   </div>
-  <aside class="notes">Real output from stateless.py: three in-process app objects behind round robin. The login lands on app-1; the next request goes to app-2, which has never heard of the token. Same thing happens with uploaded files on local disk, in-memory rate-limit counters, and cron jobs that now run three times.</aside>
+  <aside class="notes">Real output from stateless.py: three in-process app objects behind round robin. The login lands on app-1; the next request goes to app-2, which has never heard of the token. Same thing happens with uploaded files on local disk, in-memory rate-limit counters, and cron jobs that now run three times. Plain terms: a session records who is logged in; a token is a secret string handed to the user as proof; a module-level variable lives in one running process only; 401 is the HTTP status for not authorized; round robin means taking servers in turn.</aside>
 </section>
 
 <section>
   <h2>Move state to shared stores</h2>
   <div id="viz-stateless"></div>
-  <aside class="notes">Sessions go to Redis or the database; files to object storage; counters to Redis; scheduled jobs get one elected runner (Module 24). After that, any server can handle any request, and the LB can add or remove servers freely.</aside>
+  <aside class="notes">Sessions go to Redis or the database; files to object storage; counters to Redis; scheduled jobs get one elected runner (Module 24). After that, any server can handle any request, and the LB can add or remove servers freely. Plain terms: object storage holds files as named blobs (like Amazon S3); an elected runner means choosing exactly one instance to run a scheduled job.</aside>
 </section>
 
 <!-- ============================================================ LOAD BALANCING -->
@@ -194,25 +194,25 @@ def my_tickets(token):
     </div>
   </div>
   <div class="callout warn smaller" style="margin-top:16px">The LB itself must not be a single point of failure. Managed cloud LBs handle this; self-hosted ones run as a redundant pair.</div>
-  <aside class="notes">Most web services use L7 balancers. L4 matters for non-HTTP protocols and very high throughput.</aside>
+  <aside class="notes">Most web services use L7 balancers. L4 matters for non-HTTP protocols and very high throughput. Plain terms: L4 and L7 are layers 4 and 7 of the network stack (Module 12); TCP is the reliable-stream protocol under the web; IP address and port say which machine and which numbered endpoint; HTTP is the web's request protocol; a header is a labeled line of extra information; TLS is the encryption behind HTTPS, and terminating it means decrypting at the load balancer; /api/* is a URL pattern that matches every path starting with /api/.</aside>
 </section>
 
 <section>
   <h2>Round robin vs. least connections, and a failure</h2>
   <div id="viz-lb"></div>
-  <aside class="notes">Round robin assumes every request costs about the same. When a few are slow (a report export), it keeps queueing fast requests behind them. Least connections looks at what each server is doing right now. Then a server dies: health checks fail three times in a row and the LB stops routing to it.</aside>
+  <aside class="notes">Round robin assumes every request costs about the same. When a few are slow (a report export), it keeps queueing fast requests behind them. Least connections looks at what each server is doing right now. Then a server dies: health checks fail three times in a row and the LB stops routing to it. Plain terms: a health check is a regular 'are you OK?' request; least connections means sending to the server with the fewest requests in progress.</aside>
 </section>
 
 <section>
   <h2>Measured: when request costs vary</h2>
   <div id="viz-term-lb"></div>
-  <aside class="notes">Real output from lb_sim.py, a discrete-event simulation: 4 servers, Poisson arrivals at about 70% utilization, 5% of requests take 200 ms and the rest 8 ms. Least connections halves p99 and cuts the median from 72 ms to 8 ms, because fast requests stop waiting behind slow ones.</aside>
+  <aside class="notes">Real output from lb_sim.py, a discrete-event simulation: 4 servers, Poisson arrivals at about 70% utilization, 5% of requests take 200 ms and the rest 8 ms. Least connections halves p99 and cuts the median from 72 ms to 8 ms, because fast requests stop waiting behind slow ones. Plain terms: a discrete-event simulation steps through a list of timed events in a program; Poisson arrivals are random arrivals at a steady average rate; utilization is the fraction of capacity in use; median is p50, the middle value.</aside>
 </section>
 
 <section>
   <h2>Health checks: liveness vs. readiness</h2>
   <div id="viz-health"></div>
-  <aside class="notes">The classic trap: /health checks the database. The DB blips for 10 seconds, every server fails its check at the same moment, and the LB removes all of them. A partial outage became a total one. Liveness: is the process up? Readiness: can I serve right now? And never let one shared dependency fail every instance's check.</aside>
+  <aside class="notes">The classic trap: /health checks the database. The DB blips for 10 seconds, every server fails its check at the same moment, and the LB removes all of them. A partial outage became a total one. Liveness: is the process up? Readiness: can I serve right now? And never let one shared dependency fail every instance's check. Plain terms: liveness asks 'is the process running?' (if not, restart it); readiness asks 'can it serve traffic right now?' (if not, stop sending it requests); a dependency is something your service needs, such as a database.</aside>
 </section>
 
 <!-- ============================================================ CACHING -->
@@ -224,13 +224,13 @@ def my_tickets(token):
 <section>
   <h2>Why caching works: skew</h2>
   <div id="viz-zipf"></div>
-  <aside class="notes">Real numbers from sim.py: 10,000 keys, 200,000 requests drawn from a Zipf distribution with s = 1.1. The top 1% of keys get 65% of requests. An LRU cache holding 1% of the keys hits 53% of the time. Real traffic is often roughly Zipfian: a few events, products, or users are hot.</aside>
+  <aside class="notes">Real numbers from sim.py: 10,000 keys, 200,000 requests drawn from a Zipf distribution with s = 1.1. The top 1% of keys get 65% of requests. An LRU cache holding 1% of the keys hits 53% of the time. Real traffic is often roughly Zipfian: a few events, products, or users are hot. Plain terms: skew means uneven; Zipf is a pattern where the n-th most popular item gets traffic proportional to 1/n^s; LRU (least recently used) evicts the entry unused for the longest; s is the exponent controlling how skewed it is; a hit is a lookup the cache answers; MD5 is a hash function.</aside>
 </section>
 
 <section>
   <h2>Cache-aside: hit and miss</h2>
   <div id="viz-cacheaside"></div>
-  <aside class="notes">The default pattern. On a hit, one fast round trip. On a miss, the app reads the database and populates the cache with a TTL. Note who does what: the application owns the logic, the cache is dumb storage.</aside>
+  <aside class="notes">The default pattern. On a hit, one fast round trip. On a miss, the app reads the database and populates the cache with a TTL. Note who does what: the application owns the logic, the cache is dumb storage. Plain terms: a miss means the cache lacked the entry; TTL (time to live) is how long an entry may be kept before it expires; a round trip is one request and its response.</aside>
 </section>
 
 <section>
@@ -241,7 +241,7 @@ def my_tickets(token):
     <div class="callout smaller">95% → 99% hits: the DB sees 5% → 1% of requests, a <b>5×</b> cut from "4 more points".</div>
   </div>
   <div id="viz-hitlat"></div>
-  <aside class="notes">Drag the sweep. The curve is linear in h, but the backend load (1 − h) shrinks multiplicatively near the top. That's why teams fight for the last few percent of hit ratio.</aside>
+  <aside class="notes">Drag the sweep. The curve is linear in h, but the backend load (1 − h) shrinks multiplicatively near the top. That's why teams fight for the last few percent of hit ratio. Plain terms: the formula averages cache time and backend time by how often each is used; ms is milliseconds; the symbol t-bar means average latency.</aside>
 </section>
 
 <section>
@@ -257,7 +257,7 @@ def my_tickets(token):
     <div class="card smaller"><b>Eviction:</b> LRU is the default. LFU suits stable hot sets. <b>TTL</b> bounds staleness regardless of eviction.</div>
     <div class="card smaller"><b>Invalidation</b>, simplest first: TTL only → delete on write → change events (Module 24) → versioned keys <code>event:42:v7</code>.</div>
   </div>
-  <aside class="notes">Delete rather than update on write: two concurrent updates can write values into the cache in the wrong order. Deleting means the next reader reloads the truth.</aside>
+  <aside class="notes">Delete rather than update on write: two concurrent updates can write values into the cache in the wrong order. Deleting means the next reader reloads the truth. Plain terms: synchronously means the caller waits for it to finish; asynchronously means it happens later in the background; eviction is choosing what to throw out when full; LFU keeps the most frequently used; invalidation means removing or updating entries that are out of date.</aside>
 </section>
 
 <section>
@@ -269,13 +269,13 @@ def my_tickets(token):
 <section>
   <h2>Replaying the race</h2>
   <div id="viz-term-race"></div>
-  <aside class="notes">Real output from cache_race.py, which replays the exact interleaving deterministically. Lab 23.1 step 4 reproduces it against real Redis by adding a sleep in the reader.</aside>
+  <aside class="notes">Real output from cache_race.py, which replays the exact interleaving deterministically. Lab 23.1 step 4 reproduces it against real Redis by adding a sleep in the reader. Plain terms: deterministically means the same result every run; an interleaving is the order in which concurrent steps happen.</aside>
 </section>
 
 <section>
   <h2>Thundering herd: a hot key expires</h2>
   <div id="viz-stampede"></div>
-  <aside class="notes">Real output from stampede.py, plus the same model plotted per 10 ms. 2,000 requests per second, a 50 ms DB load, a 1 s TTL. Without coalescing, every request that arrives during the 50 ms reload also misses: 100 DB queries per expiry. With one loader per key, 1.</aside>
+  <aside class="notes">Real output from stampede.py, plus the same model plotted per 10 ms. 2,000 requests per second, a 50 ms DB load, a 1 s TTL. Without coalescing, every request that arrives during the 50 ms reload also misses: 100 DB queries per expiry. With one loader per key, 1. Plain terms: a stampede (thundering herd) is many requests missing at once and all hitting the database; coalescing means letting one request do the work while others wait for its result; jitter means random variation in expiry times.</aside>
 </section>
 
 <section>
@@ -301,7 +301,7 @@ def get_profile(request):
       <p class="tiny muted">Exercise 3: list every problem. (At least three.)</p>
     </div>
   </div>
-  <aside class="notes">Don't give away exercise 3, but point at the two highlighted lines: what does the key depend on, and when does the entry expire?</aside>
+  <aside class="notes">Don't give away exercise 3, but point at the two highlighted lines: what does the key depend on, and when does the entry expire? Plain terms: cold start means an empty cache after a restart; jittered TTLs avoid synchronized expiry; serve-stale-while-revalidate returns the old value while one request refreshes it; the key is the name entries are stored under; json.loads converts JSON text to data.</aside>
 </section>
 
 <!-- ============================================================ CDN -->
@@ -313,7 +313,7 @@ def get_profile(request):
 <section>
   <h2>Serving Tokyo from Tokyo</h2>
   <div id="viz-cdn"></div>
-  <aside class="notes">Light in fiber travels about 200,000 km/s. Tokyo to US-East is roughly 11,000 km, so about 55 ms one way and 110 ms round trip before any processing, and a page load needs several round trips. The edge serves cached content locally and shields the origin from spikes.</aside>
+  <aside class="notes">Light in fiber travels about 200,000 km/s. Tokyo to US-East is roughly 11,000 km, so about 55 ms one way and 110 ms round trip before any processing, and a page load needs several round trips. The edge serves cached content locally and shields the origin from spikes. Plain terms: an origin is your own server holding the original content; an edge server is a CDN machine near users; a cache purge means deleting cached copies; a round trip is request plus response.</aside>
 </section>
 
 <section>
@@ -338,7 +338,7 @@ Cache-Control: private, no-store
       <div class="callout ai smaller">AI-generated CDN configs often cache by URL path alone, including <code>/api/me</code>. Check what the cache key includes for authenticated responses.</div>
     </div>
   </div>
-  <aside class="notes">This is the CDN version of the shared-key bug. The URL /api/me is identical for every user; the response isn't.</aside>
+  <aside class="notes">This is the CDN version of the shared-key bug. The URL /api/me is identical for every user; the response isn't. Plain terms: an HTTP header is a labeled line of extra information sent with a response; Cache-Control tells caches what they may store; public means any cache may store it; private means only the user's own browser; no-store means do not save at all; max-age is how many seconds a copy stays valid; immutable promises the content never changes; a content hash is a fingerprint of the file's bytes put in its name.</aside>
 </section>
 
 <!-- ============================================================ REPLICATION -->
@@ -350,7 +350,7 @@ Cache-Control: private, no-store
 <section>
   <h2>Leader-follower: the vanishing booking</h2>
   <div id="viz-repl"></div>
-  <aside class="notes">Asynchronous replication: the leader acknowledges before the follower has the write. A read routed to the lagging follower right after the write doesn't see it. The user thinks their booking disappeared and books again. Fix: read-your-writes, e.g., route a user's reads to the leader for a few seconds after they write.</aside>
+  <aside class="notes">Asynchronous replication: the leader acknowledges before the follower has the write. A read routed to the lagging follower right after the write doesn't see it. The user thinks their booking disappeared and books again. Fix: read-your-writes, e.g., route a user's reads to the leader for a few seconds after they write. Plain terms: a leader (primary) accepts writes and a follower (replica) copies them; replication lag is the delay before a follower has a write; acknowledging means telling the client the write is done.</aside>
 </section>
 
 <section>
@@ -379,14 +379,14 @@ Cache-Control: private, no-store
     <div class="callout warn smaller"><b>Failover</b>: promote a follower when the leader dies. Danger 1: unreplicated writes are lost. Danger 2: <b>split brain</b>, two nodes both think they're leader (Module 24: fencing).</div>
     <div class="callout smaller"><b>Multi-leader</b> (e.g., one per region): fast local writes, but concurrent conflicting writes must be resolved, and last-write-wins discards data. Only if you truly need it.</div>
   </div>
-  <aside class="notes">Most relational setups are leader-follower with async replicas, sometimes with one synchronous replica ("semi-sync").</aside>
+  <aside class="notes">Most relational setups are leader-follower with async replicas, sometimes with one synchronous replica ("semi-sync"). Plain terms: a node is one machine in the system; fencing is a technique to stop an old leader from acting after a new one is chosen (Module 24); semi-sync means waiting for one follower, not all.</aside>
 </section>
 
 <section>
   <h2>Leaderless quorums: R + W &gt; N</h2>
   <div id="viz-quorum" class="quorum"></div>
   <div id="viz-term-quorum" class="short-term" style="margin-top:6px"></div>
-  <aside class="notes">Dynamo-style: write to W of N replicas, read from R. If R + W > N, any read set overlaps any write set, so at least one replica in the read has the latest acknowledged write. The terminal enumerates every possible read and write set for N = 3. Exercise 6 asks for two settings with N = 5.</aside>
+  <aside class="notes">Dynamo-style: write to W of N replicas, read from R. If R + W > N, any read set overlaps any write set, so at least one replica in the read has the latest acknowledged write. The terminal enumerates every possible read and write set for N = 3. Exercise 6 asks for two settings with N = 5. Plain terms: Dynamo is Amazon's database design that has no single leader; N is the number of copies, W how many must confirm a write, R how many are asked on a read; a quorum is a group big enough that any two overlap.</aside>
 </section>
 
 <!-- ============================================================ PARTITIONING -->
@@ -398,13 +398,13 @@ Cache-Control: private, no-store
 <section>
   <h2>Range vs. hash partitioning</h2>
   <div id="viz-partition" class="ranges"></div>
-  <aside class="notes">Range partitioning keeps neighbors together, so range scans are cheap, but sequential keys like timestamps send every new write to the last shard. Hash partitioning spreads writes evenly but loses range queries, and with mod N almost every key moves when N changes.</aside>
+  <aside class="notes">Range partitioning keeps neighbors together, so range scans are cheap, but sequential keys like timestamps send every new write to the last shard. Hash partitioning spreads writes evenly but loses range queries, and with mod N almost every key moves when N changes. Plain terms: a shard is one partition of the data on one machine; a hash is a function that turns a key into a number; mod N is the remainder after dividing by N, the number of shards; a range scan reads all keys between two values.</aside>
 </section>
 
 <section>
   <h2>Consistent hashing</h2>
   <div id="viz-ring"></div>
-  <aside class="notes">Servers and keys hash onto the same ring; each key belongs to the next server clockwise. Adding a server only takes keys from its clockwise neighbor. The moved fractions in the side panel are computed live in your browser over 10,000 keys. With one point per server the load is lumpy; virtual nodes fix that.</aside>
+  <aside class="notes">Servers and keys hash onto the same ring; each key belongs to the next server clockwise. Adding a server only takes keys from its clockwise neighbor. The moved fractions in the side panel are computed live in your browser over 10,000 keys. With one point per server the load is lumpy; virtual nodes fix that. Plain terms: a hash ring is the hash values bent into a circle; a virtual node is one of many points on the ring that a single physical server owns, to even out the load.</aside>
 </section>
 
 <section>
@@ -416,7 +416,7 @@ Cache-Control: private, no-store
 <section>
   <h2>The hot key problem</h2>
   <div id="viz-hotkey" class="shards"></div>
-  <aside class="notes">Partitioning by event_id is right for ticketing: booking a seat touches one event, so it's a single-shard transaction. But one giant on-sale event lands on one shard no matter how many shards you have. Mitigations: dedicated capacity for that event, split it by section, or put a queue in front (Module 24).</aside>
+  <aside class="notes">Partitioning by event_id is right for ticketing: booking a seat touches one event, so it's a single-shard transaction. But one giant on-sale event lands on one shard no matter how many shards you have. Mitigations: dedicated capacity for that event, split it by section, or put a queue in front (Module 24). Plain terms: a hot key is one item receiving far more traffic than others; a single-shard transaction is a group of database changes that all succeed or fail together on one machine; a queue holds work waiting to be processed.</aside>
 </section>
 
 <section>
@@ -439,7 +439,7 @@ Cache-Control: private, no-store
     </table>
   </div>
   <div class="callout ai smaller" style="margin-top:12px">AI picks the most obvious field, often a timestamp or a status column. Make it answer the two questions above.</div>
-  <aside class="notes">Exercise 7 critiques created_at month. The table here gives the shape of the answer without the full critique.</aside>
+  <aside class="notes">Exercise 7 critiques created_at month. The table here gives the shape of the answer without the full critique. Plain terms: cardinality is the number of distinct values a column has; a cross-shard operation touches data on several machines; created_at is the timestamp column recording when a row was made.</aside>
 </section>
 
 <!-- ============================================================ CAP -->
@@ -451,7 +451,7 @@ Cache-Control: private, no-store
 <section>
   <h2>CAP: during a partition, choose</h2>
   <div id="viz-cap"></div>
-  <aside class="notes">Stated precisely: when a network partition happens, a node that can't reach the others must either refuse (stay consistent, i.e., linearizable) or answer with possibly stale data (stay available). Partitions aren't optional, so "CA" isn't a real choice for a distributed system.</aside>
+  <aside class="notes">Stated precisely: when a network partition happens, a node that can't reach the others must either refuse (stay consistent, i.e., linearizable) or answer with possibly stale data (stay available). Partitions aren't optional, so "CA" isn't a real choice for a distributed system. Plain terms: a network partition is a failure that cuts some machines off from others (not the same as data partitioning); consistency here means linearizability, where every read sees the latest write; availability means every request to a working node gets an answer.</aside>
 </section>
 
 <section>
@@ -462,7 +462,7 @@ Cache-Control: private, no-store
     <div class="callout bad smaller"><b>"C" = ACID's C.</b><br>CAP's C is linearizability. ACID's C is "invariants hold."</div>
   </div>
   <div class="callout ok smaller" style="margin-top:16px">Ask the useful question for each <b>operation</b>: "If this node can't reach the leader, should <code>book_seat</code> fail or proceed?" (Fail.) "Should <code>view_count</code>?" (Proceed.)</div>
-  <aside class="notes">"We chose CA" in an AI-generated design doc is a red flag. So is "MongoDB is AP" without saying which read and write concerns.</aside>
+  <aside class="notes">"We chose CA" in an AI-generated design doc is a red flag. So is "MongoDB is AP" without saying which read and write concerns. Plain terms: NoSQL means databases that are not table-based SQL; ACID is the set of guarantees transactions give (atomic, consistent, isolated, durable); an invariant is a rule that must always hold; a leader is the node that accepts writes.</aside>
 </section>
 
 <section>
@@ -474,7 +474,7 @@ Cache-Control: private, no-store
 <section>
   <h2>The consistency ladder</h2>
   <div id="viz-ladder" class="ladder"></div>
-  <aside class="notes">Strongest at the top. Each step down is cheaper and more available. The heuristic: spend strong consistency on the few invariants that must never break, and use weaker models everywhere else.</aside>
+  <aside class="notes">Strongest at the top. Each step down is cheaper and more available. The heuristic: spend strong consistency on the few invariants that must never break, and use weaker models everywhere else. Plain terms: linearizable means behaves like a single copy; causal means causally related events appear in the same order for everyone; read-your-writes means you see your own changes; monotonic reads means time never goes backwards for you; eventual means copies converge if writes stop.</aside>
 </section>
 
 <section>
@@ -487,7 +487,7 @@ Cache-Control: private, no-store
     <tr><td>"People viewing now"</td><td>Eventual</td><td>Approximate counter, any replica</td></tr>
   </table>
   <p class="smaller muted">Exercise 5 asks you to do this for "my tickets", search, and password changes.</p>
-  <aside class="notes">Point out that only one row needs the expensive guarantee. That's typical.</aside>
+  <aside class="notes">Point out that only one row needs the expensive guarantee. That's typical. Plain terms: a row lock stops others from changing a row until you finish; a unique constraint is a database rule that rejects duplicates; an approximate counter trades exact accuracy for speed.</aside>
 </section>
 
 <!-- ============================================================ PUTTING IT TOGETHER -->
@@ -507,7 +507,7 @@ Cache-Control: private, no-store
     <tr><td>Caches without TTL or invalidation</td><td><code>cache.set(k, v)</code>, write paths ignore the cache</td><td>Check every write path; require a TTL on every set</td></tr>
     <tr><td>Shared-key private data</td><td>Caching <code>/api/me</code> by path</td><td>What does the key include for authenticated responses?</td></tr>
   </table>
-  <aside class="notes">The first row is the most common in design critiques (Lab 23.3). Ask for numbers, then delete boxes.</aside>
+  <aside class="notes">The first row is the most common in design critiques (Lab 23.3). Ask for numbers, then delete boxes. Plain terms: Kubernetes runs containers across machines; Kafka is a message-streaming system; microservices are many small separately deployed services.</aside>
 </section>
 
 <section>

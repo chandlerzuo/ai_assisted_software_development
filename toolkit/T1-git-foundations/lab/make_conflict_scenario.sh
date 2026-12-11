@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# A "scenario script" is a shell script (a file of commands run top to bottom) that builds a practice repository for you.
+# `cat > file <<'PY' ... PY` writes the lines between the markers into a file; `git commit -qm` = commit quietly with a message; `git switch -qc` creates and moves to a new branch.
 # Lab T1.2: creates a repo where merging an "AI" branch into main conflicts.
 #   ./make_conflict_scenario.sh ~/git-practice/conflict
 # Then: cd there, run `git merge ai/student-discount`, resolve, and run `python3 check.py`.

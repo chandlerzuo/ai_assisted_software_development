@@ -73,6 +73,7 @@
       <div class="callout smaller">Animations: <b>▶</b> play, <b>▶|</b> step. Keys: <code>]</code> step, <code>[</code> back, <code>\</code> play/pause.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms: a unit test checks one small piece of code alone; an integration test checks several pieces (such as your service plus a real database) together; a contract test checks two services agree on their message format; an end-to-end (E2E) test drives the whole system like a user; a load test simulates many users at once; flaky means sometimes passing and sometimes failing on the same code.</aside>
 </section>
 
 <section>
@@ -110,7 +111,7 @@
     <div>
       <h4>What a test does</h4>
       <ol>
-        <li><b>Catch regressions</b>: a change broke something that worked</li>
+        <li><b>Catch regressions</b>: a change broke something that worked (a <i>regression</i>)</li>
         <li><b>Specify behavior</b>: executable documentation</li>
         <li><b>Enable change</b>: refactor (or let an agent refactor) with confidence</li>
       </ol>
@@ -120,18 +121,19 @@
       <ul>
         <li>Time to <b>write</b> (cheap now, with AI)</li>
         <li>Time to <b>run</b> (every PR, forever)</li>
-        <li>Time to <b>maintain</b> (breaks on harmless refactors?)</li>
+        <li>Time to <b>maintain</b> (breaks on harmless refactors, i.e. restructuring without behavior change?)</li>
         <li><b>False alarms</b>: the most expensive. They teach people to ignore red.</li>
       </ul>
     </div>
   </div>
   <div class="callout warn fragment smaller">AI made writing tests nearly free. It did <b>not</b> make running, maintaining, or trusting them free. More tests is not automatically better.</div>
+  <aside class="notes">Plain terms: a PR (pull request) is a proposed change that teammates review; CI runs the tests automatically on each one. A false alarm is a test failing when nothing is actually wrong.</aside>
 </section>
 
 <section>
   <h2>The core trade-off: fidelity vs. speed</h2>
   <div id="viz-tradeoff" class="svgframe"></div>
-  <aside class="notes">Step through. Each test type lands at a different place. No type is best overall; each risk needs the cheapest point that still has enough fidelity to see it.</aside>
+  <aside class="notes">Step through. Each test type lands at a different place. No type is best overall; each risk needs the cheapest point that still has enough fidelity to see it. Fidelity means how closely the test setup resembles real production. Deterministic means the same code always gives the same result.</aside>
 </section>
 
 <!-- ============================================================ 2 PYRAMID -->
@@ -162,6 +164,7 @@
 <section>
   <h2>Five ways to supply a dependency</h2>
   <div id="viz-doubles"></div>
+  <aside class="notes">Define each double: real is the actual dependency; a fake is a working, simplified version (such as an in-memory database); a stub returns canned answers; a mock records calls so the test can check them; a spy is a real object wrapped to record how it was called while still doing its job.</aside>
 </section>
 
 <section>
@@ -193,7 +196,7 @@ class SqliteSeatRepo:
     </code></pre>
     <div id="viz-term-mock"></div>
   </div>
-  <aside class="notes">Real run, Python 3.12, pytest 9. The bug is a case mismatch: we write 'booked' and check 'BOOKED'. So is_free is always True, and every seat can be sold twice. A mock of the repo can never see this.</aside>
+  <aside class="notes">Real run, Python 3.12, pytest 9. The bug is a case mismatch: we write 'booked' and check 'BOOKED'. So is_free is always True, and every seat can be sold twice. A mock of the repo can never see this. Plain terms: SQLite is a tiny database engine; the repo (repository) class wraps database access; a case mismatch means 'booked' and 'BOOKED' are different strings to a database comparison.</aside>
 </section>
 
 <section>
@@ -225,7 +228,7 @@ class SqliteSeatRepo:
 <section>
   <h2>Anatomy of an integration test</h2>
   <div id="viz-integ"></div>
-  <aside class="notes">The service runs in-process in the test. Postgres runs in a throwaway container started by Testcontainers or Docker Compose. Real migrations run first, so migration bugs are caught too.</aside>
+  <aside class="notes">The service runs in-process in the test. Postgres runs in a throwaway container started by Testcontainers or Docker Compose. Real migrations run first, so migration bugs are caught too. Plain terms: Postgres is a database program; a container is a packaged, isolated way to run it; Testcontainers is a library that starts containers during tests; a migration is a script that changes the database structure.</aside>
 </section>
 
 <section>
@@ -264,18 +267,20 @@ def db(engine):
     </code></pre>
   </div>
   <p class="smaller muted">Illustrative: Docker isn't available on the machine these slides were built on. Lab 21.1 has you run this for real against P2.</p>
+  <aside class="notes">Read the file aloud: services lists containers to start; image is the program to run; environment sets variables; ports publishes a port only on 127.0.0.1 (your own machine); tmpfs keeps data in memory so it is throwaway; healthcheck repeatedly asks if the database is ready. A fixture in pytest is setup code that tests reuse; scope=session means set up once for the whole run.</aside>
 </section>
 
 <section>
   <h2>Isolating test data: roll back every test</h2>
   <div id="viz-rollback"></div>
+  <aside class="notes">Plain terms: a transaction groups database changes so they all succeed or all fail; a rollback undoes them, so each test leaves no trace.</aside>
 </section>
 
 <section>
   <h2>Only a real dependency can show you…</h2>
   <div class="cols c3">
-    <div class="card"><h4>Constraints</h4>Unique, foreign key, check, <code>NOT NULL</code>. The thing that actually prevents double-booking.</div>
-    <div class="card"><h4>Transactions</h4>Isolation levels, lock waits, deadlocks, <code>SELECT … FOR UPDATE</code>.</div>
+    <div class="card"><h4>Constraints</h4>Rules the database enforces: unique, foreign key (must point at an existing row), check, <code>NOT NULL</code>. The thing that actually prevents double-booking.</div>
+    <div class="card"><h4>Transactions</h4>How simultaneous changes interact: isolation levels, lock waits, deadlocks (two waiters blocking each other), <code>SELECT … FOR UPDATE</code>.</div>
     <div class="card"><h4>Query behavior</h4>Case sensitivity, NULL semantics, collation, time zones, SQLite ≠ Postgres.</div>
   </div>
   <div class="cols c3" style="margin-top:12px">
@@ -283,12 +288,13 @@ def db(engine):
     <div class="card"><h4>Timeouts</h4>Statement timeouts, pool exhaustion under concurrent tests.</div>
     <div class="card"><h4>Migrations</h4>Does the migration run on a non-empty table?</div>
   </div>
+  <aside class="notes">Plain terms: collation is the rule for sorting and comparing text; serialization is converting data to a storable or sendable form such as JSON; a connection pool is a limited set of reusable database connections; a timeout is how long to wait before giving up.</aside>
 </section>
 
 <section>
   <h2>A concurrency test: 50 people, one seat</h2>
   <div id="viz-conc"></div>
-  <aside class="notes">This is the P2 harness at small scale. The invariant is exactly one 201 and 49 409s. Run it against real Postgres; on SQLite, locking differs and the test proves nothing.</aside>
+  <aside class="notes">This is the P2 harness at small scale. The invariant is exactly one 201 and 49 409s. Run it against real Postgres; on SQLite, locking differs and the test proves nothing. Plain terms: concurrency means many things happening at once; HTTP 201 means created and 409 means conflict (the seat is already taken); an invariant is a rule that must always hold.</aside>
 </section>
 
 <!-- ============================================================ 5 CONTRACT -->
@@ -300,6 +306,7 @@ def db(engine):
 <section>
   <h2>The failure contract tests prevent</h2>
   <div id="viz-rename"></div>
+  <aside class="notes">Plain terms: a field is a named piece of data in a message, such as payment_id; the consumer is the service that makes the call and the provider is the service that answers it.</aside>
 </section>
 
 <section>
@@ -330,7 +337,7 @@ paths:
     </code></pre>
     <div class="smaller">
       <ol>
-        <li>Publish one spec (OpenAPI, protobuf, JSON Schema)</li>
+        <li>Publish one spec: a machine-readable description of requests and responses (OpenAPI, protobuf, JSON Schema)</li>
         <li><b>Provider</b> tests: validate real responses against it</li>
         <li><b>Consumer</b> tests: validate its fake's responses and its own requests against it</li>
         <li>Rename a field → one side's CI goes red</li>
@@ -338,6 +345,7 @@ paths:
       <div class="callout smaller">Connects to Module 16: additive changes are compatible; renames and removals are not.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms: YAML is a plain-text settings format where indentation shows nesting; paths lists the URLs (endpoints) the API offers; post means an HTTP request that sends data; required lists fields that must be present; 201 is the status code for created; idempotency_key is a unique token that lets a retried request be recognized so it is not applied twice.</aside>
 </section>
 
 <section>
@@ -348,6 +356,7 @@ paths:
     <div><b>Resilient:</b> wait for conditions, stable selectors, own test data</div>
     <div><b>Post-deploy:</b> smoke tests in staging and canary (Module 20)</div>
   </div>
+  <aside class="notes">Plain terms: a UI is the screen a user sees; a selector is how a test finds a button on a page; staging is a rehearsal copy of production; a canary is a small first rollout to real traffic.</aside>
 </section>
 
 <!-- ============================================================ 7 LOAD -->
@@ -359,6 +368,7 @@ paths:
 <section>
   <h2>Four questions, four load shapes</h2>
   <div id="viz-shapes"></div>
+  <aside class="notes">Plain terms: load test = expected peak traffic; stress = push until it breaks; soak = run for hours to expose leaks; spike = sudden jump in traffic. SLO means service level objective, a promised target such as 99% of requests under 300 ms.</aside>
 </section>
 
 <section>
@@ -387,6 +397,7 @@ paths:
   <h2>Finding the knee</h2>
   <p class="smaller">Queueing model (M/M/1): one server, 10 ms per request, so capacity μ = 100 req/s. Time in system $W = \dfrac{1}{\mu - \lambda}$. Press play to raise the offered load λ.</p>
   <div id="viz-knee"></div>
+  <aside class="notes">Plain terms: the knee is the bend in the graph where latency suddenly shoots up; M/M/1 is a basic queueing model with one server and random arrivals; throughput is requests handled per second; saturated means a resource is fully busy.</aside>
 </section>
 
 <section>
@@ -414,6 +425,7 @@ paths:
   <h2>Percentiles, not averages</h2>
   <p class="smaller">A realistic (log-normal) latency distribution. Users feel the tail.</p>
   <div id="viz-pct"></div>
+  <aside class="notes">Plain terms: a percentile pN is the value that N% of requests beat, so p99 = the slowest 1% start here; log-normal is a skewed shape with a long tail of slow requests; an average hides that tail.</aside>
 </section>
 
 <section>
@@ -432,6 +444,7 @@ paths:
       <li>Never load-test systems you don't own or aren't authorized to test</li>
     </ul>
   </div>
+  <aside class="notes">Plain terms: the USE method means checking each resource's Utilization, Saturation, and Errors; a virtual user is a simulated client; an endpoint is one URL the service answers.</aside>
 </section>
 
 <!-- ============================================================ 8 FLAKY -->
@@ -443,7 +456,7 @@ paths:
 <section>
   <h2>A flaky test, seen over 20 CI runs</h2>
   <div id="viz-flaky" class="small-cells"></div>
-  <aside class="notes">Step through the runs. One test fails about one run in five: classic flake. Another fails only under parallel CI load: it turns out to be a real race in the code. Blanket retries would have hidden that.</aside>
+  <aside class="notes">Step through the runs. One test fails about one run in five: classic flake. Another fails only under parallel CI load: it turns out to be a real race in the code. Blanket retries would have hidden that. Plain terms: CI is the automated test server; a run is one execution of the suite; a race is a bug where the outcome depends on timing.</aside>
 </section>
 
 <section>
@@ -454,8 +467,8 @@ paths:
     <tr><td>Order dependence</td><td>Test B relies on data from test A</td><td>Each test sets up its own data; random order</td></tr>
     <tr><td>Shared state</td><td>Globals, shared rows, fixed ports</td><td>Isolate; unique IDs; OS-assigned ports</td></tr>
     <tr><td>Concurrency</td><td>A real race in the code</td><td><b>Investigate: the test may be right</b></td></tr>
-    <tr><td>Time and dates</td><td>Fails near midnight, Feb 29, other time zones</td><td>Inject a clock; use UTC</td></tr>
-    <tr><td>Randomness</td><td>Unseeded random data</td><td>Seed it and log the seed</td></tr>
+    <tr><td>Time and dates</td><td>Fails near midnight, Feb 29, other time zones</td><td>Inject a clock (pass time in); use UTC (no time zones)</td></tr>
+    <tr><td>Randomness</td><td>Unseeded random data</td><td>Seed it (fix its starting value) and log the seed</td></tr>
     <tr><td>External services</td><td>Calls a real third-party API</td><td>Fake it; contract-test the fake</td></tr>
     <tr><td>Resource limits</td><td>Fails when CI machines are busy</td><td>Realistic timeouts; less contention</td></tr>
   </table>
@@ -508,13 +521,14 @@ def test_job_finishes_wait_for_condition():
     <div class="smaller">
       <ul>
         <li><b>Line coverage</b>: which lines <i>ran</i>. A test that asserts nothing gets 100%.</li>
-        <li><b>Branch coverage</b>: stricter, more useful.</li>
-        <li><b>Mutation score</b>: plant small bugs; what share does the suite catch? (<code>mutmut</code>, <code>cosmic-ray</code>, Stryker)</li>
+        <li><b>Branch coverage</b>: stricter, more useful; checks both sides of every <code>if</code> ran.</li>
+        <li><b>Mutation score</b>: plant small bugs (<i>mutants</i>); what share does the suite catch ("kill")? (<code>mutmut</code>, <code>cosmic-ray</code>, Stryker)</li>
       </ul>
       <p class="muted">Mutation testing is slow; run it on changed files or critical modules.</p>
     </div>
     <div id="viz-quad" class="svgframe"></div>
   </div>
+  <aside class="notes">Plain terms: coverage is the share of code lines or branches that ran during tests; a branch is one outcome of an if statement.</aside>
 </section>
 
 <section>
@@ -550,6 +564,7 @@ def test_cancel(mocker):
       <p class="fragment"><b>Rewrite:</b> against a real DB, book as user 3, cancel, assert the booking row is gone, the seat is available, and that user 4 cancelling it gets a 404.</p>
     </div>
   </div>
+  <aside class="notes">Plain terms: assert means check that something is true and fail the test if not; mocker.Mock() creates a fake object; assert_called_once checks it was called exactly once.</aside>
 </section>
 
 <!-- ============================================================ 10 STRATEGY -->
@@ -585,6 +600,7 @@ def test_cancel(mocker):
     <div><b>nightly</b><small>load, soak, full mutation</small></div>
     <div><b>canary</b><small>E2E smoke, SLOs</small></div>
   </div>
+  <aside class="notes">Plain terms: pre-commit means checks run before a change is saved to git; post-merge means after it joins the main branch; nightly means on a schedule; exit criteria are conditions that must be true before you release; a threat model is a list of ways an attacker could abuse the system.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

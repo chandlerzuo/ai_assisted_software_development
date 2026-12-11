@@ -1,12 +1,20 @@
 """Lab 26.1: evaluate an LLM support-ticket classifier against labeled data.
 
-Uses only the Python standard library and a local Ollama server.
+Uses only the Python standard library (modules that ship with Python, no
+installs needed) and a local Ollama server (a program on your machine that
+runs an open language model and answers requests over HTTP).
 
     python eval_classifier.py --model <ollama-model> --trials 3
     python eval_classifier.py --model <ollama-model> --prompt my_prompt.txt --schema
 
-Reports per-trial accuracy, invalid-output rate, and latency percentiles,
-plus a list of misclassified examples from the last trial.
+Reports per-trial accuracy, invalid-output rate, and latency percentiles
+(p50 = the median time, p90 = the time 90% of requests beat), plus a list
+of misclassified examples from the last trial.
+
+Key terms: a "trial" is one full pass over every example; running several
+trials shows how much the model's answers vary. "Temperature" is a
+randomness dial (0 = most predictable). "--schema" asks Ollama to force the
+reply into a fixed JSON shape. JSON is a text format for structured data.
 """
 import argparse
 import json
@@ -32,6 +40,9 @@ SCHEMA = {
 
 
 def call_ollama(base_url, model, prompt, temperature, use_schema, timeout):
+    # Sends one HTTP request (a message over the network) to the local Ollama
+    # server and returns the model's text reply. "stream": False means wait
+    # for the whole reply instead of receiving it piece by piece.
     body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
@@ -107,6 +118,8 @@ def main():
 
     n = len(rows)
     mean = statistics.mean(accs)
+    # standard error: the typical random error in the accuracy; CI = confidence
+    # interval, a range likely to contain the true accuracy
     se = (mean * (1 - mean) / n) ** 0.5
     print(f"\nmodel={args.model} n={n} trials={args.trials} schema={args.schema} temp={args.temperature}")
     print(f"accuracy mean={mean:.2%} min={min(accs):.2%} max={max(accs):.2%} "

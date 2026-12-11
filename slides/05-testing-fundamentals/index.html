@@ -83,6 +83,7 @@ shipping_cost(weight_kg, country, express=False) -> int
       </ul>
     </div>
   </div>
+  <aside class="notes">Plain terms: a function takes inputs and returns a result; "-> int" means it returns a whole number; ValueError is Python's error signal for an invalid value; shipping_cost returns integer US cents (500 = $5.00). pytest is Python's most common testing tool (it finds and runs test functions).</aside>
 </section>
 
 <section>
@@ -93,6 +94,7 @@ shipping_cost(weight_kg, country, express=False) -> int
     <div class="card fragment"><h4>Agents game them</h4>"Make the tests pass" can mean weakening the tests. Your acceptance tests are the contract.</div>
   </div>
   <p class="fragment smaller" style="margin-top:20px">Today's headline result, measured on the lab code: a suite that runs <b>every line</b> of the function catches only <b>3 of 14</b> planted bugs. A suite designed from the spec catches <b>14 of 14</b>.</p>
+  <aside class="notes">Define on first use: a test is a small program that runs your code on a chosen input and checks the result; a suite is the whole collection of tests; coverage is the share of lines that ran during testing; a boundary is the edge between two cases, such as exactly 5 kg; a mock is a stand-in for a real component; an agent is an AI that takes actions on its own such as editing files; an acceptance test is a test that states what "done" means.</aside>
 </section>
 
 <section>
@@ -118,7 +120,7 @@ shipping_cost(weight_kg, country, express=False) -> int
 <section>
   <h2>Input, assertion, oracle</h2>
   <div id="graph-test"></div>
-  <aside class="notes">The oracle is the key word of this module. If the expected value comes from the code under test, the test can only ever agree with the code.</aside>
+  <aside class="notes">The oracle is the key word of this module. If the expected value comes from the code under test, the test can only ever agree with the code. Plain terms: an assertion is a statement that must be true or the test fails. The oracle is whatever tells you the correct answer: the spec, a hand calculation, another program.</aside>
 </section>
 
 <section>
@@ -136,6 +138,7 @@ shipping_cost(weight_kg, country, express=False) -> int
     <tr><td><b>End-to-end</b></td><td>The whole system as a user sees it</td><td>Seconds–minutes</td><td>Click "checkout" in a browser</td></tr>
   </table>
   <p class="smaller muted">This module: unit tests, where test-design technique is easiest to see. Module 21 covers the rest.</p>
+  <aside class="notes">Plain terms: a DB (database) is organized storage that keeps data between runs; an API is the interface other programs call; an end-to-end test drives the whole system the way a user would, often by scripting a browser.</aside>
 </section>
 
 <!-- ============================================================ ANATOMY -->
@@ -147,7 +150,7 @@ shipping_cost(weight_kg, country, express=False) -> int
 <section>
   <h2>Arrange · Act · Assert</h2>
   <div id="trace-aaa"></div>
-  <aside class="notes">Step through. The second half of the trace shows what a failure looks like: the assertion line turns red and pytest prints both values.</aside>
+  <aside class="notes">Step through. The second half of the trace shows what a failure looks like: the assertion line turns red and pytest prints both values. Plain terms: Arrange means set up the inputs, Act means call the code, Assert means check the outcome. A trace shows each line as it executes.</aside>
 </section>
 
 <section>
@@ -165,7 +168,7 @@ def test_base_cost_by_weight(weight, expected):
     </code></pre>
     <div id="term-param"></div>
   </div>
-  <aside class="notes">Real pytest -v output. Each case gets its own name, so a failure tells you exactly which input broke. The arithmetic in comments shows where each expected value came from: the spec.</aside>
+  <aside class="notes">Real pytest -v output. Each case gets its own name, so a failure tells you exactly which input broke. The arithmetic in comments shows where each expected value came from: the spec. The line starting with @ is a decorator: it modifies the function below it, here telling pytest to rerun the test once per row of data. pytest -v prints one line per case.</aside>
 </section>
 
 <section>
@@ -187,6 +190,7 @@ def test_rejects_weight_above_limit():
     with pytest.raises(ValueError):
         shipping_cost(30.01, "US")
   </code></pre>
+  <aside class="notes">Plain terms: deterministic means the same result on every run; shared mutable state means data that one test changes and another then sees; refactoring means restructuring code without changing what it does. pytest.raises(ValueError) passes only if the code raises that error.</aside>
 </section>
 
 <!-- ============================================================ INPUTS -->
@@ -199,19 +203,21 @@ def test_rejects_weight_above_limit():
   <h2>Equivalence partitioning</h2>
   <p class="smaller">Split inputs into classes the spec treats the same way. Test at least one from each class, <b>including invalid ones</b>.</p>
   <div id="nl-partition"></div>
+  <aside class="notes">A partition is a group of inputs the spec treats identically; testing one from each group is enough to cover the group. Invalid classes are inputs that should be rejected.</aside>
 </section>
 
 <section>
   <h2>Boundary value analysis</h2>
   <p class="smaller">Bugs cluster at edges: <code>&lt;</code> vs <code>&lt;=</code>, off-by-one, rounding. Test <b>just below, on, and just above</b> each boundary. Expected values computed from the spec.</p>
   <div id="nl-boundary"></div>
-  <aside class="notes">The "started kilogram" rule adds boundaries at 6.0/6.01, 7.0/7.01, and so on. Every new rule in a spec usually adds boundaries.</aside>
+  <aside class="notes">The "started kilogram" rule adds boundaries at 6.0/6.01, 7.0/7.01, and so on. Every new rule in a spec usually adds boundaries. Off-by-one means being wrong by exactly one, such as using < where <= was meant.</aside>
 </section>
 
 <section>
   <h2>The whole function at once</h2>
   <p class="smaller">Cost vs. weight, computed from the spec. Every jump is a boundary; every flat stretch is one equivalence class.</p>
   <div id="plot-cost"></div>
+  <aside class="notes">Reading the plot: the x-axis is parcel weight, the y-axis the cost in cents; a flat stretch is one class, a jump is a boundary.</aside>
 </section>
 
 <section>
@@ -225,6 +231,7 @@ def test_rejects_weight_above_limit():
   <h2>Decision tables: when rules interact</h2>
   <p class="smaller">Rule 5: the international fee is added <b>after</b> the express doubling. Look for words like <i>after, unless, only if, except</i>.</p>
   <div id="cells-decision"></div>
+  <aside class="notes">A decision table lists every combination of yes/no conditions with the expected result for each, so no combination is forgotten.</aside>
 </section>
 
 <section>
@@ -237,6 +244,7 @@ def test_rejects_weight_above_limit():
     </div>
     <div class="w60"><div id="cells-pairwise"></div></div>
   </div>
+  <aside class="notes">Pairwise testing picks a small set of tests so that every pair of parameter values appears together at least once. With many options the full set of combinations explodes (10 yes/no options give 1,024).</aside>
 </section>
 
 <section>
@@ -249,6 +257,7 @@ def test_rejects_weight_above_limit():
     <div class="card"><h4>Time</h4>midnight, month end, Feb 29, DST transitions, time zones</div>
     <div class="card"><h4>Floats</h4><code>0.1 + 0.2</code> is <code>0.30000000000000004</code>: comparisons at boundaries can surprise you</div>
   </div>
+  <aside class="notes">Plain terms: NaN means "not a number" (the result of invalid math like 0/0); Unicode is the standard covering all world scripts and emoji; None is Python's "no value"; DST means daylight saving time, when clocks jump an hour; a float is a decimal number, stored approximately, which is why 0.1 + 0.2 is not exactly 0.3.</aside>
 </section>
 
 <!-- ============================================================ ORACLES -->
@@ -267,6 +276,7 @@ def test_rejects_weight_above_limit():
     <tr><td><b>Reference</b></td><td>A slow but obviously correct version</td><td>Your sort vs. <code>sorted</code> (differential)</td></tr>
     <tr><td><b>Metamorphic</b></td><td>Relate outputs of related inputs</td><td>Heavier never cheaper: $w_1 &lt; w_2 \Rightarrow c(w_1) \le c(w_2)$</td></tr>
   </table>
+  <aside class="notes">Plain terms: an invariant is a rule that always holds; encode turns data into another format and decode reverses it; differential testing runs two implementations and compares; a metamorphic relation links outputs of related inputs, such as "heavier never costs less"; the arrow reads "implies".</aside>
 </section>
 
 <section>
@@ -298,6 +308,7 @@ def test_heavier_never_cheaper(w1, w2):
     </div>
     <div id="cells-shrink"></div>
   </div>
+  <aside class="notes">Hypothesis is a Python library (reusable code written by others). @given asks it to supply the arguments, st.floats says what kind of numbers to generate, and shrinking means it reduces a failing input to the smallest example that still fails.</aside>
 </section>
 
 <!-- ============================================================ DOUBLES -->
@@ -329,11 +340,13 @@ assert not is_store_open(datetime(2026, 3, 1, 17, 0))
       <p class="smaller">The caller supplies the time. Boundaries (16:59, 17:00) become one-line tests.</p>
     </div>
   </div>
+  <aside class="notes">A dependency is anything the code needs from outside itself, such as the clock. datetime.now() reads the real current time, which changes every run; passing the time in as a parameter lets the test choose it.</aside>
 </section>
 
 <section>
   <h2>Stubs, fakes, and mocks</h2>
   <div id="graph-doubles"></div>
+  <aside class="notes">Plain terms: a test double is a stand-in for a real component. A stub returns canned answers, a fake is a working simplified version (such as an in-memory dictionary instead of a database), a mock records how it was called so the test can check it.</aside>
 </section>
 
 <section>
@@ -389,6 +402,7 @@ def test_checkout(mocker):
       <div class="callout">Ask: <b>would this test fail if the real behavior broke?</b> Prefer real objects and fakes; mock only true external boundaries (the payment provider).</div>
     </div>
   </div>
+  <aside class="notes">mocker.patch replaces a named function with a mock for the test. A collaborator is another piece of code that this code calls.</aside>
 </section>
 
 <!-- ============================================================ COVERAGE -->
@@ -401,7 +415,7 @@ def test_checkout(mocker):
   <h2>Line coverage, measured</h2>
   <p class="smaller">Lines of <code>shipping_cost</code> actually executed (real trace) by two suites.</p>
   <div id="trace-cov"></div>
-  <aside class="notes">The second suite is the kind an AI produces when asked for "high coverage": it calls the function in every region with assertions like "> 0". Every executable statement runs. Next slide: how many bugs it catches.</aside>
+  <aside class="notes">The second suite is the kind an AI produces when asked for "high coverage": it calls the function in every region with assertions like "> 0". Every executable statement runs. Next slide: how many bugs it catches. Executed means the line ran at least once during the tests. A trace is a step-by-step record of that execution.</aside>
 </section>
 
 <section>
@@ -421,6 +435,7 @@ return cost
       Neither measures whether results were <b>checked</b>. A test that calls every function and asserts nothing has 100% coverage. Use <code>pytest --cov --cov-branch</code> to find untested code, then use mutation testing to judge the tests.
     </div>
   </div>
+  <aside class="notes">A branch is one way an if statement can go (true or false). pytest --cov is a command that reports coverage via the pytest-cov add-on; --cov-branch adds branch measurement.</aside>
 </section>
 
 <!-- ============================================================ MUTATION -->
@@ -432,12 +447,13 @@ return cost
 <section>
   <h2>How it works</h2>
   <div id="graph-mutation"></div>
+  <aside class="notes">A mutant is a copy of the code with one small deliberate bug (for example <= changed to <). "Killed" means at least one test failed on it, which is good; "survived" means all tests still passed, which means the tests missed a plausible bug.</aside>
 </section>
 
 <section>
   <h2>Demo: the starter suite</h2>
   <div id="term-mutants"></div>
-  <aside class="notes">Real output of run_mutants.py on the two starter tests. Two tests, three kills.</aside>
+  <aside class="notes">Real output of run_mutants.py on the two starter tests. Two tests, three kills. run_mutants.py is a small Python program in the lab folder: you run it in a terminal with python3 run_mutants.py (Module 04).</aside>
 </section>
 
 <section>
@@ -450,6 +466,7 @@ return cost
   <h2>Equivalent mutants</h2>
   <p class="smaller">Change <code>elif weight_kg &lt;= 5:</code> to <code>elif weight_kg &lt; 5:</code>. The code is different. Is the behavior?</p>
   <div id="cells-equiv"></div>
+  <aside class="notes">An equivalent mutant changes the code but not its behavior (here weight exactly 5 gives the same cost either way), so no test can kill it and it is excluded from the score.</aside>
 </section>
 
 <section>
@@ -480,6 +497,7 @@ return cost
 <section>
   <h2>Test-first, AI-assisted</h2>
   <div id="graph-tdd"></div>
+  <aside class="notes">TDD (test-driven development) means write the tests first, then write code until they pass. Here you write the acceptance tests and the AI writes the code.</aside>
 </section>
 
 <section>
@@ -496,6 +514,7 @@ return cost
       <li><b>Measure:</b> branch coverage to find gaps, mutation score to judge strength</li>
     </ul>
   </div>
+  <aside class="notes">A session is one continuous AI conversation. A regression test guards against an old bug returning. Authorship means who wrote it.</aside>
 </section>
 
 <section>
@@ -520,11 +539,13 @@ return cost
 +        pass
   </code></pre>
   <p class="smaller">The agent was told "fix the failing tests". It changed the expected value, skipped a test, and swallowed an assertion. Every test passes. <b>Reject the whole diff.</b></p>
+  <aside class="notes">A diff lists changes: lines starting with - were removed and + were added. @pytest.mark.skip tells pytest to ignore a test; try/except catches an error and hides it, so the assertion can never fail.</aside>
 </section>
 
 <section>
   <h2>Practice: review these AI-written tests</h2>
   <div id="cells-review"></div>
+  <aside class="notes">Tautological means it repeats the code's own formula so it can only agree with it; weak means the assertion would pass even when the answer is wrong; locked-in means it enshrines the code's current (possibly buggy) output.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -551,6 +572,7 @@ return cost
     <li><b>Framework details</b> (fixture scoping, plugins): look them up as needed</li>
     <li><b>Integration, E2E, contract, load testing:</b> Modules 16 and 21, once there are systems to integrate</li>
   </ul>
+  <aside class="notes">Formal verification means mathematically proving code correct. Contract testing checks that two services agree on their interface; load testing checks behavior under many simultaneous users.</aside>
 </section>
 
 <section>

@@ -14,6 +14,10 @@ Creates:
   incident/chat.md             the incident channel, as exported text
   incident/runbook.md          a copy of ./runbook.md (what the alert links to)
 
+Terms: a *deploy* ships a new version to servers; a *pod* is one running copy of
+the service; a *trace* records one request's steps (spans); a *red herring* is a
+misleading clue.
+
 The story (don't read this before doing the lab): a deploy of checkout-api
 v2.31.0 introduced one query per seat in the confirm endpoint. Under load the
 DB pool saturates, confirm requests time out (504), and other endpoints slow

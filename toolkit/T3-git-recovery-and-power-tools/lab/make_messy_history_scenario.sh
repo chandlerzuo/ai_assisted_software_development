@@ -4,6 +4,8 @@
 #            (2) clean the feature branch into 2 logical commits before opening a PR.
 #
 #   ./make_messy_history_scenario.sh /tmp/t3-messy
+# (`source` runs the shared setup in _common.sh; `commit "msg"` stages everything and commits.
+#  `cat > file <<'PY' ... PY` writes the lines between the markers into a file.)
 source "$(dirname "$0")/_common.sh"
 
 cat > report.py <<'PY'

@@ -1,6 +1,7 @@
 """Acceptance tests for parse_duration (Lab 2.1).
 
-Do NOT show this file to the model. It plays the role of the customer's
+Do NOT show this file to the model. (A test is a small piece of code that checks
+one behavior and reports pass or fail.) It plays the role of the customer's
 real expectations. Run with:  python3 -m pytest -q test_duration.py
 """
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from duration import parse_duration
 
 
+# parametrize: run the test below once for each (text, expected) pair in the list
 @pytest.mark.parametrize(
     "text, expected",
     [
@@ -50,7 +52,7 @@ def test_valid(text, expected):
         "١h",      # non-ASCII digit
     ],
 )
-def test_invalid(text):
+def test_invalid(text):   # passes only if parse_duration raises ValueError
     with pytest.raises(ValueError):
         parse_duration(text)
 

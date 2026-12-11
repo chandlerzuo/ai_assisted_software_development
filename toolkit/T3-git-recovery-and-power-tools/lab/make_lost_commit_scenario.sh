@@ -4,6 +4,8 @@
 #
 #   ./make_lost_commit_scenario.sh /tmp/t3-lost
 #   cd /tmp/t3-lost && git log --oneline --all     # the work seems gone
+# (`source` runs the shared setup in _common.sh: it creates the empty repository and defines the helper `commit`.
+#  `cat > file <<'PY' ... PY` writes the lines between the PY markers into a file.)
 source "$(dirname "$0")/_common.sh"
 
 cat > pricing.py <<'PY'
@@ -12,6 +14,7 @@ def total(prices):
 PY
 commit "Add pricing.total"
 
+# git switch -c creates a new branch and moves onto it.
 git switch -q -c feature/discounts
 cat > pricing.py <<'PY'
 def total(prices, discount=0.0):
@@ -40,6 +43,8 @@ PY
 commit "Experiment: memoize totals"
 
 # The "agent" goes back to the feature branch, throws away two commits, and deletes the experiment.
+# reset --hard HEAD~2 moves the branch back two commits and discards their changes from disk;
+# branch -D force-deletes a branch. The reflog still remembers both.
 git switch -q feature/discounts
 tick; git reset -q --hard HEAD~2
 git branch -q -D experiment/caching

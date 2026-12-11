@@ -65,7 +65,7 @@
     <div class="card fragment"><h4>2 · Getting the edges right</h4>Off-by-one, empty input, duplicates, cycles, ties. Small "adaptations" of textbook code are where bugs live.</div>
     <div class="card fragment"><h4>3 · Knowing it's correct</h4>A fluent explanation isn't a proof. You need invariants, exhaustive small checks, and property tests.</div>
   </div>
-  <aside class="notes">These three are the whole module. Everything else is in service of them.</aside>
+  <aside class="notes">These three are the whole module. Everything else is in service of them. Terms for beginners: an algorithm is a step-by-step recipe for solving a problem; topological sort means ordering tasks so each comes after the things it depends on; Dijkstra (DYKE-struh) is a classic shortest-route algorithm; invariants and property tests are defined on the next slides.</aside>
 </section>
 
 <section>
@@ -94,6 +94,7 @@
     <div class="card"><h4>Returns the right answer</h4>Proved with an <b>invariant</b>: a statement that is true before the loop and after every iteration.</div>
   </div>
   <div class="callout warn fragment">"It worked on the three examples I tried" proves neither. Tests sample the input space. Invariants cover all of it.</div>
+  <aside class="notes">Terms for beginners: a loop repeats a block of code and one pass is an iteration; the invariant is a fact that stays true on every pass, like a promise the loop keeps; 'terminates' just means the program eventually stops instead of running forever.</aside>
 </section>
 
 <section>
@@ -111,6 +112,7 @@
       You won't write formal proofs. You <b>will</b> write one-line invariants in code review, because they are the fastest way to find bugs.
     </div>
   </div>
+  <aside class="notes">Terms for beginners: mathematical induction is the proof style 'it holds for the first case, and if it holds for one case it holds for the next, so it holds for all.' The loop invariant is that same argument applied to loop passes.</aside>
 </section>
 
 <section>
@@ -133,6 +135,7 @@
     <div id="bars-linear" class="short"></div>
     <div id="bars-binary" class="short"></div>
   </div>
+  <aside class="notes">Terms for beginners: binary search means repeatedly checking the middle of a sorted list and throwing away the half that cannot contain the target, like guessing a number by asking higher or lower. Array = an ordered list of items; a[i] is the item at position i, counting from 0.</aside>
 </section>
 
 <section>
@@ -150,6 +153,7 @@
     </div>
     <div class="callout fragment">The catch: the data must be <b>sorted</b> (or, more generally, the question must be <b>monotonic</b>). Sorting first costs $O(n \log n)$, so binary search pays off when you search many times.</div>
   </div>
+  <aside class="notes">Terms for beginners: log2 n is how many times you can halve n before reaching 1; n is the number of items. O(n) and O(n log n) (Big-O, Module 06) describe how work grows with n.</aside>
 </section>
 
 <section>
@@ -170,7 +174,7 @@ def lower_bound(a, target):
       <b>Invariant:</b><br>every index <code>&lt; lo</code> has <code>a[i] &lt; target</code>,<br>every index <code>≥ hi</code> has <code>a[i] ≥ target</code>.<br><br>When <code>lo == hi</code>, that boundary <i>is</i> the answer: the first index with <code>a[i] ≥ target</code>.
     </div>
   </div>
-  <aside class="notes">Step through the highlighted lines with the arrow keys. Emphasize the half-open interval [lo, hi). Python's bisect.bisect_left does exactly this.</aside>
+  <aside class="notes">Step through the highlighted lines with the arrow keys. Emphasize the half-open interval [lo, hi). Python's bisect.bisect_left does exactly this. Terms for beginners: half-open range [lo, hi) means lo is included and hi is excluded; // is whole-number division; a[mid] is the middle item. 'Index' is an item's position in the list.</aside>
 </section>
 
 <section>
@@ -184,7 +188,7 @@ def lower_bound(a, target):
   <h2>Bug #1: a closed range with half-open logic</h2>
   <p class="smaller">An AI "simplified" <code>hi = len(a)</code> to <code>hi = len(a) - 1</code>. Every test with a target inside the array still passes.</p>
   <div id="trace-bug"></div>
-  <aside class="notes">This is the most common binary search bug AI produces. It only shows up when the target is greater than every element, which is exactly the case people forget to test.</aside>
+  <aside class="notes">This is the most common binary search bug AI produces. It only shows up when the target is greater than every element, which is exactly the case people forget to test. Terms for beginners: off-by-one means a boundary is wrong by exactly one position; 'len(a)' is the number of items, so the last valid index is len(a) - 1.</aside>
 </section>
 
 <section>
@@ -198,6 +202,7 @@ def lower_bound(a, target):
   <p class="smaller">"What's the minimum number of servers that drains the queue in under an hour?" If <b>C works ⇒ every C′ &gt; C works</b>, the yes/no answers are monotonic, so binary search finds the first "yes".</p>
   <div id="cells-answer"></div>
   <div class="callout smaller">Capacity planning, "smallest timeout that keeps p99 under budget", "first bad commit" (<code>git bisect</code>, Module 22): all binary search on a monotonic predicate.</div>
+  <aside class="notes">Terms for beginners: 'monotonic' means once the answer flips from no to yes it never flips back; a predicate is just a yes/no question; p99 is the time that 99% of requests beat; git bisect (Module 22) is a tool that binary-searches your commit history for the change that introduced a bug.</aside>
 </section>
 
 <section>
@@ -222,13 +227,14 @@ def lower_bound(a, target):
 <section class="section-slide">
   <h2>3 · Sorting</h2>
   <p>You'll rarely implement one. You'll use sorting constantly.</p>
+  <aside class="notes">Terms for beginners: a sort puts items in order; 'stable' and 'comparator' are defined on the stability slide; Timsort is Python's built-in sort.</aside>
 </section>
 
 <section>
   <h2>Meet the classic sorts</h2>
   <p class="smaller">Pick an algorithm and an input shape. <span class="tag amber">comparing</span> <span class="tag red">swapping</span> <span class="tag purple">pivot / minimum</span> <span class="tag green">final position</span></p>
   <div id="bars-choose"></div>
-  <aside class="notes">Demo order suggestion: bubble on random (slow, many swaps); insertion on nearly sorted (fast!); selection (always n²/2 comparisons, few swaps). Then switch to merge and quick.</aside>
+  <aside class="notes">Demo order suggestion: bubble on random (slow, many swaps); insertion on nearly sorted (fast!); selection (always n²/2 comparisons, few swaps). Then switch to merge and quick. Terms for beginners: swap = exchange two items; pivot = the item a quicksort splits the others around; a comparison is one 'is this item before that one?' check, and counting them is how we measure sorting cost.</aside>
 </section>
 
 <section>
@@ -278,6 +284,7 @@ def lower_bound(a, target):
       <p>Average $O(n \log n)$, in place, very fast in practice. Worst case…</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: 'in place' means no big second copy of the data is made; recursion (a function calling itself on a smaller piece) is covered in section 5; 'quadratic' means cost grows with n squared.</aside>
 </section>
 
 <section>
@@ -316,12 +323,13 @@ def lower_bound(a, target):
   <p class="smaller">Equal keys keep their original relative order. Input is already sorted by name; now sort by department.</p>
   <div id="cells-stable"></div>
   <div class="callout smaller">In Python: <code>sorted(emps, key=lambda e: (e.dept, e.name))</code>, or sort by name then stably by dept.</div>
+  <aside class="notes">Terms for beginners: stable = items that compare equal keep their original order; lambda e: ... is a tiny unnamed function that returns the sort key for each item e; a 'composite key' sorts by several fields at once.</aside>
 </section>
 
 <section>
   <h2>Demo: sorting pitfalls in real Python</h2>
   <div id="term-sort"></div>
-  <aside class="notes">These outputs are from a real Python 3.12 session. The NaN case is the scary one: no error, silently wrong order. Comparisons with NaN are always False, so the ordering is not a total order.</aside>
+  <aside class="notes">These outputs are from a real Python 3.12 session. The NaN case is the scary one: no error, silently wrong order. Comparisons with NaN are always False, so the ordering is not a total order. Terms for beginners: NaN means 'not a number', a special floating-point value that is never equal or ordered relative to anything, so sorting gets confused (Module 09). TypeError is Python's error for operations on mismatched types, such as comparing None with a number.</aside>
 </section>
 
 <!-- ============================================================ PATTERNS -->
@@ -334,12 +342,14 @@ def lower_bound(a, target):
   <h2>Hash-map counting: "does any pair sum to <i>k</i>?"</h2>
   <p class="smaller">Brute force checks all pairs: $O(n^2)$. Instead, for each <code>x</code>, ask "have I already seen <code>k − x</code>?" One pass, $O(n)$.</p>
   <div id="cells-pairsum"></div>
+  <aside class="notes">Terms for beginners: a hash map (dict) is a lookup table that finds a value by its key in about one step (Module 07); 'one pass' means reading the data once.</aside>
 </section>
 
 <section>
   <h2>Two pointers on sorted data</h2>
   <p class="smaller">Sorted array, target sum 15. If the sum is too big, move the right pointer left; too small, move the left pointer right. Each step discards a whole row of pairs.</p>
   <div id="cells-twoptr"></div>
+  <aside class="notes">Terms for beginners: a 'pointer' here just means an index into the array, not a memory address.</aside>
 </section>
 
 <section>
@@ -347,6 +357,7 @@ def lower_bound(a, target):
   <p class="smaller">Keep a window <code>[i, j)</code> with no repeated characters. Grow <code>j</code>; when a repeat enters, jump <code>i</code> past the earlier copy. Each index enters and leaves once: $O(n)$.</p>
   <div id="cells-window"></div>
   <div class="callout smaller">Same shape in production: "requests in the last 60 seconds" (rate limiting, Module 24), moving averages on metrics.</div>
+  <aside class="notes">Terms for beginners: substring = a contiguous run of characters inside a string; rate limiting = capping how many requests a client may make (Module 24).</aside>
 </section>
 
 <section>
@@ -365,6 +376,7 @@ def lower_bound(a, target):
   <h2>The call stack</h2>
   <p class="smaller">Each call gets its own frame with its own <code>n</code>. A frame waits until the call it made returns.</p>
   <div id="trace-fact"></div>
+  <aside class="notes">Terms for beginners: the call stack is the list of function calls that have started and not yet finished; each call gets a frame holding its own variables (Module 09).</aside>
 </section>
 
 <section>
@@ -378,6 +390,7 @@ def lower_bound(a, target):
   <h2>Memoization: ask each question once</h2>
   <p class="smaller">Cache each answer. Repeated calls become lookups <span class="tag amber">cache hit</span>. Calls drop from ~1.6ⁿ to about 2n.</p>
   <div id="graph-fibmemo"></div>
+  <aside class="notes">Terms for beginners: memoization = remembering (caching) the answer to each question so it is computed only once; 'cache hit' means the answer was already stored.</aside>
 </section>
 
 <section>
@@ -390,6 +403,7 @@ def lower_bound(a, target):
       <div class="callout ai">AI writes elegant recursive tree and graph code that passes small tests and dies on production-sized input. Ask for an iterative version with an explicit stack.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: 'RecursionError' is Python's safety stop when calls nest too deeply; JSON is a common text format for nested data; an explicit stack is a plain list you push and pop yourself instead of relying on function calls.</aside>
 </section>
 
 <!-- ============================================================ GRAPHS -->
@@ -408,6 +422,7 @@ def lower_bound(a, target):
     <tr><td><b>Dijkstra</b> (heap)</td><td>Shortest weighted path, weights ≥ 0</td><td>$O((V+E)\log V)$</td><td>Routing, latency</td></tr>
     <tr><td><b>Union-Find</b></td><td>Are these connected? (dynamic)</td><td>≈ $O(1)$ per op</td><td>Grouping, clustering</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: graph = nodes (vertices) joined by edges; V is the vertex count and E the edge count; BFS visits nodes closest-first using a queue (first in, first out line); DFS follows one path as deep as possible using a stack (last in, first out pile) or recursion; a heap quickly gives the smallest remaining item; Union-Find tracks which items are grouped together.</aside>
 </section>
 
 <section>
@@ -455,6 +470,7 @@ def shortest_hops(graph, start, goal):
   <h2>Topological sort: a build order</h2>
   <p class="smaller">Kahn's algorithm: repeatedly take a task with <b>no unfinished prerequisites</b> (in-degree 0). Badges show remaining in-degree.</p>
   <div id="graph-topo"></div>
+  <aside class="notes">Terms for beginners: in-degree = how many unfinished prerequisites a task still has; 'DAG' = directed graph with no cycles; cycle = a path that leads back to where it started.</aside>
 </section>
 
 <section>
@@ -462,6 +478,7 @@ def shortest_hops(graph, start, goal):
   <p class="smaller">Someone adds "deploy needs test results from staging", and staging depends on deploy. Now no task is ever ready.</p>
   <div id="graph-topocycle"></div>
   <div class="callout ai tiny">AI-written topological sorts often <b>silently return a partial order</b> on a cycle. Detect "nodes remain, none has in-degree 0" and raise an error naming the cycle.</div>
+  <aside class="notes">Terms for beginners: a cycle here is a circular dependency: A needs B and B needs A, so nothing can go first.</aside>
 </section>
 
 <section>
@@ -473,6 +490,7 @@ def shortest_hops(graph, start, goal):
   <h2>Dijkstra breaks on negative weights</h2>
   <p class="smaller">Dijkstra assumes that once a node is finalized, no later path can be shorter. A negative edge breaks that.</p>
   <div id="graph-negative"></div>
+  <aside class="notes">Terms for beginners: weight = the cost on an edge (distance, price, time); a negative weight is a 'refund' that makes a longer path cheaper, which breaks Dijkstra's assumption.</aside>
 </section>
 
 <!-- ============================================================ GREEDY & DP -->
@@ -486,12 +504,14 @@ def shortest_hops(graph, start, goal):
   <p class="smaller">Make 6 with coins {1, 3, 4} using as few coins as possible.</p>
   <div id="cells-greedy"></div>
   <div class="callout fragment smaller"><b>Counterexample habit:</b> when an AI proposes a greedy solution, spend two minutes trying to break it with a tiny input. Or test it against brute force (section 8).</div>
+  <aside class="notes">Terms for beginners: greedy = always take the best-looking option right now and never revisit it; counterexample = one small input that proves a claim false; brute force = try every possibility.</aside>
 </section>
 
 <section>
   <h2>Dynamic programming: fill a table</h2>
   <p class="smaller"><code>best(i)</code> = fewest coins to make <code>i</code>. Recurrence: $\text{best}(i) = 1 + \min_{c \le i} \text{best}(i - c)$, with $\text{best}(0) = 0$.</p>
   <div id="cells-dp"></div>
+  <aside class="notes">Terms for beginners: dynamic programming (DP) = solve a big problem by solving smaller overlapping pieces once each and combining results; 'recurrence' is the formula that builds a bigger answer from smaller ones; 'base case' is the smallest answer you know directly.</aside>
 </section>
 
 <section>
@@ -514,6 +534,7 @@ def shortest_hops(graph, start, goal):
       <div class="callout ai smaller">AI bugs cluster in the <b>base cases</b> and the <b>"impossible" case</b> (e.g., amount 7 with coins {2, 4}).</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: NP-hard means no known algorithm solves every case exactly in reasonable time as inputs grow; graph coloring = assign labels so connected nodes differ; longest common subsequence and edit distance are measures of how similar two texts are.</aside>
 </section>
 
 <!-- ============================================================ TESTING -->
@@ -547,13 +568,14 @@ def test_lower_bound(a, target):
       <tr><td>Metamorphic</td><td>adding an edge never lengthens a shortest path</td></tr>
     </table>
   </div>
-  <aside class="notes">The test encodes the invariant directly. Hypothesis generates hundreds of lists, including empty ones and duplicates, and shrinks failures to a minimal example.</aside>
+  <aside class="notes">The test encodes the invariant directly. Hypothesis generates hundreds of lists, including empty ones and duplicates, and shrinks failures to a minimal example. Terms for beginners: property-based testing = the tool generates many random inputs and checks rules (properties) that must always hold; Hypothesis is the Python library for it; a decorator (@given) wraps a function with extra behavior; 'idempotent' = doing it twice equals doing it once; 'metamorphic' = how the output should change when the input changes in a known way.</aside>
 </section>
 
 <section>
   <h2>Differential testing: your strongest tool</h2>
   <p class="smaller">Ask the AI for an obviously-correct slow version as well. Check it by reading. Compare on thousands of small random inputs.</p>
   <div id="graph-diff"></div>
+  <aside class="notes">Terms for beginners: differential testing = run a fast version and a trusted slow version on the same inputs and compare; the slow trusted one is the 'oracle'. 'Shrinking' = Hypothesis reducing a failing input to its smallest form.</aside>
 </section>
 
 <section>
@@ -573,6 +595,7 @@ for n in range(7):
     </div>
     <div class="callout ok">That's 5,461 arrays × 6 targets, about 33,000 checks, done in well under a second. It catches nearly every boundary bug: empty, single element, all equal, target outside the range.</div>
   </div>
+  <aside class="notes">Terms for beginners: product(...) generates every combination of values; assert means 'stop with an error if this is false'.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -617,6 +640,7 @@ for n in range(7):
     <div class="callout lab smaller"><b>8.3 Name that problem</b><br>Ten messy real-world requirements. Name the algorithm before prompting, then compare the AI's output with and without the name.</div>
   </div>
   <p class="smaller muted">Use a small local model (3B–7B) for 8.1: its mistakes are more frequent and more instructive. Full instructions are in the module README.</p>
+  <aside class="notes">Terms for beginners: a local model is an AI model running on your own computer (Module 03); '3B' means 3 billion parameters; Hypothesis, differential, and oracle are defined on slides 53-54.</aside>
 </section>
 
 <section>

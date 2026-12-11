@@ -5,6 +5,11 @@ Run:   uv run --with httpx python zipf_load.py --url http://127.0.0.1:8023 \
 
 Prints p50/p90/p99 latency and throughput. Keys follow a Zipf distribution,
 so a few keys are very hot and most are rarely requested.
+(Zipf: the key ranked n-th most popular gets traffic proportional to 1/n^s,
+like real-world popularity of web pages or words. A larger --s means more
+skew. Latency is how long a request takes; p50/p90/p99 mean 50%/90%/99% of
+requests finished at least that fast; throughput is requests handled per
+second; concurrency is how many requests are in flight at once.)
 """
 import argparse
 import asyncio
@@ -15,6 +20,8 @@ import time
 import httpx
 
 
+# Draw `count` keys at random, weighting key number `rank` by 1/rank**s.
+# The seed makes the "random" sequence repeatable between runs.
 def zipf_keys(n_keys, s, count, seed=0):
     rng = random.Random(seed)
     weights = [1 / (rank ** s) for rank in range(1, n_keys + 1)]
@@ -24,7 +31,7 @@ def zipf_keys(n_keys, s, count, seed=0):
 async def main(args):
     keys = zipf_keys(args.keys, args.s, args.requests)
     latencies, errors = [], 0
-    sem = asyncio.Semaphore(args.concurrency)
+    sem = asyncio.Semaphore(args.concurrency)  # a counter that caps how many requests run at once
 
     async with httpx.AsyncClient(base_url=args.url, timeout=10) as client:
         async def one(key):

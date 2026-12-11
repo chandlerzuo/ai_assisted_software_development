@@ -2,25 +2,40 @@
 # Lab 22.2: creates a local git repo with ~60 commits, one of which introduces
 # a subtle regression. Usage:  bash make_bisect_repo.sh /tmp/bisect-lab
 # Requires git and Python 3.11+ with pytest (uv tool install pytest, or pip install pytest).
+#
+# In plain terms: a script is a text file of terminal commands run in order.
+# A git repository ("repo") is a project folder whose full change history is
+# recorded; a commit is one saved snapshot in that history; a tag is a name
+# attached to a commit (here, v1.0) so you can refer to it later.
+#
+# `set -euo pipefail` makes the script stop at the first error instead of
+# carrying on (-e), treat unset variables as errors (-u), and catch failures
+# inside pipelines (pipefail).
 set -euo pipefail
 
+# The first argument you pass to the script is the folder to create; the
+# ":?" part prints a usage message and stops if you forget it.
 DEST="${1:?usage: make_bisect_repo.sh <new-directory>}"
 if [ -e "$DEST" ]; then
   echo "error: $DEST already exists; choose a new directory" >&2
   exit 1
 fi
 
-mkdir -p "$DEST"
+mkdir -p "$DEST"            # create the folder (and parents if needed)
 cd "$DEST"
-git init -q -b main
+git init -q -b main           # turn it into a new git repo with a branch named main
+# Identity recorded on each commit (only for this repo, not your global git setup)
 git config user.name "Lab Bot"
 git config user.email "lab@example.invalid"
 
+# Helper: stage every change (git add -A), then save it as a commit with the
+# message given as the first argument (-q means quiet, -m sets the message).
 commit() { git add -A && git commit -q -m "$1"; }
 
 mkdir -p shop tests
 touch shop/__init__.py
 
+# `cat > file <<'EOF' ... EOF` writes the lines up to EOF into the file.
 cat > shop/pricing.py <<'EOF'
 """Pricing rules for the shop."""
 from decimal import Decimal, ROUND_HALF_UP
@@ -72,6 +87,8 @@ EOF
 commit "Initial pricing module with tests"
 git tag v1.0
 
+# Commit number (out of 60) that secretly introduces the bug. Do not peek: the
+# lab asks you to find it with git bisect.
 BAD_AT=39
 for i in $(seq 1 60); do
   if [ "$i" -eq "$BAD_AT" ]; then
@@ -89,6 +106,8 @@ PY
     commit "Refactor: simplify cent rounding with built-in round()"
     continue
   fi
+  # Cycle through four kinds of harmless commits, chosen by i modulo 4
+  # (the remainder after dividing i by 4).
   case $((i % 4)) in
     0) echo "- note $i: reviewed pricing edge cases" >> NOTES.md
        commit "Docs: add note $i" ;;

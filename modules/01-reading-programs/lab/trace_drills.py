@@ -6,9 +6,13 @@ THEN run this file and compare:
     python3 trace_drills.py          # run all drills
     python3 trace_drills.py 4        # run only drill 4
 
+(`python3` starts Python; the rest is the file name, plus an optional drill
+number. Each drill is a small function: a named block of code that runs when
+called.)
+
 Do not run it before predicting. Being surprised is the point.
 """
-import sys
+import sys   # gives access to the words typed after the file name (sys.argv)
 
 
 def drill_1():
@@ -39,7 +43,7 @@ def drill_4():
 
 
 def drill_5():
-    def add_item(item, bucket=[]):
+    def add_item(item, bucket=[]):   # bucket=[] means "use [] if none is given"
         bucket.append(item)
         return bucket
 
@@ -105,7 +109,7 @@ def drill_12():
 DRILLS = [drill_1, drill_2, drill_3, drill_4, drill_5, drill_6,
           drill_7, drill_8, drill_9, drill_10, drill_11, drill_12]
 
-if __name__ == "__main__":
+if __name__ == "__main__":   # true only when you run this file directly
     chosen = [int(a) for a in sys.argv[1:]] or range(1, len(DRILLS) + 1)
     for k in chosen:
         print(f"--- drill {k} ---")

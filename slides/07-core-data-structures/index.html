@@ -75,6 +75,7 @@
       You need crisp answers. This module gives them to you.
     </div>
   </div>
+  <aside class="notes">Plain terms: a data structure is an organized way of storing data in memory so that certain operations are fast; ADT stands for abstract data type, a contract listing what operations exist without saying how they work; a hash map is a table that finds values by key; O(1), O(log n) are the cost notations from Module 06.</aside>
 </section>
 
 <section>
@@ -85,6 +86,7 @@
     <div class="card fragment"><h4>The facts live in your head</h4>How big? Which operations are hot? Does order matter? Duplicates? Must it survive a restart? None of that is in the prompt unless you put it there.</div>
   </div>
   <div class="callout warn fragment smaller" style="margin-top:20px">Measured in this deck: 100,000 lookups in a list of 100,000 items took <b>28 seconds</b>. In a dict: <b>0.004 seconds</b>.</div>
+  <aside class="notes">Define on first use: a list is an ordered sequence of items; a dict (dictionary) stores values under keys, like words and definitions; a lookup asks "is this item here?" or "what is stored under this key?"; unbounded means with no limit on size; a restart wipes memory, so data that must survive belongs in a database (Module 15).</aside>
 </section>
 
 <section>
@@ -98,6 +100,7 @@
     <li><b>Detect</b> wrong choices and mutation/aliasing bugs in AI-generated code</li>
     <li><b>Map</b> each abstract structure to Python (and JavaScript)</li>
   </ul>
+  <aside class="notes">Plain terms: a BST is a binary search tree (a tree where smaller keys sit left and larger right); a heap always keeps the smallest item at the top; a trie is a tree of letters for word lookup; a graph is things and the connections between them; mutation means changing data in place; aliasing means two names pointing at the same data.</aside>
 </section>
 
 <!-- ============================================================ ADT -->
@@ -119,6 +122,7 @@
     <tr><td>Graph</td><td>vertices, edges, neighbors</td><td>adjacency list / matrix</td><td><code>dict[node, list]</code></td></tr>
   </table>
   <p class="smaller muted">Write specs in terms of the ADT: "a map from user ID to session". The implementation is a decision with trade-offs.</p>
+  <aside class="notes">Plain terms: LIFO means last in, first out (a pile of plates); FIFO means first in, first out (a line of people). Push adds to a stack, pop removes; enqueue adds to a queue's back, dequeue removes from its front; peek looks without removing. A priority queue always hands back the most urgent item. A key is the lookup name, a value is what is stored under it. Vertices are the things in a graph, edges the links between them.</aside>
 </section>
 
 <!-- ============================================================ ARRAYS / LISTS -->
@@ -134,6 +138,7 @@
     <tr><th>get/set by index</th><th>append</th><th>insert/delete front or middle</th><th>search unsorted</th><th>search sorted</th></tr>
     <tr><td>O(1)</td><td>O(1) amortized</td><td class="bad">O(n)</td><td>O(n)</td><td>O(log n) (binary search)</td></tr>
   </table>
+  <aside class="notes">An array is a numbered row of items stored side by side in memory, so item i is found by simple arithmetic: start address + i x item size. Index means position number; contiguous means side by side; amortized means averaged over many operations (Module 06); binary search repeatedly halves a sorted list.</aside>
 </section>
 
 <section>
@@ -144,7 +149,7 @@
 <section>
   <h2>Insert at the front: linked list</h2>
   <div id="graph-ll"></div>
-  <aside class="notes">Linked lists win on paper for insertion at a known node, but lose in practice to arrays because of caching: following pointers scattered around memory is slow (Module 09). They matter as building blocks: LRU caches, deques, kernels.</aside>
+  <aside class="notes">Linked lists win on paper for insertion at a known node, but lose in practice to arrays because of caching: following pointers scattered around memory is slow (Module 09). They matter as building blocks: LRU caches, deques, kernels. A linked list is a chain of nodes; each node holds a value and a pointer, which is a reference to where the next node lives in memory. Caching means a computer keeps recently used data in very fast storage, which favors data stored side by side. LRU cache is covered in the decision guide; a kernel is the core of an operating system (Module 10).</aside>
 </section>
 
 <section>
@@ -169,7 +174,7 @@
 <section>
   <h2>Stack: matching brackets</h2>
   <div id="cells-stack"></div>
-  <aside class="notes">Stacks show up as undo history, the call stack, bracket matching, and depth-first search. In Python, a list with append and pop is a perfectly good stack: both are O(1) at the end.</aside>
+  <aside class="notes">Stacks show up as undo history, the call stack, bracket matching, and depth-first search. In Python, a list with append and pop is a perfectly good stack: both are O(1) at the end. Plain terms: the call stack is the record of which functions are currently running (Module 09); depth-first search explores as deep as possible before backing up (Module 08).</aside>
 </section>
 
 <section>
@@ -180,6 +185,7 @@
     <div class="card"><h4>Python</h4><code>deque.append</code> + <code>deque.popleft</code>, both O(1)</div>
     <div class="card"><h4>Never</h4><code>list.pop(0)</code>: O(n) per dequeue (measured in Module 06: 9.8 s for 400k jobs)</div>
   </div>
+  <aside class="notes">Plain terms: breadth-first search explores a graph level by level (Module 08); buffering means holding items temporarily until they can be handled; a circular buffer is a fixed array that wraps around.</aside>
 </section>
 
 <section>
@@ -204,6 +210,7 @@ for e in ["login", "view", "cart", "pay", "logout"]:
       <div class="callout warn">An unbounded queue in production is a memory leak waiting for a traffic spike (Module 19). Use <code>deque(maxlen=k)</code> or <code>queue.Queue(maxsize=k)</code>.</div>
     </div>
   </div>
+  <aside class="notes">A deque ("deck") is a double-ended queue: add and remove at both ends. Work stealing is a scheduling trick where idle workers take tasks from busy ones. A memory leak is memory that keeps growing and is never released. "In production" means running live for real users. A thread is a part of a program that runs at the same time as others (Module 11).</aside>
 </section>
 
 <!-- ============================================================ HASH TABLES -->
@@ -215,12 +222,13 @@ for e in ["login", "view", "cart", "pay", "logout"]:
 <section>
   <h2>From key to slot</h2>
   <div id="graph-hashfn"></div>
+  <aside class="notes">Plain terms: a hash function turns a key into a big number deterministically (same key, same number); slot = hash mod m, the remainder after dividing by the table size m, which lands between 0 and m-1. A hash table is the whole structure of slots, also called buckets.</aside>
 </section>
 
 <section>
   <h2>Inserting, colliding, chaining</h2>
   <div id="cells-hash"></div>
-  <aside class="notes">Toy table, 8 slots, chaining. Python ints hash to themselves, so slot = k mod 8 is exactly what a real chained table of size 8 would do. Python's dict actually uses open addressing (probe other slots), but the load-factor argument is identical.</aside>
+  <aside class="notes">Toy table, 8 slots, chaining. Python ints hash to themselves, so slot = k mod 8 is exactly what a real chained table of size 8 would do. Python's dict actually uses open addressing (probe other slots), but the load-factor argument is identical. A collision is two different keys landing in the same slot. Chaining keeps a small list in each slot; open addressing instead probes (tries) the next slots.</aside>
 </section>
 
 <section>
@@ -236,6 +244,7 @@ for e in ["login", "view", "cart", "pay", "logout"]:
       <p class="smaller">Real CPython: a dict resizes when it passes ⅔ full: at 6 items (8 slots × ⅔ ≈ 5.3), 11, 22, 43, … Each size roughly doubles.</p>
     </div>
   </div>
+  <aside class="notes">Uniformly means evenly. Rehash means recompute every key's slot in the new, bigger table. CPython is the standard Python implementation.</aside>
 </section>
 
 <section>
@@ -248,6 +257,7 @@ for e in ["login", "view", "cart", "pay", "logout"]:
       <p class="muted">Hash tables are designed around collisions, not against them.</p>
     </div>
   </div>
+  <aside class="notes">The birthday problem: in a room of 23 people, two probably share a birthday, because the number of pairs grows much faster than the number of people.</aside>
 </section>
 
 <section>
@@ -264,6 +274,7 @@ for e in ["login", "view", "cart", "pay", "logout"]:
 <section>
   <h2>The worst case: every key collides</h2>
   <div id="cells-flood"></div>
+  <aside class="notes">Plain terms: if every key lands in one slot, that slot holds a long chain and a lookup becomes a linear scan, so the table degrades to O(n) per lookup.</aside>
 </section>
 
 <section>
@@ -282,6 +293,7 @@ class BadKey(GoodKey):
       <div class="callout bad"><b>Hash flooding</b>: an attacker who can predict your hash function sends keys that all collide, and a web server's request parser grinds to a halt (Crosby &amp; Wallach, 2003). Defense: randomized hashing.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms: a constant hash function returns the same number for every key, forcing total collision. Denial of service (DoS) means deliberately overloading a service so real users cannot use it. A request parser is the code that reads an incoming web request.</aside>
 </section>
 
 <section>
@@ -295,6 +307,7 @@ class BadKey(GoodKey):
       <li>Small ints hash to themselves: that's not randomized</li>
     </ul>
   </div>
+  <aside class="notes">Plain terms: a process is one running copy of a program (Module 10); a seed is a starting number that determines a "random" sequence; an environment variable like PYTHONHASHSEED is a named setting handed to a program (Module 04); a digest is a fixed fingerprint of data; hashlib is Python's module for stable ones; persist means save to disk.</aside>
 </section>
 
 <section>
@@ -307,6 +320,7 @@ class BadKey(GoodKey):
       <li><b>No ordering by key.</b> dicts keep <i>insertion</i> order (3.7+), but "all keys between 100 and 200" isn't efficient.</li>
     </ul>
   </div>
+  <aside class="notes">Plain terms: hashable means having a stable hash; mutable means changeable in place (lists and dicts), immutable the opposite (tuples, frozensets, strings); __eq__ defines what "equal" means for a class and __hash__ what number represents the object; @dataclass(frozen=True) is a decorator (a line starting with @ that modifies what follows) that makes a read-only record type.</aside>
 </section>
 
 <!-- ============================================================ TREES -->
@@ -318,12 +332,13 @@ class BadKey(GoodKey):
 <section>
   <h2>BST insert and search</h2>
   <div id="graph-bst"></div>
-  <aside class="notes">Invariant: everything in the left subtree is smaller, everything in the right is larger. Search walks one root-to-leaf path, so it costs O(height).</aside>
+  <aside class="notes">Invariant: everything in the left subtree is smaller, everything in the right is larger. Search walks one root-to-leaf path, so it costs O(height). A tree is nodes connected parent to child, with a root at the top; binary means at most two children each; a subtree is everything hanging below a node; height is the number of levels, so O(height) means cost grows with how deep the tree is.</aside>
 </section>
 
 <section>
   <h2>Sorted inserts: the tree becomes a list</h2>
   <div id="graph-skew"></div>
+  <aside class="notes">Degenerate means collapsing into the worst shape: if keys arrive in sorted order, each new key goes to the right of the last, so the tree is a single chain.</aside>
 </section>
 
 <section>
@@ -336,6 +351,7 @@ class BadKey(GoodKey):
       <div class="callout ok"><b>Self-balancing</b> trees (red-black, AVL, B-trees) rebalance on every insert/delete to guarantee height O(log n). Know the guarantee, not the rotations.</div>
     </div>
   </div>
+  <aside class="notes">Naive means with no balancing. Rotations are the small local rearrangements balanced trees use to stay shallow. Auto-increment IDs are numbers a database hands out in increasing order.</aside>
 </section>
 
 <section>
@@ -363,6 +379,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
       <p class="tiny muted">O(log n) search, O(n) insert. Or <code>sortedcontainers</code>; Java <code>TreeMap</code>; C++ <code>std::map</code>.</p>
     </div>
   </div>
+  <aside class="notes">Plain terms: in-order iteration visits keys smallest to largest; a range query asks for all keys between two values; floor/ceiling means the nearest key at or below / above a value; a disk page is the chunk of data a disk reads at once; a database index is a lookup structure that speeds up queries, like a book's index; a column is one field of a database table; bisect is Python's module for binary search in a sorted list; sortedcontainers is a package (library installed with uv or pip, Module 04).</aside>
 </section>
 
 <!-- ============================================================ HEAPS -->
@@ -374,7 +391,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
 <section>
   <h2>A binary heap: tree and array are the same thing</h2>
   <div id="graph-heap"></div>
-  <aside class="notes">Every state shown is exactly what heapq produced for pushes 5, 3, 8, 1, 9, 2 followed by pops (verified against the real heap.py output on the next slide). Children of index i are 2i+1 and 2i+2; parent is (i−1)//2. No pointers needed.</aside>
+  <aside class="notes">Every state shown is exactly what heapq produced for pushes 5, 3, 8, 1, 9, 2 followed by pops (verified against the real heap.py output on the next slide). Children of index i are 2i+1 and 2i+2; parent is (i−1)//2. No pointers needed. Plain terms: a heap keeps every parent no larger than its children, so the smallest item sits at the top (index 0 of the array); "complete" means every level is full except possibly the last, which is why no pointers are needed; push adds, pop-min removes the smallest; heapify turns a whole list into a heap.</aside>
 </section>
 
 <section>
@@ -393,6 +410,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
       <p>Uses: schedulers, Dijkstra, merging k sorted streams, top-k. For a max-heap, push <code>(-priority, …)</code>.</p>
     </div>
   </div>
+  <aside class="notes">heapq is Python's min-heap module. Uses: a scheduler runs the next job by priority; Dijkstra's algorithm finds the cheapest route through a graph (Module 08); merging k sorted streams; top-k means the k largest items.</aside>
 </section>
 
 <section>
@@ -407,6 +425,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
       <div id="term-ties" class="small-term"></div>
     </div>
   </div>
+  <aside class="notes">Tie-breaking means deciding the order among items with equal priority. A heap can raise TypeError if it must compare payloads Python cannot order, which is why an insertion counter is added to each entry.</aside>
 </section>
 
 <!-- ============================================================ TRIES & GRAPHS -->
@@ -418,7 +437,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
 <section>
   <h2>Tries: lookup cost depends on the word, not the dictionary</h2>
   <div id="graph-trie"></div>
-  <aside class="notes">Lookup of a word of length L is O(L), independent of how many words are stored. Uses: autocomplete, spell-check, IP routing. In practice a sorted list with bisect, or a database LIKE 'abc%' on an index, often suffices.</aside>
+  <aside class="notes">Lookup of a word of length L is O(L), independent of how many words are stored. Uses: autocomplete, spell-check, IP routing. In practice a sorted list with bisect, or a database LIKE 'abc%' on an index, often suffices. A trie (prefix tree) has one edge per character, so each path from the root spells a prefix, the beginning of a word. Autocomplete suggests completions as you type; IP routing tables tell network routers where to forward traffic (Module 12); LIKE 'abc%' is SQL for "starts with abc".</aside>
 </section>
 
 <section>
@@ -427,6 +446,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
     <div class="w40"><div id="graph-g"></div></div>
     <div class="w60"><div id="cells-adj"></div></div>
   </div>
+  <aside class="notes">An adjacency list stores, for each node, the list of its neighbors; an adjacency matrix is a V x V grid with a mark at (u, v) if an edge exists. V is the number of vertices, E the number of edges, deg u the number of neighbors of u.</aside>
 </section>
 
 <section>
@@ -446,6 +466,7 @@ print("events between 14:00 and 17:00:", times[lo:hi])
       <div class="callout ok">Most real graphs are sparse. Default to adjacency lists; use a matrix only for small, dense graphs (50 cities, all pairwise prices).</div>
     </div>
   </div>
+  <aside class="notes">Sparse means few edges compared with the maximum possible; dense means many. Cells are individual entries of the grid.</aside>
 </section>
 
 <!-- ============================================================ CHOOSING -->
@@ -457,17 +478,19 @@ print("events between 14:00 and 17:00:", times[lo:hi])
 <section>
   <h2>A decision guide</h2>
   <div id="cells-choose"></div>
+  <aside class="notes">Plain terms: dedupe means remove duplicates; a stream is data arriving continuously; LRU cache keeps recent results and evicts (throws out) the least recently used; a ring buffer is a fixed array that wraps around; collections.Counter is a dict specialized for counting; functools.lru_cache and OrderedDict are standard-library tools for this.</aside>
 </section>
 
 <section>
   <h2>Worked example</h2>
   <div id="graph-worked"></div>
-  <aside class="notes">"Track the last 1,000 events per user, and let support staff look up any user's events instantly." Every operation is O(1), memory bounded at 1,000 × users. Then the question an AI never asks unprompted: does it need to survive restarts?</aside>
+  <aside class="notes">"Track the last 1,000 events per user, and let support staff look up any user's events instantly." Every operation is O(1), memory bounded at 1,000 × users. Then the question an AI never asks unprompted: does it need to survive restarts? Plain terms: evict means remove the oldest entry when full; maxlen is the cap on a deque's size; process memory is the memory belonging to one running program, lost when it stops, whereas a database or cache server (a separate program that keeps frequently needed data in fast memory) persists or shares it.</aside>
 </section>
 
 <section>
   <h2>Practice: pick a structure (Lab 7.1)</h2>
   <div id="cells-scen"></div>
+  <aside class="notes">Plain terms: a rate limiter blocks users who make too many requests; a prerequisite order is a valid sequence to take courses, found with topological sort (Module 08).</aside>
 </section>
 
 <!-- ============================================================ ALIASING -->
@@ -489,6 +512,7 @@ print(grid)
     </div>
     <div class="w60"><div id="graph-alias"></div></div>
   </div>
+  <aside class="notes">A reference is a name pointing at data in memory; multiplying a list repeats the reference, not the data, so the three rows are one list.</aside>
 </section>
 
 <section>
@@ -520,6 +544,7 @@ print(a, b, c)
       </ul>
     </div>
   </div>
+  <aside class="notes">Plain terms: a shallow copy duplicates only the outer container; deepcopy duplicates everything nested; a default argument is evaluated once when the function is defined, so a [] default is shared across calls; ruff is a linter, a tool that scans code for likely mistakes without running it (Module 04).</aside>
 </section>
 
 <section>
@@ -548,6 +573,7 @@ t.members().clear()               # caller wipes your state
       <p class="smaller">Return a copy or a tuple, or expose an iterator (Module 14).</p>
     </div>
   </div>
+  <aside class="notes">Iterating means looping over a collection; leaked state means exposing an object's internal data so outsiders can change it. A class is a programmer-defined type that bundles data and operations (Module 14).</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

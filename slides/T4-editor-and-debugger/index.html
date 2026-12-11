@@ -58,7 +58,7 @@
   <h1>Editor, Language Server &amp; Debugger</h1>
   <p class="subtitle">Read code by structure, not by scrolling. When reading isn't enough, pause the program and look.</p>
   <p class="meta">AI-Assisted Software Development · Taught alongside Module 01: Reading programs</p>
-  <aside class="notes">Every terminal session in this deck is real: python3 -m pdb on the lab files, with paths shortened to /home/student/lab. The editor mock-ups are drawn with HTML and CSS and are labelled illustrative: they show the layout and the idea, not a pixel-exact product screenshot.</aside>
+  <aside class="notes">Every terminal sessionZero-background reminders: source code = text files a programmer writes; a program is instructions the computer follows; a debugger runs a program in slow motion under your control; a terminal is a text window where you type commands; an editor (VS Code) is the program for writing code, and an extension is an add-on for it. Python is the language used in the labs. State = the current values of all variables.   in this deck is real: python3 -m pdb on the lab files, with paths shortened to /home/student/lab. The editor mock-ups are drawn with HTML and CSS and are labelled illustrative: they show the layout and the idea, not a pixel-exact product screenshot.</aside>
 </section>
 
 <section>
@@ -112,6 +112,7 @@
   <h2>Anatomy of an editor</h2>
   <div id="frames-anatomy"></div>
   <p class="illus">Illustrative mock-up (HTML/CSS), modelled on VS Code's default layout.</p>
+  <aside class="notes">An IDE (integrated development environment) is an editor plus built-in tools such as a debugger and terminal. Panels: file explorer on the left, code in the middle, Problems and Terminal at the bottom. The Source Control panel lists files changed since the last git snapshot (git is taught in T1).</aside>
 </section>
 
 <section>
@@ -144,19 +145,21 @@
 <section>
   <h2>Editor ⇄ language server (LSP)</h2>
   <div id="seq-lsp"></div>
-  <aside class="notes">Pylance or Pyright for Python, tsserver for TypeScript, gopls for Go. The editor only draws; the server parses and resolves names. Because the protocol is standard, any editor can use any server.</aside>
+  <aside class="notes">Pylance or PyrightDefine for students: language server = a separate program that parses code (works out its structure) for the editor; protocol = an agreed message format between two programs; scope = where a name is visible; type = the kind of value (number, text).   for Python, tsserver for TypeScript, gopls for Go. The editor only draws; the server parses and resolves names. Because the protocol is standard, any editor can use any server.</aside>
 </section>
 
 <section>
   <h2>Structure, not text</h2>
   <p class="smaller">The same nine lines (<code>cart.py</code>), seen as text and as the language server sees them.</p>
   <div id="cells-tokens"></div>
+  <aside class="notes">Define: grep/find-replace match raw text; the language server works on structure. API = the agreed names and formats other programs use to talk to this code (e.g. the field total_cents). A string literal is text in quotes; a dictionary key is a name inside {}.</aside>
 </section>
 
 <section>
   <h2>Diagnostics catch hallucinations before you run anything</h2>
   <div id="frames-diag"></div>
   <p class="illus">Illustrative mock-up. Messages are typical Pyright/Pylance wording.</p>
+  <aside class="notes">A diagnostic is a warning or error the language server shows without running the program. A hallucination here means the AI invented a function or method that does not exist. An argument is a value handed to a function.</aside>
 </section>
 
 <!-- ============================================================ RENAME -->
@@ -201,13 +204,13 @@
 <section>
   <h2>A debugging session: <code>invoice.py</code></h2>
   <div id="trace-invoice"></div>
-  <aside class="notes">Breakpoint on line 20. The stack panel shows main at the bottom and build_invoice on top. The watch row len(items) is what gives the bug away: Bo ordered one thing, but there are three items.</aside>
+  <aside class="notes">Breakpoint on line 20.Define: breakpoint = a line where the program pauses; call stack = the pile of active function calls, newest on top (each call adds a frame holding its own variables); watch = an expression the debugger re-evaluates at each pause.   The stack panel shows main at the bottom and build_invoice on top. The watch row len(items) is what gives the bug away: Bo ordered one thing, but there are three items.</aside>
 </section>
 
 <section>
   <h2>Step into, over, out</h2>
   <div id="graph-steps"></div>
-  <aside class="notes">Step over treats a call as one line. Step into enters it. Step out runs to the end of the current function and pauses in the caller. Use over for code you trust and into for code you suspect.</aside>
+  <aside class="notes">Step over treatsA function call means running a function (a named, reusable group of instructions).   a call as one line. Step into enters it. Step out runs to the end of the current function and pauses in the caller. Use over for code you trust and into for code you suspect.</aside>
 </section>
 
 <section>
@@ -308,7 +311,7 @@ Cy: total $69.92
 <section>
   <h2>One list, shared by every call</h2>
   <div id="graph-default"></div>
-  <aside class="notes">The default expression is evaluated once, when def runs. Every call that omits items gets the same list object. The test items is build_invoice.__defaults__[0] returned True in the real session.</aside>
+  <aside class="notes">The default expressionPlain terms: a default is the value a parameter takes if the caller gives none; an object is a value in memory, and "is" asks if two names point to the very same one.   is evaluated once, when def runs. Every call that omits items gets the same list object. The test items is build_invoice.__defaults__[0] returned True in the real session.</aside>
 </section>
 
 <section>
@@ -370,7 +373,7 @@ def test_second_call_does_not_see_first_calls_items():
 <section>
   <h2>Real output: post-mortem on <code>crash.py</code></h2>
   <div id="term-pm" class="term-tall"></div>
-  <aside class="notes">The traceback says where. Post-mortem says why: xs is empty, and going up one frame shows it was the batch group. Note that the program's own output "web 98.33…" appears after the traceback because stdout was piped when this was captured.</aside>
+  <aside class="notes">The traceback saysA traceback is the list of calls Python prints when a crash happens; an exception is the error being raised; post-mortem means inspecting after the crash. pdb is Python's built-in debugger; python3 is the interpreter (the program that reads and runs Python code), and -m pdb / -c continue are flags (options) that run pdb and auto-continue to the crash.   where. Post-mortem says why: xs is empty, and going up one frame shows it was the batch group. Note that the program's own output "web 98.33…" appears after the traceback because stdout was piped when this was captured.</aside>
 </section>
 
 <!-- ============================================================ AI IN EDITOR -->

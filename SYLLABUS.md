@@ -2,7 +2,9 @@
 
 **Format:** Two semesters, 14 weeks each. Each module takes about one week: two 75-minute lectures/discussions plus one 2-hour lab, and roughly 6–8 hours of independent work.
 
-**Primary languages for reading:** Python (main), TypeScript/JavaScript, SQL, and shell. Students learn to *read* these; AI systems do most of the writing.
+**Primary languages for reading:** Python (main), TypeScript/JavaScript (used for web software), SQL (for asking databases questions), and shell (typed commands in a terminal window). Students learn to *read* these; AI systems do most of the writing.
+
+**New vocabulary:** you need no prior computer science. Each technical term is explained where it first appears, or taught in the module named beside it. The [glossary](resources/glossary.md) defines every term in plain language.
 
 ## About the author
 
@@ -12,14 +14,14 @@ I am an AI researcher with 10+ years of industry experience across Meta and Amaz
 
 By the end of the course, students can:
 
-1. **Specify:** write requirements, acceptance criteria, and interface contracts precise enough for an AI system (or a teammate) to implement correctly.
-2. **Delegate:** break work into well-scoped tasks, give AI systems the right context, and run agentic coding tools safely.
-3. **Read and review:** trace program execution, review diffs for correctness, security, performance, and maintainability, and give actionable feedback.
-4. **Verify:** design test suites (unit, integration, property-based, load), judge test quality, and use measurement to settle performance questions.
-5. **Reason about cost:** analyze time and space complexity and choose appropriate data structures and algorithms.
-6. **Understand the machine:** explain processes, memory, concurrency, file systems, and networks well enough to diagnose real problems.
-7. **Design:** apply modular and object-oriented design, model data, design APIs, and produce system designs with explicit trade-offs.
-8. **Operate:** use git, CI/CD, containers, logging, metrics, and alerts; debug production issues; and write blameless postmortems.
+1. **Specify:** write requirements, acceptance criteria (testable conditions for "done"), and interface contracts (exact rules for how two pieces of software talk) precise enough for an AI system (or a teammate) to implement correctly.
+2. **Delegate:** break work into well-scoped tasks, give AI systems the right context (the information the model can see), and run agentic coding tools (AI tools that act on their own in a loop) safely.
+3. **Read and review:** trace program execution, review diffs (the lines a change adds and removes) for correctness, security, performance, and maintainability, and give actionable feedback.
+4. **Verify:** design test suites (unit tests of small pieces, integration tests of pieces together, property-based tests of general rules, load tests of heavy traffic), judge test quality, and use measurement to settle performance questions.
+5. **Reason about cost:** analyze time and space complexity (how running time and memory grow with input size) and choose appropriate data structures (ways of organizing data) and algorithms (step-by-step methods).
+6. **Understand the machine:** explain processes (running programs), memory, concurrency (simultaneous tasks), file systems, and networks well enough to diagnose real problems.
+7. **Design:** apply modular and object-oriented design (splitting code into parts, and bundling data with its operations), model data, design APIs (the menus of requests a program offers to other programs), and produce system designs with explicit trade-offs.
+8. **Operate:** use git (version control), CI/CD (automatic testing and releasing), containers (packaged, isolated programs), logging, metrics, and alerts; debug production issues (problems in the live system); and write blameless postmortems (written reviews of an outage that look at the system, not at blaming people).
 9. **Act responsibly:** recognize security, privacy, licensing, and ethical risks in AI-generated software.
 
 ## Schedule
@@ -28,38 +30,38 @@ By the end of the course, students can:
 
 | Week | Module | Lab focus | Due |
 |---|---|---|---|
-| 1 | 00 The AI-assisted engineer | Install local model and agent; first AI-built program; find its bug | |
-| 2 | 01 Reading programs | Predict-then-run tracing drills; ask the AI to explain, then verify | |
+| 1 | 00 The AI-assisted engineer | Install a local model (an AI that runs on your own computer) and agent; first AI-built program; find its bug | |
+| 2 | 01 Reading programs | Predict-then-run tracing drills (work out by hand what the code will do, then run it); ask the AI to explain, then verify | |
 | 3 | 02 Specifications | Same vague prompt vs. precise spec; measure the difference | |
-| 4 | 03 How LLMs write code | Provoke hallucinations, nondeterminism, context loss | |
-| 5 | 04 Tools of the trade | Shell, git, virtual environments, dependency pinning | |
-| 6 | 05 Testing fundamentals | Boundary/equivalence tests; mutation testing of AI-written tests | Quiz 1 |
-| 7 | 06 Cost models & complexity | Benchmark three AI implementations; plot growth curves | P1 out |
-| 8 | 07 Core data structures | Choose structures for scenarios; catch wrong choices in AI code | |
-| 9 | 08 Algorithms in practice | Invariants and correctness arguments; property-based tests | **P1 due** |
-| 10 | 09 How computers execute programs | Floating point, integer overflow, memory layout experiments | Midterm |
-| 11 | 10 Operating systems | Processes, signals, file permissions, resource limits | |
-| 12 | 11 Concurrency | Reproduce and fix race conditions the AI introduced | |
-| 13 | 12 Networking & the web | Inspect HTTP with curl; build and break a tiny API | P2 out |
+| 4 | 03 How LLMs write code | Provoke hallucinations (confident invented facts), nondeterminism (different answers each run), context loss (the model forgetting earlier instructions) | |
+| 5 | 04 Tools of the trade | Shell, git, virtual environments (a private set of installed libraries per project), dependency pinning (fixing exact library versions) | |
+| 6 | 05 Testing fundamentals | Boundary/equivalence tests (checking edges of valid input, and one example per group of similar inputs); mutation testing (planting small bugs to see whether the tests catch them) of AI-written tests | Quiz 1 |
+| 7 | 06 Cost models & complexity | Benchmark (measure the speed of) three AI implementations; plot growth curves | P1 out |
+| 8 | 07 Core data structures | Choose data structures for scenarios; catch wrong choices in AI code | |
+| 9 | 08 Algorithms in practice | Invariants (facts that must always hold) and correctness arguments; property-based tests | **P1 due** |
+| 10 | 09 How computers execute programs | Floating point (approximate decimal numbers), integer overflow (numbers exceeding their storage size), memory layout experiments | Midterm |
+| 11 | 10 Operating systems | Processes, signals (messages the operating system sends to programs), file permissions, resource limits | |
+| 12 | 11 Concurrency | Reproduce and fix race conditions (bugs that depend on timing) the AI introduced | |
+| 13 | 12 Networking & the web | Inspect HTTP (the web's request/response language) with curl (a command-line tool for sending web requests); build and break a tiny API | P2 out |
 | 14 | Review and P2 design reviews | Peer and staff review of P2 design drafts | P2 design doc (first draft) |
 
 ### Semester 2
 
 | Week | Module | Lab focus | Due |
 |---|---|---|---|
-| 1 | 13 Code quality & modularity | Refactor an AI-generated "big ball of mud" with tests as a safety net | |
-| 2 | 14 Object-oriented & functional design | Design interfaces first, then delegate implementation | |
-| 3 | 15 Data modeling & databases | Schema design, indexes, `EXPLAIN`, transaction isolation anomalies | |
-| 4 | 16 API design & contracts | Versioning, idempotency keys, error contracts; contract tests | **P2 due** (with revised design doc) |
-| 5 | 17 Code review | Review seeded-defect pull requests; calibrate against an answer key | Quiz 2 |
-| 6 | 18 Security | Threat-model P2; exploit and fix injection, auth, and prompt-injection bugs | |
-| 7 | 19 Reliability & observability | Add logs/metrics/traces; define SLOs; timeouts and retries | |
-| 8 | 20 Delivery: CI/CD & deployment | CI pipeline, containers, canary and rollback | |
-| 9 | 21 Test strategy at scale | Integration, contract, load tests; quarantining flaky tests | P3 out; team proposal. Pre-read Modules 23–25. |
-| 10 | 22 Debugging & legacy code | Debug an unfamiliar codebase with AI help; git bisect | P3 design doc (first draft) |
-| 11 | 23 System design fundamentals | Caching, load balancing, replication exercises | |
-| 12 | 24 Distributed systems patterns | Queues, idempotent consumers, failure injection | P3 feature-complete; revised design doc |
-| 13 | 25 Design documents & estimation · 26 AI components inside software | Back-of-envelope estimation; build an eval for an LLM feature | P3 incident drill (staff-run); postmortem draft |
+| 1 | 13 Code quality & modularity | Refactor (reorganize without changing behavior) an AI-generated "big ball of mud" (tangled, structureless code) with tests as a safety net | |
+| 2 | 14 Object-oriented & functional design | Design interfaces (the visible operations of a component) first, then delegate implementation | |
+| 3 | 15 Data modeling & databases | Schema design (the structure of tables), indexes (lookup shortcuts), `EXPLAIN` (a command showing how a database runs a query), transaction isolation anomalies (surprises when simultaneous changes interfere) | |
+| 4 | 16 API design & contracts | Versioning, idempotency keys (labels that make a repeated request safe), error contracts; contract tests (checks that a service keeps its promised interface) | **P2 due** (with revised design doc) |
+| 5 | 17 Code review | Review pull requests (proposed changes) with deliberately planted defects; calibrate against an answer key | Quiz 2 |
+| 6 | 18 Security | Threat-model (list what could go wrong in) P2; exploit and fix injection, authentication, and prompt-injection bugs | |
+| 7 | 19 Reliability & observability | Add logs/metrics/traces (records of events, measurements, and a request's path); define SLOs (reliability targets); timeouts and retries | |
+| 8 | 20 Delivery: CI/CD & deployment | CI pipeline (automatic build-and-test steps), containers, canary (release to a few users first) and rollback (return to the previous version) | |
+| 9 | 21 Test strategy at scale | Integration, contract, load tests; quarantining flaky tests (tests that sometimes fail for no reason) | P3 out; team proposal. Pre-read Modules 23–25. |
+| 10 | 22 Debugging & legacy code | Debug an unfamiliar codebase with AI help; git bisect (a git command that finds which change introduced a bug) | P3 design doc (first draft) |
+| 11 | 23 System design fundamentals | Caching (keeping fast copies), load balancing (spreading requests across servers), replication (copies of data on several machines) exercises | |
+| 12 | 24 Distributed systems patterns | Queues (lines of waiting work), idempotent consumers (workers that are safe to run twice on the same job), failure injection (deliberately breaking things) | P3 feature-complete; revised design doc |
+| 13 | 25 Design documents & estimation · 26 AI components inside software | Back-of-envelope estimation (rough arithmetic about scale); build an eval (a repeatable quality test) for an LLM feature | P3 incident drill (staff-run); postmortem draft |
 | 14 | 27 Professional practice | Capstone demos and postmortems | **P3 due**, Final |
 
 ### Toolkit track
@@ -68,15 +70,15 @@ Toolkit modules teach the tools engineers use every day. Each is a 90-minute wor
 
 | Toolkit module | Week | Focus |
 |---|---|---|
-| [T4 Editor, language server & debugger](toolkit/T4-editor-and-debugger/) | Sem 1, week 2 | Navigating code, refactoring tools, breakpoints and stepping, AI assistants inside the editor |
-| [T1 Git foundations](toolkit/T1-git-foundations/) | Sem 1, week 5 | The commit graph, everyday commands, branching, merging, resolving conflicts |
-| [T2 Git collaboration](toolkit/T2-git-collaboration/) | Sem 1, week 6 | Remotes, pull requests, rebase vs. merge, protected branches, the `gh` CLI, one branch per AI agent |
-| [T5 Command-line power tools](toolkit/T5-command-line-power-tools/) | Sem 1, week 8 | `rg`, `find`, `jq`, `curl`, `ssh`, `tmux`, `make`, small shell scripts |
-| [T3 Git recovery & power tools](toolkit/T3-git-recovery-and-power-tools/) | Sem 1, week 11 | reset / revert / reflog, rewriting history, bisect, blame, stash, worktrees, hooks, secrets in history |
-| [T6 Containers & dev environments](toolkit/T6-containers-and-dev-environments/) | Sem 1, week 13 | Docker, Compose, dev containers, reproducible setups |
-| [T7 Team & operations tools](toolkit/T7-team-and-operations-tools/) | Sem 2, week 8 | Issue trackers, docs, CI dashboards, log/metric/trace UIs, incident channels |
+| [T4 Editor, language server & debugger](toolkit/T4-editor-and-debugger/) | Sem 1, week 2 | Navigating code, refactoring tools, breakpoints and stepping (pausing a running program to inspect it), AI assistants inside the editor |
+| [T1 Git foundations](toolkit/T1-git-foundations/) | Sem 1, week 5 | Commits (saved snapshots of a project), everyday commands, branching (parallel lines of work), merging, resolving conflicts |
+| [T2 Git collaboration](toolkit/T2-git-collaboration/) | Sem 1, week 6 | Remotes (copies hosted online), pull requests, rebase vs. merge, protected branches, the `gh` command-line tool, one branch per AI agent |
+| [T5 Command-line power tools](toolkit/T5-command-line-power-tools/) | Sem 1, week 8 | Text-mode tools for searching, reshaping data, calling web services, and automating tasks: `rg`, `find`, `jq`, `curl`, `ssh`, `tmux`, `make`, small shell scripts |
+| [T3 Git recovery & power tools](toolkit/T3-git-recovery-and-power-tools/) | Sem 1, week 11 | Undoing mistakes and advanced git: reset / revert / reflog, rewriting history, bisect, blame, stash, worktrees, hooks, secrets in history |
+| [T6 Containers & dev environments](toolkit/T6-containers-and-dev-environments/) | Sem 1, week 13 | Containers: Docker, Compose, dev containers, reproducible setups |
+| [T7 Team & operations tools](toolkit/T7-team-and-operations-tools/) | Sem 2, week 8 | Issue trackers, docs, CI dashboards, log/metric/trace viewers, incident channels |
 
-From week 6 on, every lab and project is submitted as a git repository with a meaningful history. From P1 on, work lands through pull requests that someone reviewed. Git hygiene (commit size, messages, branch use) is part of every project rubric.
+From week 6 on, every lab and project is submitted as a git repository (a project folder with its full change history) with a meaningful history. From P1 on, work lands through pull requests that someone reviewed. Git hygiene (small commits, clear commit messages, sensible use of branches) is part of every project rubric.
 
 ## Assessment
 
@@ -93,7 +95,7 @@ From week 6 on, every lab and project is submitted as a git repository with a me
 
 ### Closed-AI vs. open-AI assessments
 
-Students need to be able to judge AI output, which means they need knowledge that doesn't come from the AI. **Closed-AI** assessments (quizzes, midterm, part of the final) check that knowledge directly. **Open-AI** assessments (labs, projects, the practical final) check the full workflow. Both matter.
+Students need to be able to judge AI output, which means they need knowledge that doesn't come from the AI. **Closed-AI** assessments (quizzes, midterm, part of the final) check that knowledge directly. **Open-AI** assessments (labs, projects, the practical final) check the full workflow. Both matter. ("Open-AI" here means AI tools are allowed; it does not refer to any company.)
 
 ## Policies
 
@@ -101,7 +103,7 @@ Students need to be able to judge AI output, which means they need knowledge tha
 
 - Keep an **AI log** for each lab and project: key prompts, notable outputs, and your verification steps. Logs may be summarized; they don't need to be complete transcripts.
 - Take responsibility for every line you submit. "The AI wrote it" never excuses a bug, a security hole, or a license violation.
-- Never paste secrets, credentials, or other people's private data into any AI tool.
+- Never paste secrets (passwords, access keys, and similar credentials), or other people's private data into any AI tool.
 
 **Collaboration.** Discussion is encouraged. Submitted analysis, reviews, and lab reports must be your own.
 

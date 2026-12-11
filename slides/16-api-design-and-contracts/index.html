@@ -62,11 +62,13 @@
     </ol>
     <div class="callout smaller">Module 14 designed interfaces <b>inside</b> one process. Today: interfaces <b>between</b> processes, teams, and companies, where you can't refactor the caller.</div>
   </div>
+  <aside class="notes">Plain-language terms for this week: an API is the set of operations one program offers other programs to call; a client is the program making the calls and the server is the one answering; an endpoint is one URL a client can call; a request body is data the client sends and a response is what comes back; a header is a labeled line of metadata attached to a request or response; JSON is a text format for structured data such as {"qty": 2}.</aside>
 </section>
 
 <section>
   <h2>Why this matters: you can't change a promise freely</h2>
   <div id="graph-promise"></div>
+  <aside class="notes">Say it plainly: other people's code (a mobile app, a partner's system) calls your API. If you rename a field, their code breaks and you can't fix it for them.</aside>
 </section>
 
 <section>
@@ -109,6 +111,7 @@
       <div class="callout ai">AI-generated endpoints usually nail the happy-path output and omit errors, semantics, and limits.</div>
     </div>
   </div>
+  <aside class="notes">Terms: a schema is a description of the allowed shape of data (which fields exist, what type each has). A docstring is the explanatory text at the top of a function. Retryable means trying the same call again might succeed. p99 &lt; 300 ms means 99 of every 100 requests finish within 300 milliseconds. Rate limit means a cap on how many requests a client may send per second.</aside>
 </section>
 
 <section>
@@ -126,6 +129,7 @@
 <section>
   <h2>Modeling P2 as resources</h2>
   <div id="graph-resources"></div>
+  <aside class="notes">A resource is a thing the API is about (an event, a booking), named by a noun and given its own URL. The HTTP method is the verb: GET reads, POST creates or triggers an action, PUT replaces, PATCH changes part, DELETE removes (Module 12).</aside>
 </section>
 
 <section>
@@ -140,6 +144,7 @@
     <tr><td>Cancel a booking</td><td><code>POST /v1/bookings/{id}/cancel</code></td><td>200</td><td class="bad">✕</td><td class="good">should be</td></tr>
   </table>
   <p class="smaller"><b>Safe</b>: no state change. <b>Idempotent</b>: same effect whether called once or five times. "Cancel" doesn't map to CRUD, so it's a sub-resource action.</p>
+  <aside class="notes">CRUD means create, read, update, delete, the four basic data operations. A Location header tells the client the URL of the newly created thing. Idempotent: doing it twice has the same effect as once, like pressing an elevator button twice.</aside>
 </section>
 
 <section>
@@ -151,6 +156,7 @@
 <section>
   <h2>Anatomy of a request and response</h2>
   <div id="frames-anatomy"></div>
+  <aside class="notes">A status code is a three-digit number the server returns (200 means OK). Content-Type names the format of the body. curl, used in the demos, is a terminal command that sends a web request and prints the response.</aside>
 </section>
 
 <section>
@@ -187,11 +193,13 @@
       <p class="smaller">Getting this wrong breaks every client's retry logic. Next slide.</p>
     </div>
   </div>
+  <aside class="notes">Status code families: 2xx success, 4xx the client did something wrong, 5xx the server failed. Validation means checking that input is acceptable. Credentials are whatever proves who you are, such as a password or token.</aside>
 </section>
 
 <section>
   <h2>A wrong status code becomes a retry storm</h2>
   <div id="seq-storm"></div>
+  <aside class="notes">A retry storm is many clients automatically repeating a failed call, which adds load to an already struggling server.</aside>
 </section>
 
 <section>
@@ -206,6 +214,7 @@
       <li>One shape for <b>every</b> error, on every endpoint</li>
     </ul>
   </div>
+  <aside class="notes">An RFC is a numbered public standards document. A stack trace is the printed list of function calls leading to a crash; it reveals internals to attackers. SQL is the language used to talk to a database.</aside>
 </section>
 
 <section>
@@ -222,7 +231,7 @@
 <section>
   <h2>The ambiguous failure</h2>
   <div id="seq-ambiguous"></div>
-  <aside class="notes">This is the Two Generals problem in miniature (Module 12). No amount of cleverness on the client side resolves it; the server has to make retries safe.</aside>
+  <aside class="notes">This is the Two Generals problem in miniature (Module 12). No amount of cleverness on the client side resolves it; the server has to make retries safe. Timeout: the client gives up waiting. Ambiguous means the client cannot tell whether the server did the work before the reply was lost.</aside>
 </section>
 
 <section>
@@ -239,6 +248,7 @@
 <section>
   <h2>The fix: an idempotency key</h2>
   <div id="seq-idem"></div>
+  <aside class="notes">An idempotency key is a unique label (a random ID) that the client attaches to one logical operation and reuses on every retry, so the server can recognize repeats.</aside>
 </section>
 
 <section>
@@ -264,6 +274,7 @@ CREATE TABLE idempotency_keys (
 );
     </code></pre>
   </div>
+  <aside class="notes">A state machine is something that is always in exactly one named state (here in_progress or completed) and moves between states by fixed rules. PRIMARY KEY means the database refuses duplicate values, which makes the claim atomic: it either happens fully or not at all. A transaction groups database changes so they all succeed or all fail together. JSONB is a database column type for JSON.</aside>
 </section>
 
 <section>
@@ -276,6 +287,7 @@ CREATE TABLE idempotency_keys (
     <li class="fragment"><b>Expiry</b>: keep keys for a window (e.g., 24 h), then delete</li>
   </ul>
   <div class="callout ai smaller fragment">Ask an AI to "make bookings idempotent" and you'll typically get an in-memory dict (lost on restart, not shared across servers), or a check-then-insert race (two concurrent retries both see "no key").</div>
+  <aside class="notes">A race is a bug that depends on the exact timing of two simultaneous operations (Module 11). Check-then-insert means looking for a key and then adding it as two separate steps; another request can slip in between. An in-memory dict is a Python lookup table that lives only in RAM, so it vanishes when the server restarts.</aside>
 </section>
 
 <section>
@@ -297,6 +309,7 @@ CREATE TABLE idempotency_keys (
 <section>
   <h2>Offset pagination: an insert shifts every page</h2>
   <div id="cells-offset" class="cells-big"></div>
+  <aside class="notes">Pagination means returning a long list in small pages. Offset means skip N items; the cursor approach instead means resume after the last item you saw. Base64 is a way to encode data as plain text characters; it makes the cursor look like gibberish.</aside>
 </section>
 
 <section>
@@ -313,6 +326,7 @@ CREATE TABLE idempotency_keys (
 <section>
   <h2>Why the cursor needs a tiebreaker</h2>
   <div id="cells-tie" class="cells-big"></div>
+  <aside class="notes">A tiebreaker is a second sort column (the unique id) that decides the order when two rows have equal values in the first column.</aside>
 </section>
 
 <section>
@@ -328,6 +342,7 @@ CREATE TABLE idempotency_keys (
     <li>Make the cursor <b>opaque</b> (base64), so clients can't depend on its structure (Hyrum)</li>
     <li>Specify a <b>default and maximum</b> <code>limit</code>, a <b>documented default sort</b>, and the <b>allowed filters</b> (indexed columns only)</li>
   </ul>
+  <aside class="notes">An index is a lookup structure that lets the database find rows quickly without scanning the whole table (Module 15). An index seek is a jump straight to a place in that structure.</aside>
 </section>
 
 <!-- ============================================================ VERSIONING -->
@@ -339,7 +354,7 @@ CREATE TABLE idempotency_keys (
 <section>
   <h2>Compatible or breaking?</h2>
   <div id="cells-compat"></div>
-  <aside class="notes">Pause on each and ask the room before advancing. The enum one depends on what you told clients. Tightening validation surprises people: requests that used to work now fail.</aside>
+  <aside class="notes">Pause on each and ask the room before advancing. The enum one depends on what you told clients. Tightening validation surprises people: requests that used to work now fail. Backward compatible means existing clients keep working unchanged. Breaking means some existing client will fail. An enum is a field limited to a fixed set of allowed values.</aside>
 </section>
 
 <section>
@@ -363,6 +378,7 @@ label = LABEL[booking["status"]]
 label = LABEL.get(booking["status"], "Updating…")
     </code></pre>
   </div>
+  <aside class="notes">Deserialization means converting received text (JSON) back into program objects. Strict deserialization rejects any field it did not expect.</aside>
 </section>
 
 <section>
@@ -373,11 +389,13 @@ label = LABEL.get(booking["status"], "Updating…")
     <div class="card"><h4>Date-based</h4><code>API-Version: 2025-06-01</code><br>Clients pin a date; the server transforms responses for older pins.</div>
   </div>
   <p class="smaller" style="margin-top:16px">Within one version: <b>only compatible changes</b>. Internally: <b>expand/contract</b>, as with Module 15's schema migrations.</p>
+  <aside class="notes">A media type is the format label in a header such as Accept. Expand/contract: first add the new thing alongside the old, move all users over, then remove the old thing.</aside>
 </section>
 
 <section>
   <h2>Deprecation is the hard part</h2>
   <div id="plot-deprecate"></div>
+  <aside class="notes">Deprecation means announcing that something is going away. The Sunset header states the date it will stop working.</aside>
 </section>
 
 <!-- ============================================================ OPENAPI + TESTS -->
@@ -389,6 +407,7 @@ label = LABEL.get(booking["status"], "Updating…")
 <section>
   <h2>The contract, in OpenAPI 3.1</h2>
   <div id="frames-openapi"></div>
+  <aside class="notes">OpenAPI is a standard file format (written in YAML, a text format that uses indentation) for describing an HTTP API so that tools can generate docs, clients, and tests from it. $ref means reuse a definition written elsewhere in the file.</aside>
 </section>
 
 <section>
@@ -404,6 +423,7 @@ label = LABEL.get(booking["status"], "Updating…")
     <div class="callout smaller">Frameworks like FastAPI generate the spec <b>from</b> code. Useful, but then the generated spec <b>is</b> your promise: review it like one. Every field it exposes, you're committed to.</div>
     <div class="callout ai smaller">Prompt: <i>"List ambiguities, missing error cases, and inconsistencies in this OpenAPI spec."</i> Then accept or reject each suggestion with a reason (Lab 16.1).</div>
   </div>
+  <aside class="notes">FastAPI is a Python library for building web APIs. CI (continuous integration) is a server that automatically builds and tests every change. A spec diff compares two versions of the spec and lists what changed.</aside>
 </section>
 
 <section>
@@ -416,6 +436,7 @@ label = LABEL.get(booking["status"], "Updating…")
     <div class="card"><h4>Consumer-driven (Pact)</h4>Each client records what it relies on; the provider's CI verifies it still holds.</div>
     <div class="card"><h4>Compatibility diff</h4><code>oasdiff breaking old.yaml new.yaml</code> flags breaking changes before merge.</div>
   </div>
+  <aside class="notes">A contract test checks that a real service behaves as its spec promises. Schemathesis is a tool that generates many odd requests from a spec and reports any response that breaks it. Pact is a tool where each client records what it depends on.</aside>
 </section>
 
 <section>
@@ -446,6 +467,7 @@ def test_offset_walk_with_insert():
 <section>
   <h2>Consumer-driven contracts</h2>
   <div id="graph-pact"></div>
+  <aside class="notes">Consumer means a client of the API; provider means the service offering it. Each consumer writes down what it relies on, and the provider's tests check that those promises still hold.</aside>
 </section>
 
 <!-- ============================================================ BEYOND REST -->
@@ -464,6 +486,7 @@ def test_offset_walk_with_insert():
     <tr><td><b>Events</b></td><td>Async publish/subscribe</td><td>Decoupled reactions ("purchased → email")</td><td>Ordering, duplicates, schema evolution (Module 24)</td></tr>
   </table>
   <div class="callout smaller" style="margin-top:14px">Protobuf has the same compatibility rules, enforced by tooling: <b>never reuse a field number</b>; add new fields as optional.</div>
+  <aside class="notes">REST over JSON is the default web style. gRPC is a way to call functions on another machine using a compact binary format (Protocol Buffers, Protobuf) over HTTP/2, a faster version of HTTP. GraphQL lets the client name exactly the fields it wants in one query. Events are messages published to a topic (publish/subscribe); receivers react asynchronously, meaning the sender does not wait for a reply. Over-fetching is getting more data than needed.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -491,6 +514,7 @@ def test_offset_walk_with_insert():
     <tr><td>Inconsistent conventions</td><td>camelCase here, snake_case there; mixed error shapes</td><td>Style guide in context; lint the spec (Spectral)</td></tr>
     <tr><td>Unsafe GETs</td><td><code>GET /bookings/{id}/cancel</code></td><td>Review every GET for side effects</td></tr>
   </table>
+  <aside class="notes">Mass assignment: a client sends extra fields (like role) that the server blindly saves. ORM: a library that maps database rows to code objects. Serializing means converting objects to JSON. Linting means automatic style checking; Spectral is a linter for API specs. camelCase and snake_case are two naming styles (startsAt versus starts_at).</aside>
 </section>
 
 <section>

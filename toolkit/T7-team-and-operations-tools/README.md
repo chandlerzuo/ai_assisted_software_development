@@ -13,6 +13,25 @@ These tools are where **team communication** happens, and the quality of what yo
 
 AI changes this work in two directions. It's excellent at the tedious parts: summarizing a 300-message incident channel, drafting a ticket from a stack trace, turning notes into a status update. It's also confidently wrong in exactly the places that matter: it will write a summary that blames the wrong system, invent an impact number, or turn "maybe the deploy?" into "root cause: the deploy". And every paste into an AI tool is a chance to leak a token or a customer's data. This module teaches the tools, and how to use AI with them without making things worse.
 
+### Key terms (plain language)
+
+- **Production:** the live system real customers use, as opposed to a test copy on your laptop.
+- **Deploy:** copy a new version of the code onto the live servers so customers get it. A **rollback** deploys the previous version again.
+- **Service / pod:** a *service* is a program that runs continuously on a server and answers requests from other programs (here, `checkout-api`). A *pod* is one running copy of it; busy services run several copies.
+- **Log:** a text file where a program writes one line per event ("request came in, took 80 ms, failed"). **Structured logs** put each line in JSON (a text format of `key: value` pairs, read with `jq` from T5), so tools can filter by field.
+- **Metric:** a number measured over time (requests per second, errors per minute), stored so you can graph it.
+- **Trace:** the record of one request's journey through the program's steps, with the time each step took.
+- **Pull request (PR):** a proposal to merge your code changes into the shared code, which teammates read first (see T2). **Code review** is that reading and commenting.
+- **CI (continuous integration):** a robot that automatically builds your code and runs its tests on every change. **CD (continuous delivery/deployment)** extends it to shipping the passing change to users. A **CI pipeline** is the ordered list of automated steps (jobs) it runs.
+- **Latency / timeout:** latency is how long a request takes; a timeout is the limit after which the caller gives up and reports an error.
+- **HTTP status codes:** the number a server returns with each reply: 200 means success, 4xx means the caller made a mistake, 5xx (500, 504) means the server failed. 504 means "I waited too long on something else".
+- **Endpoint:** one address a service answers, such as `POST /v1/holds/{id}/confirm`.
+- **Database (DB) and connection pool:** a program that stores data durably. Opening a connection to it is slow, so a service keeps a fixed *pool* of open connections and lends them out; if all are in use, new requests wait.
+- **SLO (service level objective):** a target for reliability, such as "99.9% of requests succeed". Module 19 covers it in depth.
+- **On-call:** being the person responsible for responding to problems outside working hours this week.
+- **Feature flag:** a setting that turns a feature on or off without redeploying.
+- **Token / secret:** a string that proves identity (like a password). Anyone who sees it can act as you.
+
 ## Learning objectives
 
 After this module, students can:
@@ -30,7 +49,7 @@ After this module, students can:
 
 ### 1. Issue trackers
 
-GitHub Issues, GitLab, Jira, Linear: the tools differ, but the objects are the same. An **issue** (ticket) has a title, a description, a **state** (open, in progress, in review, done, closed), an **assignee**, **labels** (`bug`, `area:checkout`, `good first issue`), and a **priority**.
+An **issue tracker** is a shared to-do list for a team where each piece of work or bug gets a record. GitHub Issues, GitLab, Jira, Linear: the tools differ, but the objects are the same. An **issue** (ticket) has a title, a description, a **state** (open, in progress, in review, done, closed), an **assignee**, **labels** (`bug`, `area:checkout`, `good first issue`), and a **priority**.
 
 **A good bug report** answers five questions, and a teammate can reproduce it without asking you anything:
 
@@ -46,7 +65,7 @@ GitHub Issues, GitLab, Jira, Linear: the tools differ, but the objects are the s
 
 **Priority vs severity.** Severity is how bad the impact is (S1: outage for everyone … S4: cosmetic). Priority is how soon you'll work on it (P0: now … P3: someday). They usually move together, but a severe bug in a feature nobody uses may be low priority.
 
-**Link everything.** PRs reference the issue (`Fixes #1490` closes it automatically on merge on GitHub and GitLab). Incident follow-ups link to the incident. Design docs link to the tickets that implement them. A reader six months from now should be able to follow the trail from a line of code to why it exists.
+**Link everything.** PRs reference the issue (`Fixes #1490` closes it automatically on merge on GitHub and GitLab; a *merge* combines the PR's changes into the main code). Incident follow-ups link to the incident. Design docs link to the tickets that implement them. A reader six months from now should be able to follow the trail from a line of code to why it exists.
 
 ### 2. Team documents
 
@@ -54,59 +73,59 @@ GitHub Issues, GitLab, Jira, Linear: the tools differ, but the objects are the s
 |---|---|---|---|
 | **README** | What is this, and how do I run it? | As long as the code | Setup, `make test`, where config lives |
 | **Runbook** | An alert fired. What do I do, step by step? | Updated after every incident that used it | "Checkout latency high" |
-| **ADR** (architecture decision record) | Why did we choose X over Y? | Permanent; superseded, never edited | "ADR-012: Use Postgres advisory locks for seat holds" |
+| **ADR** (architecture decision record: a short note recording one design decision and its reasons) | Why did we choose X over Y? | Permanent; superseded, never edited | "ADR-012: Use Postgres advisory locks for seat holds" |
 | **Design doc** | What will we build, what are the alternatives, and what are the risks? | Written before building; frozen after | Module 25 covers these in depth |
-| **Postmortem** | What happened, why, and what we'll change | Permanent | Blameless; timeline, impact, root cause, follow-ups |
+| **Postmortem** | What happened, why, and what we'll change | Permanent | *Blameless* (focuses on how the system allowed the failure, not who erred); timeline, impact, root cause, follow-ups |
 
 **Keeping docs current.** Put docs next to the code (`docs/`, `README.md`) so a PR can update both together. Add "docs updated?" to your PR template. Put a "last reviewed" date on runbooks. Delete what's wrong: a stale runbook is worse than none, because people trust it at 3 a.m.
 
 ### 3. CI dashboards
 
-When a CI run fails (GitHub Actions, GitLab CI, Jenkins, Buildkite), read it in this order:
+When a CI run (one execution of the pipeline, made of *jobs*, each a group of steps on a fresh machine) fails (GitHub Actions, GitLab CI, Jenkins, Buildkite are CI products), read it in this order:
 
 1. **Which job failed**, and was it the first failure? Later jobs often fail *because* an earlier one did.
 2. **Scroll to the first error**, not the last line. The last lines are usually cleanup or "exit code 1".
 3. **Is it your change?** Does `main` pass? Did the same test fail on other people's PRs today?
 4. **Re-run or fix?** Re-run only if you have evidence it's flaky (it failed on `main` too, it passes locally, the error is a timeout or network blip). Re-running a real failure until it passes ships the bug.
 
-**Flaky tests** pass and fail on the same code. They train everyone to ignore red builds. The responsible response: **quarantine** (mark it skipped or move it to a non-blocking job) **and** file a ticket with the failure log and an owner, then fix it within days. Quarantine without a ticket is deletion with extra steps.
+**Flaky tests** (tests whose result changes between runs with no code change) pass and fail on the same code. They train everyone to ignore red builds. The responsible response: **quarantine** (mark it skipped or move it to a non-blocking job) **and** file a ticket with the failure log and an owner, then fix it within days. Quarantine without a ticket is deletion with extra steps.
 
 ### 4. Observability UIs: logs, metrics, traces
 
-The three signals from Module 19, and the open-source UIs you'll meet:
+Together these are called **observability** (being able to tell what a running system is doing from its outputs). The three signals from Module 19, and the open-source UIs you'll meet:
 
 | Signal | Answers | Open-source tools | Query style |
 |---|---|---|---|
-| **Metrics** | How much, how fast, how often, over time? | Prometheus (storage and queries), Grafana (dashboards) | PromQL: `histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))` |
-| **Logs** | What exactly happened to *this* request? | Loki, OpenSearch/Elasticsearch, with Grafana or Kibana | LogQL: `{service="checkout-api"} \| json \| status >= 500` |
-| **Traces** | Where did the time go across services? | Jaeger, Grafana Tempo, Zipkin (OpenTelemetry to collect) | By trace ID, or search by service, operation, and duration |
+| **Metrics** | How much, how fast, how often, over time? | Prometheus (storage and queries), Grafana (dashboards) | PromQL (Prometheus's query language; `rate(...[5m])` means per-second change over 5 minutes): `histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))` |
+| **Logs** | What exactly happened to *this* request? | Loki, OpenSearch/Elasticsearch, with Grafana or Kibana | LogQL (Loki's query language; `\| json` parses each line, then the filter keeps matching ones): `{service="checkout-api"} \| json \| status >= 500` |
+| **Traces** | Where did the time go across services? | Jaeger, Grafana Tempo, Zipkin (OpenTelemetry is the standard toolkit apps use to emit traces) | By trace ID, or search by service, operation, and duration |
 
 **Reading a metrics graph.** Before interpreting a line, read the **title, the units, the y-axis range, and the time range**. Then ask:
 
-- **Percentile or average?** p50 is the typical request; p99 is the slowest 1%. If p99 rises but p50 doesn't, a few requests are very slow. If both rise, everyone is slow.
+- **Percentile or average?** A *percentile* is the value below which that share of requests fall: p50 (the median) is the typical request; p99 is the slowest 1%. If p99 rises but p50 doesn't, a few requests are very slow. If both rise, everyone is slow.
 - **Rate or count?** Errors per second, or error *rate* (errors ÷ requests)? A traffic spike raises the count without changing the rate.
 - **What happened at the inflection?** Look for a **deploy marker** (annotation), a config change, or a traffic change at the moment the line bends.
 - **Is the axis lying?** An auto-scaled y-axis makes noise look like a spike. A line flat at exactly 3000 ms is a timeout ceiling, not a measurement.
 
 **Searching logs: narrow, don't scroll.** Start with the alert's time window and service, then add one filter at a time and watch the count drop: status ≥ 500 → endpoint → version → message. Every step should be a query you can paste into the ticket. In the lab, 10,921 lines narrow to 255 failures, 182 of them on one endpoint, all on one version.
 
-**Reading a trace waterfall.** Each bar is a **span** (one unit of work), indented under its parent, positioned by start time, with width equal to its duration. Look for the **widest bar**, for **gaps** (time nobody accounted for), and for **staircases** (many sequential spans doing the same thing, often a loop doing one query per item, the "N+1" pattern).
+**Reading a trace waterfall.** (A *waterfall* is the chart of a trace: one horizontal bar per step.) Each bar is a **span** (one unit of work), indented under its parent, positioned by start time, with width equal to its duration. Look for the **widest bar**, for **gaps** (time nobody accounted for), and for **staircases** (many sequential spans doing the same thing, often a loop doing one query per item, the "N+1" pattern).
 
 ### 5. Alerts, paging, and on-call
 
-- An **alert** is a rule on a metric (`p99 > 1500 ms for 5 min`). Good alerts fire on **symptoms users feel** (latency, errors), not on causes (CPU), and each one links to a **runbook**.
+- An **alert** is a rule on a metric (`p99 > 1500 ms for 5 min`, where p99 is the latency that 99% of requests beat). Good alerts fire on **symptoms users feel** (latency, errors), not on causes (CPU), and each one links to a **runbook**.
 - A **page** is an alert routed to a person's phone by an on-call tool (PagerDuty, Opsgenie, Grafana OnCall). The on-call person **acknowledges** it, which stops the paging and tells everyone a human is on it.
-- **Escalation**: if nobody acknowledges within N minutes, the tool pages the secondary, then the manager. In the lab, the primary missed the page and it escalated after 5 minutes: that's a finding for the postmortem, not a blame item.
+- **Escalation** (passing the problem up the chain): if nobody acknowledges within N minutes, the tool pages the secondary, then the manager. In the lab, the primary missed the page and it escalated after 5 minutes: that's a finding for the postmortem, not a blame item.
 - **Alert fatigue** is the main failure mode: if pages are often false or unactionable, people stop responding to them. Every page should be urgent, real, and actionable. Everything else is a ticket or a dashboard.
 
 ### 6. Incident channels and status updates
 
-When an incident starts:
+An **incident** is an unplanned problem in production that harms users and needs a coordinated response. When one starts:
 
 1. **Acknowledge** the page.
 2. **Open a channel** (`#inc-checkout-latency`), and post the alert and the dashboard link.
 3. **Assign roles**: an **incident commander** (IC) coordinates and decides; **comms** writes status updates; others investigate. On a small team one person may hold two roles, but say so explicitly.
-4. **Mitigate first.** Roll back, fail over, or turn off a feature flag. Find the root cause after customers are okay.
+4. **Mitigate first** (reduce customer harm, even without understanding the cause). Roll back, fail over, or turn off a feature flag. Find the root cause after customers are okay.
 5. **Post status updates** on a schedule (every 15–30 minutes), each with what's known, what's being done, and when the next update comes.
 6. **Write it down as you go.** Timestamps of decisions ("14:27 decided to roll back") make the postmortem possible.
 
@@ -116,7 +135,7 @@ When an incident starts:
 
 - **Don't ask to ask.** Not "Anyone know about checkout?", but the question itself, with context.
 - **A good question** says what you're trying to do, what you tried, what happened (exact error, link to logs or CI run), and what you expected.
-- **Threads** for discussions; **channels** for things many people need. During an incident, keep the incident channel for the incident.
+- **Threads** (replies grouped under one message) for discussions; **channels** for things many people need. During an incident, keep the incident channel for the incident.
 - **Never paste secrets or customer data** into chat, even "just this once". Channels are archived, searchable, and often exported to other tools. If it happens, say so, delete the message, and rotate the secret: it's already been seen.
 
 ### 8. Using AI with team tools

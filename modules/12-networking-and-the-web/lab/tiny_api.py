@@ -1,9 +1,12 @@
 """A tiny HTTP API for Lab 12.2, using only the Python standard library.
 
-Run:  python tiny_api.py
-Binds to 127.0.0.1:8000 (this machine only). Do not change the bind address.
+Run:  python tiny_api.py   (starts a server: a program that waits for requests and answers them)
+Binds to 127.0.0.1:8000: "binds" means claims that address and port to listen on;
+127.0.0.1 is localhost (this machine only) and 8000 is the port (which program on the
+machine gets the traffic). Do not change the bind address.
 
-Endpoints:
+Endpoints (an endpoint is a URL path the server answers; GET reads, POST sends data;
+the number is the HTTP status code: 200 OK, 400 client error, 404 not found, 503 temporarily down):
   GET  /ok      -> 200 {"status": "ok"}
   GET  /slow    -> sleeps 10 seconds, then 200
   GET  /flaky   -> 503 about half the time, otherwise 200

@@ -57,7 +57,7 @@
   <h1>Specifications</h1>
   <p class="subtitle">AI implements what you said and guesses the rest</p>
   <p class="meta">AI-Assisted Software Development · Semester 1, Week 3</p>
-  <aside class="notes">This module replaces requirements engineering from intro software engineering, plus contracts from CS2 and discrete math. The running example all week is parse_duration from lab/SPEC.md.</aside>
+  <aside class="notes">Define early: a specification ("spec") is a precise written description of what software must do; a prompt is the text you give an AI; a test is code that checks one behavior and reports pass or fail; a function is a named block of code. This module replaces requirements engineering from intro software engineering, plus contracts from CS2 and discrete math. The running example all week is parse_duration from lab/SPEC.md.</aside>
 </section>
 
 <section>
@@ -84,7 +84,7 @@
     </div>
     <div>
       <div class="callout smaller">In the loop from Module 00, this is <b>specify</b>: the first step, and now the one with the most leverage.</div>
-      <div class="callout smaller">All pytest runs in this deck are real (Python 3.12, pytest 9). The "AI-style" implementations are hand-written stand-ins for typical model output, labelled as such.</div>
+      <div class="callout smaller">All pytest runs (pytest = a tool that runs test files) in this deck are real (Python 3.12, pytest 9). The "AI-style" implementations are hand-written stand-ins for typical model output, labelled as such.</div>
     </div>
   </div>
 </section>
@@ -92,7 +92,7 @@
 <section>
   <h2>"Parse durations." Which of these did you mean?</h2>
   <div id="frames-gap"></div>
-  <aside class="notes">Real output from an implementation written the way models typically answer the vague prompt "convert strings like '1h30m' into seconds" (a findall regex on text.strip().lower(), with float math). Every row on the right was decided by the implementer, not by you. Click through: the point is that each choice is reasonable in isolation, and nobody chose it on purpose.</aside>
+  <aside class="notes">Real output from an implementation written the way models typically answer the vague prompt "convert strings like '1h30m' into seconds" (a findall regex, i.e. a compact text-matching pattern, on text.strip().lower(), with float math, i.e. approximate decimal numbers). Every row on the right was decided by the implementer, not by you. Click through: the point is that each choice is reasonable in isolation, and nobody chose it on purpose.</aside>
 </section>
 
 <section>
@@ -125,8 +125,8 @@
   <table>
     <tr><th>Kind</th><th>Question it answers</th><th>Example</th></tr>
     <tr><td><span class="pill f">Functional</span></td><td>What should the system do?</td><td>"A user can split a bill among <i>n</i> people."</td></tr>
-    <tr><td><span class="pill n">Non-functional</span><br><small class="muted">quality attributes</small></td><td>How well must it do it?</td><td>"Responds within 200 ms for 99% of requests." "Works offline." "Usable with a screen reader."</td></tr>
-    <tr><td><span class="pill c">Constraint</span></td><td>What can't we change or use?</td><td>"Must run on Python 3.11." "No new dependencies." "Data stays in the EU."</td></tr>
+    <tr><td><span class="pill n">Non-functional</span><br><small class="muted">quality attributes</small></td><td>How well must it do it?</td><td>"Responds within 200 ms (thousandths of a second) for 99% of requests." "Works offline." "Usable with a screen reader (software that reads the screen aloud)."</td></tr>
+    <tr><td><span class="pill c">Constraint</span></td><td>What can't we change or use?</td><td>"Must run on Python 3.11." "No new dependencies (outside code we'd rely on)." "Data stays in the EU."</td></tr>
   </table>
   <div class="callout ai smaller">Beginners write only functional requirements. The AI then invents the non-functional ones (usually "whatever is simplest") and ignores constraints it was never told about, like adding a dependency you're not allowed to ship.</div>
 </section>
@@ -169,9 +169,9 @@
   <h2>Making criteria testable</h2>
   <table class="smaller">
     <tr><th>Untestable</th><th>Testable</th></tr>
-    <tr><td>"The page loads fast."</td><td>"The page's largest content appears within 2.5 s at the 75th percentile, on a mid-range phone over 4G."</td></tr>
+    <tr><td>"The page loads fast."</td><td>"The page's largest content appears within 2.5 s at the 75th percentile, on a mid-range phone over 4G (mobile network)."</td></tr>
     <tr><td>"Gives helpful errors."</td><td>"For an invalid duration, raises <code>ValueError</code> whose message contains the original text."</td></tr>
-    <tr><td>"Handles large files."</td><td>"Processes a 2 GB CSV in under 60 s using less than 500 MB of memory."</td></tr>
+    <tr><td>"Handles large files."</td><td>"Processes a 2 GB CSV (a table saved as plain text) in under 60 s using less than 500 MB of memory."</td></tr>
     <tr><td>"Shows the top scores."</td><td>"Shows the 3 highest scores, highest first; ties keep their input order; fewer than 3 scores shows all of them."</td></tr>
   </table>
   <p class="smaller">Good criteria are <b>testable</b>, <b>specific about edges</b>, and <b>independent of implementation</b>: they describe behavior, not code structure.</p>
@@ -274,9 +274,9 @@ def split_evenly(total_cents: int, n: int) -&gt; list[int]:
     </code></pre>
     <div>
       <ul class="smaller">
-        <li><b>Precondition:</b> what must be true when called. The <b>caller's</b> job.</li>
+        <li><b>Precondition:</b> what must be true when called. The <b>caller's</b> job (the caller is the code that uses the function).</li>
         <li><b>Postcondition:</b> what the function guarantees on return, if the precondition held.</li>
-        <li><b>Invariant:</b> what stays true throughout, e.g. a data structure between operations.</li>
+        <li><b>Invariant:</b> what stays true throughout, e.g. a data structure (a way of organizing data) between operations.</li>
       </ul>
       <p class="smaller fragment">These four postconditions <b>define</b> correct behavior completely. Any implementation that satisfies them is correct, and each line is a test.</p>
     </div>
@@ -387,7 +387,7 @@ if n &lt; 1:
 <section>
   <h2>An implementation that follows the rules</h2>
   <div id="trace-precise"></div>
-  <aside class="notes">This passes all 30 acceptance tests (real run). Note [0-9] instead of \d: rule 1 says ASCII digits, and in Python \d matches any Unicode decimal digit. fullmatch rather than search or findall enforces rule 6: nothing else is allowed anywhere. The regex itself enforces the order and the at-most-once rule from rule 3.</aside>
+  <aside class="notes">This passes all 30 acceptance tests (real run). Note [0-9] instead of \d (regex notation: [0-9] = the characters 0 to 9; \d = any digit): rule 1 says ASCII digits (the plain 0-9, not digits from other scripts), and in Python \d matches any Unicode decimal digit. fullmatch (the whole text must match) rather than search or findall enforces rule 6: nothing else is allowed anywhere. The regex itself enforces the order and the at-most-once rule from rule 3.</aside>
 </section>
 
 <section>
@@ -405,7 +405,7 @@ if n &lt; 1:
 <section>
   <h2>Vague prompt vs. precise spec</h2>
   <div id="frames-vp"></div>
-  <aside class="notes">Lab 2.1 measures this. The vague prompt is one sentence; the precise prompt is SPEC.md pasted in full. The test file is never shown to the model, which plays the role of the customer's real expectations.</aside>
+  <aside class="notes">Lab 2.1 measures this. (SPEC.md is a Markdown file: plain text with simple formatting marks.) The vague prompt is one sentence; the precise prompt is SPEC.md pasted in full. The test file is never shown to the model, which plays the role of the customer's real expectations.</aside>
 </section>
 
 <section>
@@ -476,7 +476,7 @@ When writing code:
 <section>
   <h2>Decomposing <code>timer</code> (Lab 2.3)</h2>
   <div id="graph-decomp"></div>
-  <aside class="notes">Each node is a separate delegation with its own mini-spec and its own check. The fake clock in task 2 is what makes countdown logic testable without waiting real seconds. Review each diff with git diff HEAD~1 and run the check before starting the next task.</aside>
+  <aside class="notes">Each node is a separate delegation with its own mini-spec and its own check. The fake clock in task 2 (a stand-in object the test controls, instead of the real time) is what makes countdown logic testable without waiting real seconds. Review each diff (the listing of changed lines; git diff HEAD~1 shows the last commit's) and run the check before starting the next task.</aside>
 </section>
 
 <section>
@@ -502,8 +502,8 @@ When writing code:
   <div class="cols">
     <div class="doc">
       <h5>Decision log · duration.md</h5>
-      <p style="margin:4px 0"><b>2026-03-04</b> · <code>90m</code> is valid: users type it. No per-unit upper bound. (issue #12)</p>
-      <p style="margin:4px 0"><b>2026-03-06</b> · Spaces rejected, not stripped: the CLI passes argv unchanged, and stripping hid a quoting bug. (issue #15)</p>
+      <p style="margin:4px 0"><b>2026-03-04</b> · <code>90m</code> is valid: users type it. No per-unit upper bound. (issue #12, a numbered entry in the issue tracker)</p>
+      <p style="margin:4px 0"><b>2026-03-06</b> · Spaces rejected, not stripped: the CLI (command-line interface) passes argv (the words typed after the command) unchanged, and stripping hid a quoting bug. (issue #15)</p>
       <p style="margin:4px 0"><b>2026-03-09</b> · Days (<code>d</code>) remain a non-goal until someone asks for timers longer than a day.</p>
     </div>
     <div>
@@ -535,7 +535,7 @@ When writing code:
     <div class="callout bad smaller"><b>"Is this spec clear?"</b><br><br>Models tend to agree with the person asking. You'll usually get "Yes, this is a clear and well-structured spec," which tells you nothing.</div>
     <div class="callout ok smaller"><b>"List 10 questions a careful tester would ask about this spec, grouped by category."</b><br><br>Now the model is doing the ambiguity hunt with you. Lab 2.2 compares its list with yours: each of you finds questions the other missed.</div>
   </div>
-  <aside class="notes">The tendency to agree is sometimes called sycophancy. Module 03 explains where it comes from (training on human preference ratings).</aside>
+  <aside class="notes">The tendency to agree is sometimes called sycophancy. Module 03 explains where it comes from (training on human preference ratings). Sycophancy = telling people what they want to hear.</aside>
 </section>
 
 <section>

@@ -41,7 +41,7 @@
   <h1>The AI-Assisted Engineer</h1>
   <p class="subtitle">Producing code is cheap. Knowing what it should do, and proving that it does, is the job.</p>
   <p class="meta">AI-Assisted Software Development · Semester 1, Week 1</p>
-  <aside class="notes">Welcome to the course. This first module builds the mental model for everything else: the engineer specifies, delegates, verifies, integrates and operates. The AI types.</aside>
+  <aside class="notes">Welcome to the course. This first module builds the mental model for everything else: the engineer specifies, delegates, verifies, integrates and operates. The AI types. Assume no one has programmed: define terms as they appear (program = list of instructions; code = the text of those instructions; bug = a flaw that makes the program misbehave; prompt = the text you send an AI).</aside>
 </section>
 
 <section>
@@ -94,15 +94,15 @@
       <ul>
         <li>Typing code</li>
         <li>Remembering syntax</li>
-        <li>Boilerplate, first drafts</li>
-        <li>Looking up an API</li>
+        <li>Boilerplate (repetitive routine code), first drafts</li>
+        <li>Looking up an API (how to call another piece of software)</li>
       </ul>
     </div>
     <div class="card fragment"><h4>Still expensive, still human</h4>
       <ul>
         <li>Deciding <b>what</b> the code should do</li>
         <li>Recognizing whether it <b>does</b> it</li>
-        <li>Keeping it working in production</li>
+        <li>Keeping it working in production (live, with real users)</li>
         <li>Being <b>accountable</b> for the result</li>
       </ul>
     </div>
@@ -132,7 +132,7 @@
 <section>
   <h2>Every program has four parts</h2>
   <div id="graph-program"></div>
-  <aside class="notes">Step through. The same four parts appear in a calculator, a search engine, a game. State is what the program remembers between steps.</aside>
+  <aside class="notes">Step through. The same four parts appear in a calculator, a search engine, a game. State is what the program remembers between steps (like the running total on a calculator).</aside>
 </section>
 
 <section>
@@ -162,7 +162,7 @@ print(f"Each person pays {share:.2f}")
   <h2>Run it in your head</h2>
   <p class="smaller">Predict first, then step. Inputs: <code>100</code> and <code>3</code>.</p>
   <div id="trace-bill"></div>
-  <aside class="notes">The share is 33.333..., and the f-string rounds the display to 33.33. Three people each paying 33.33 pay 99.99 in total. Where did the cent go? Nobody decided; it fell out of the code.</aside>
+  <aside class="notes">The share is 33.333..., and the f-string (a Python text template that fills in values; the <code>:.2f</code> part means "show two decimals") rounds the display to 33.33. Three people each paying 33.33 pay 99.99 in total. Where did the cent go? Nobody decided; it fell out of the code.</aside>
 </section>
 
 <section>
@@ -183,7 +183,7 @@ print(f"Each person pays {share:.2f}")
       <p>Different <b>languages</b> (Python, JavaScript, Java, Go, Rust, SQL) are different notations for instructions.</p>
       <p>They share most of the same ideas: values, names, decisions, loops, functions. Those shared ideas are what this course teaches.</p>
     </div>
-    <div class="callout smaller">Module 09 shows what happens inside that middle box: tokens, syntax trees, bytecode, and machine code.</div>
+    <div class="callout smaller">Module 09 shows what happens inside that middle box: how code is broken into pieces and translated into the low-level instructions the processor runs.</div>
   </div>
 </section>
 
@@ -228,9 +228,9 @@ print(f"Each person pays {share:.2f}")
   <table class="smaller">
     <tr><th>Step</th><th>You produce</th><th>Bill example</th></tr>
     <tr><td><b>Specify</b></td><td>Inputs, outputs, rules, edge cases, "done"</td><td>"Shares in integer cents; they must sum to the total; 0 people is an error"</td></tr>
-    <tr><td><b>Delegate</b></td><td>Task + spec + context + autonomy level</td><td>Ask Aider to implement <code>split_bill</code> in one file</td></tr>
+    <tr><td><b>Delegate</b></td><td>Task + spec + context + autonomy level</td><td>Ask Aider (a coding agent, see below) to implement <code>split_bill</code> (a function: a named block of code) in one file</td></tr>
     <tr><td><b>Verify</b></td><td>Evidence it's right</td><td>Run $100 ÷ 3, 0 people, "abc"; read the diff</td></tr>
-    <tr><td><b>Integrate</b></td><td>A reviewed commit with tests</td><td>Commit, tests in CI, a reviewer approves</td></tr>
+    <tr><td><b>Integrate</b></td><td>A reviewed commit with tests</td><td>Commit (a saved snapshot), tests in CI (a server that runs the tests automatically), a reviewer approves</td></tr>
     <tr><td><b>Operate</b></td><td>Monitoring, feedback</td><td>A user reports a 1¢ mismatch → back to Specify</td></tr>
   </table>
 </section>
@@ -294,7 +294,7 @@ print(f"Each person pays {share:.2f}")
     <tr><td><b>Coding agent</b><br><span class="muted">Aider, OpenHands, Cline</span></td><td>Multi-step tasks across files</td><td>Huge diffs you don't review; dangerous commands; scope creep</td></tr>
   </table>
   <div class="callout q smaller">
-    Which mode? (a) Learn what "idempotent" means. (b) Rename a variable in one file. (c) Add a CLI option touching five files, with tests.
+    Which mode? (a) Learn what "idempotent" means. (b) Rename a variable in one file. (c) Add a CLI (command-line) option touching five files, with tests.
     <p class="fragment"><b>Answers:</b> (a) chat; (b) editor assistant; (c) coding agent, in a branch, reviewing every commit.</p>
   </div>
 </section>
@@ -302,7 +302,7 @@ print(f"Each person pays {share:.2f}")
 <section>
   <h2>Demo: an agent session, then the review</h2>
   <div id="term-aider"></div>
-  <aside class="notes">The Aider chat lines are illustrative (no model was run to build this deck). The git log, git diff and python outputs are real, captured from a scratch repository with exactly this file. The review finds that rounding each share loses a cent.</aside>
+  <aside class="notes">Define for students: commit = saved snapshot in git; git log = list of snapshots; git diff = exactly which lines changed; repository = project folder git tracks. The Aider chat lines are illustrative (no model was run to build this deck). The git log, git diff and python outputs are real, captured from a scratch repository with exactly this file. The review finds that rounding each share loses a cent.</aside>
 </section>
 
 <section>
@@ -339,10 +339,10 @@ def split_bill(total, people, tip_percent=15):
     <div id="hb-week"></div>
     <ul class="smaller">
       <li>Takes a well-scoped task from start to finish</li>
-      <li>Reads and modifies a large, old codebase</li>
+      <li>Reads and modifies a large, old codebase (a project's whole body of code)</li>
       <li>Writes tests; gets changes through review</li>
       <li>Reviews teammates' changes</li>
-      <li>Joins on-call: alerts, runbooks, escalation</li>
+      <li>Joins on-call (takes turns responding to live problems): alerts, runbooks (written fix-it steps), escalation</li>
       <li>Writes short design notes</li>
       <li>Communicates status, risks, blockers</li>
     </ul>
@@ -403,7 +403,7 @@ Next: spec in integer cents, largest-remainder rule</div>
   <h2>How AI gets this wrong: six patterns you'll see all course</h2>
   <table class="tiny">
     <tr><th>Failure</th><th>What it looks like</th><th>How to catch it</th></tr>
-    <tr><td><b>Happy-path only</b></td><td>Works on your example; breaks on empty, zero, negative, huge, malformed</td><td>Test inputs the prompt didn't mention</td></tr>
+    <tr><td><b>Happy-path only</b></td><td>Works on your example (the "happy path", where nothing goes wrong); breaks on empty, zero, negative, huge, malformed</td><td>Test inputs the prompt didn't mention</td></tr>
     <tr><td><b>Confident fabrication</b></td><td>Calls a function or option that doesn't exist</td><td>Run it; read official docs</td></tr>
     <tr><td><b>Silent assumptions</b></td><td>Picks rounding, time zone, file format without saying</td><td>"What did you assume?" Read constants and defaults</td></tr>
     <tr><td><b>Scope creep</b></td><td>Fixes one bug, reformats the file, renames things</td><td>Review the whole diff</td></tr>
@@ -438,6 +438,7 @@ Next: spec in integer cents, largest-remainder rule</div>
 
 <section>
   <h2>The specification (from the docstring)</h2>
+  <p class="smaller muted">Docstring: the explanatory text at the top of a file or function. Mean = average.</p>
   <div class="cols">
     <div class="card smaller">
       <p><code>average(scores)</code>: the arithmetic mean. <b>Empty list → <code>None</code>.</b></p>
@@ -451,13 +452,13 @@ Next: spec in integer cents, largest-remainder rule</div>
 <section>
   <h2>Defect hunt, part 1: <code>average</code> and <code>letter</code></h2>
   <div id="trace-grade1"></div>
-  <aside class="notes">average([90, 91]) should be 90.5, which is an A. Floor division // gives 90, and then letter(90) uses > instead of >=, giving B. Two bugs stack. This exact call was run for real.</aside>
+  <aside class="notes">average([90, 91]) should be 90.5, which is an A. Floor division // (divide, then round down to a whole number) gives 90, and then letter(90) uses > instead of >=, giving B. Two bugs stack. This exact call was run for real.</aside>
 </section>
 
 <section>
   <h2>Defect hunt, part 2: <code>report</code></h2>
   <div id="trace-grade2"></div>
-  <aside class="notes">Three more problems: the lines aren't sorted, the "N/A" branch can never run because average never returns None, and an empty list crashes with ZeroDivisionError.</aside>
+  <aside class="notes">Three more problems: the lines aren't sorted, the "N/A" branch can never run because average never returns None, and an empty list crashes with ZeroDivisionError (an error raised when dividing by zero).</aside>
 </section>
 
 <section>
@@ -499,16 +500,16 @@ Next: spec in integer cents, largest-remainder rule</div>
   <h2>The toolchain at a glance</h2>
   <table class="smaller">
     <tr><th>Tool</th><th>Why you need it</th><th>Verify</th><th>Used from</th></tr>
-    <tr><td><b>Terminal</b> (+ Homebrew / WSL2)</td><td>Run everything</td><td><code>echo $SHELL</code></td><td>Day 1</td></tr>
-    <tr><td><b>git</b></td><td>Undo anything an AI does</td><td><code>git --version</code></td><td>Day 1</td></tr>
+    <tr><td><b>Terminal</b> (+ Homebrew / WSL2)</td><td>Run everything by typing commands</td><td><code>echo $SHELL</code></td><td>Day 1</td></tr>
+    <tr><td><b>git</b></td><td>Version control: undo anything an AI does</td><td><code>git --version</code></td><td>Day 1</td></tr>
     <tr><td><b>Python 3.12 + uv</b></td><td>Lab language, environments</td><td><code>uv --version</code></td><td>Day 1</td></tr>
     <tr><td><b>Node.js LTS</b></td><td>JS/TypeScript labs</td><td><code>node --version</code></td><td>Unit 4</td></tr>
-    <tr><td><b>Docker</b> (or Podman)</td><td>Databases, services, sandboxes</td><td><code>docker run hello-world</code></td><td>Module 10</td></tr>
+    <tr><td><b>Docker</b> (or Podman)</td><td>Containers: databases, services, sandboxes</td><td><code>docker run hello-world</code></td><td>Module 10</td></tr>
     <tr><td><b>VS Code</b></td><td>Editor + Continue</td><td>Opens a folder + terminal</td><td>Day 1</td></tr>
-    <tr><td><b>Ollama</b> + 2 models</td><td>Local open-weight LLMs</td><td><code>ollama list</code></td><td>Day 1</td></tr>
+    <tr><td><b>Ollama</b> + 2 models</td><td>Runs LLMs on your own machine</td><td><code>ollama list</code></td><td>Day 1</td></tr>
     <tr><td><b>Aider</b></td><td>Terminal coding agent</td><td><code>aider --version</code></td><td>Day 1</td></tr>
   </table>
-  <aside class="notes">Full copy-paste commands are in the "Installing the course tools" section of the module 00 README.</aside>
+  <aside class="notes">Full copy-paste commands are in the "Installing the course tools" section of the module 00 README, which also has a Key terms list. Plain-language glosses: terminal = text window for typing commands; Homebrew/apt = installers run from the terminal; WSL2 = Linux inside Windows; Docker = runs programs in sealed containers; Ollama = runs AI models locally; open-weight = model files are public; LTS = stable long-term-support release.</aside>
 </section>
 
 <section>
@@ -529,6 +530,7 @@ sudo apt install -y git build-essential curl</code></pre></div>
 sudo apt install -y git build-essential curl</code></pre></div>
   </div>
   <p class="smaller">Windows: work <b>inside</b> Ubuntu, in <code>~/</code>, not <code>/mnt/c</code>. Then, once:</p>
+  <p class="smaller">Each line saves a setting: your name, email, and the default branch name (<code>main</code>).</p>
   <pre><code class="language-bash" data-trim>git config --global user.name  "Your Name"
 git config --global user.email "you@example.com"
 git config --global init.defaultBranch main</code></pre>
@@ -553,7 +555,7 @@ npm --version</code></pre>
       <pre><code class="language-bash" data-trim>uv venv
 source .venv/bin/activate</code></pre></div>
   </div>
-  <p class="smaller">"command not found" right after installing? Open a <b>new</b> terminal.</p>
+  <p class="smaller">"command not found" right after installing? Open a <b>new</b> terminal. (<code>uv venv</code> makes a private package folder for the project; <code>source ...activate</code> switches it on.)</p>
 </section>
 
 <section>
@@ -602,7 +604,7 @@ curl http://localhost:11434/v1/models</code></pre>
         <tr><td>16 GB</td><td>7B-14B</td></tr>
         <tr><td>32 GB+</td><td>20B-32B</td></tr>
       </table>
-      <p>Pull a <b>small</b> one (fast, error-prone: great for failure labs) and the <b>largest that runs comfortably</b>. Budget 1-20 GB disk each.</p>
+      <p>"B" = billions of parameters (learned numbers); RAM = working memory. Pull a <b>small</b> one (fast, error-prone: great for failure labs) and the <b>largest that runs comfortably</b>. Budget 1-20 GB disk each.</p>
       <p>Current model names: see <code>setup/README.md</code>.</p>
     </div>
   </div>
@@ -618,7 +620,7 @@ mkdir hello-ai &amp;&amp; cd hello-ai &amp;&amp; git init     # Aider needs a gi
 aider --model ollama_chat/&lt;large-model&gt;</code></pre>
   <ul class="smaller">
     <li><b>Continue:</b> VS Code → Extensions → "Continue" → Install → add Ollama as provider (<code>apiBase: http://localhost:11434</code>)</li>
-    <li>Aider commits every change: review with <code>git diff HEAD~1</code>, undo with <code>git reset --hard HEAD~1</code> (practice repo only)</li>
+    <li>Aider commits every change: review with <code>git diff HEAD~1</code> (what the last commit changed), undo with <code>git reset --hard HEAD~1</code> (discard it; practice repo only)</li>
   </ul>
 </section>
 
@@ -626,8 +628,8 @@ aider --model ollama_chat/&lt;large-model&gt;</code></pre>
   <h2>When it doesn't work</h2>
   <table class="smaller">
     <tr><th>Symptom</th><th>Likely fix</th></tr>
-    <tr><td><code>command not found</code> after install</td><td>Open a new terminal so <code>PATH</code> reloads</td></tr>
-    <tr><td><code>ollama: connection refused</code></td><td>Start the app, or run <code>ollama serve</code></td></tr>
+    <tr><td><code>command not found</code> after install</td><td>Open a new terminal so <code>PATH</code> (the list of folders searched for commands) reloads</td></tr>
+    <tr><td><code>ollama: connection refused</code></td><td>The server isn't running: start the app, or run <code>ollama serve</code></td></tr>
     <tr><td>Model painfully slow / machine freezes</td><td>Model too big for your RAM: pull a smaller one</td></tr>
     <tr><td><code>docker: permission denied</code> (Linux)</td><td>Add yourself to the <code>docker</code> group; log out and in</td></tr>
     <tr><td>Docker not reachable from WSL</td><td>Enable WSL integration in Docker Desktop</td></tr>

@@ -4,7 +4,13 @@ Lab 22.3: legacy invoice code.
 This module imitates code that has been patched by many people over many years.
 It has no tests. Some behavior is probably a bug, and some odd-looking behavior
 is probably relied on by callers. Do not "clean it up" until you have
-characterization tests around it.
+characterization tests around it (tests that record what the code does today,
+right or wrong, so you notice if a change alters it).
+
+Terms used below: a "coupon" is an optional discount code; "tax" is a percentage
+added to the price; "bulk discount" is a discount for buying many items.
+The `extra_lines=[]` default argument and the module-level `history` list are
+shared state that persists between calls. That is a classic source of bugs.
 
 Example:
     >>> make_invoice({"type": "regular", "name": "Ada"}, [("pen", 1.5, 10)])

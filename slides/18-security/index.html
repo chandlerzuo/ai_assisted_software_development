@@ -72,6 +72,7 @@
       <div class="callout smaller">Animations: <b>▶</b> play, <b>▶|</b> step. Keyboard: <code>]</code> step, <code>[</code> back, <code>\</code> play/pause.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms for the week: an attacker is anyone trying to make your software do something it should not; a vulnerability is a flaw an attacker can use; an exploit is a specific way of using it. Authentication is proving who you are; authorization is checking what you are allowed to do. An endpoint is one URL a program can call. A patch is a software update that fixes a flaw. A dependency is a library your code relies on. A repository is the stored history of a project's code.</aside>
 </section>
 
 <section>
@@ -86,6 +87,7 @@
       <div class="card fragment" style="margin-top:12px"><h4>AI adds new attack surfaces</h4>Agents that obey a malicious README. Hallucinated package names that attackers register.</div>
     </div>
   </div>
+  <aside class="notes">Equifax: a 2017 breach of about 147 million people's data, caused by an unpatched known flaw in a web framework (a library providing the common building blocks of a web application). A certificate check is how a program confirms it is really talking to the intended website. A README is a project's introductory text file.</aside>
 </section>
 
 <section>
@@ -123,6 +125,7 @@
     </div>
   </div>
   <p class="tiny muted">Framework: Adam Shostack, <i>Threat Modeling: Designing for Security</i>.</p>
+  <aside class="notes">A threat model is a structured list of what could go wrong and who might cause it. An asset is something worth protecting. An entry point is anywhere outside input arrives. A trust boundary is a line where data passes from less trusted to more trusted. A data-flow diagram is a picture of components and the data moving between them.</aside>
 </section>
 
 <section>
@@ -144,6 +147,7 @@
   </table>
   <div class="cols" style="margin-top:14px"><div class="card smaller"><h4>How to run it</h4>Thirty minutes at a whiteboard per feature. For each arrow that crosses a boundary, ask all six questions; write down threat, mitigation, owner.</div><div class="card smaller"><h4>Where AI helps</h4>Ask a model for threats you missed <i>after</i> you've done your own pass. Judge each suggestion; many will be generic.</div></div>
   <div class="callout ok smaller">The golden rule: <b>never trust input that crosses a trust boundary.</b> Validate it, constrain it, and treat it as data, never as code.</div>
+  <aside class="notes">Spoofing: pretending to be someone else. Tampering: changing data without permission. Repudiation: denying you did something; an audit log is a record of who did what. Information disclosure: secrets leaking. Denial of service: making the system unusable. Elevation of privilege: gaining more access than allowed.</aside>
 </section>
 
 <section>
@@ -161,7 +165,7 @@
 <section>
   <h2>The map</h2>
   <div id="cells-owasp"></div>
-  <aside class="notes">Step through each category. The note column is the one-line defense. A01, broken access control, is number one for a reason: it's the bug that one-user happy-path tests never find.</aside>
+  <aside class="notes">Step through each category. The note column is the one-line defense. A01, broken access control, is number one for a reason: it's the bug that one-user happy-path tests never find. OWASP (Open Worldwide Application Security Project) is a nonprofit that ranks the most common web risks. Brief glosses: TLS is the encryption behind HTTPS; hashing is one-way scrambling into a fixed fingerprint; CORS is a browser setting about which other sites may call your API; a CVE is a publicly numbered known vulnerability; MFA is a password plus a second proof such as a phone code; deserialization rebuilds program objects from data, which is dangerous with untrusted data; SSRF tricks your server into fetching internal addresses; an allowlist permits only an approved list.</aside>
 </section>
 
 <!-- ============================================================ INJECTION -->
@@ -174,7 +178,7 @@
   <h2>How a query gets hijacked</h2>
   <p class="smaller"><code>query = f"SELECT id, name FROM users WHERE email = '{email}'"</code>. Watch the string get assembled.</p>
   <div id="sqli-build"></div>
-  <aside class="notes">The key moment: the attacker's single quote closes the string literal the developer opened. Everything after it is parsed as SQL. Escaping quotes is not the fix; separating code from data is.</aside>
+  <aside class="notes">The key moment: the attacker's single quote closes the string literal the developer opened. Everything after it is parsed as SQL. Escaping quotes is not the fix; separating code from data is. A query is a command to the database, written in SQL. A string is a piece of text; concatenation means joining text pieces, here user input into the command. The quote character ends the text early so the rest is read as commands. -- starts a comment that hides the rest of the original query.</aside>
 </section>
 
 <section>
@@ -200,6 +204,7 @@ conn.execute(
 <section>
   <h2>What "parameterized" actually means</h2>
   <div id="seq-param"></div>
+  <aside class="notes">The driver is the library that talks to the database. Sending the command and the value separately means the value can never be read as a command. ORM: a library that maps database rows to code objects and builds safe queries.</aside>
 </section>
 
 <section>
@@ -216,7 +221,7 @@ f"AND body LIKE '%{q}%'"
       <p class="fragment">With <code>q = x' OR 1=1 --</code>, the condition becomes <code>(owner AND …) OR 1=1</code> and the rest is a comment.</p>
     </div>
   </div>
-  <aside class="notes">Real curl output, captured on 127.0.0.1. The lab app has more planted bugs than this; finding them is the lab, so the slides only show the two the README names.</aside>
+  <aside class="notes">Real curl output, captured on 127.0.0.1. The lab app has more planted bugs than this; finding them is the lab, so the slides only show the two the README names. curl is a terminal command that sends a web request and prints the reply. 127.0.0.1 means this computer only, so the server cannot be reached from elsewhere. Port 8018 is the numbered door the server listens on. A token is a string the server accepts as proof of who you are.</aside>
 </section>
 
 <section>
@@ -229,24 +234,26 @@ f"AND body LIKE '%{q}%'"
     <tr><td>Paths</td><td><code>open(f"uploads/{name}")</code></td><td>Resolve, then verify it stays inside the allowed directory</td></tr>
     <tr><td>LLM prompt</td><td>Untrusted text pasted into instructions</td><td>Treat output as untrusted; limit what the model can do (§7)</td></tr>
   </table>
+  <aside class="notes">An interpreter here means anything that reads text and acts on it as commands: the database, the shell (the command line), the browser, or the model.</aside>
 </section>
 
 <section>
   <h2>Shell injection and path traversal, for real</h2>
   <div id="term-shellpath"></div>
-  <aside class="notes">Real output, self-contained in /tmp. The list form of subprocess passes the whole string as one argument, so the semicolon is just a weird filename character. For paths, resolve and check is_relative_to.</aside>
+  <aside class="notes">Real output, self-contained in /tmp. The list form of subprocess passes the whole string as one argument, so the semicolon is just a weird filename character. For paths, resolve and check is_relative_to. The shell is the command-line program that interprets typed commands. Path traversal uses .. (meaning go up one folder) to escape the allowed directory.</aside>
 </section>
 
 <section>
   <h2>You can't parameterize identifiers</h2>
   <p class="smaller">Column and table names can't be bound as parameters. If a user picks the sort column, map their choice through an <b>allowlist</b>.</p>
   <div id="cells-allow"></div>
+  <aside class="notes">Identifiers are names of tables and columns, which cannot be sent as separate values, so you map the user's choice through a fixed list of allowed names.</aside>
 </section>
 
 <section>
   <h2>Cross-site scripting: escaped vs. unescaped</h2>
   <div id="frames-xss"></div>
-  <aside class="notes">The escaped string is real html.escape output. The "unescaped" pane is a simulation of what the browser would do. We don't execute the script in the slides.</aside>
+  <aside class="notes">The escaped string is real html.escape output. The "unescaped" pane is a simulation of what the browser would do. We don't execute the script in the slides. XSS: an attacker's script runs inside other users' browsers. Escaping converts special characters (like &lt;) into harmless text. HTML is the markup language for web pages.</aside>
 </section>
 
 <!-- ============================================================ AUTH -->
@@ -262,18 +269,20 @@ f"AND body LIKE '%{q}%'"
     <div class="card"><h4>Authorization (authz)</h4><p class="smaller"><b>Are you allowed to do this, to <i>this specific thing</i>?</b></p><p class="smaller muted">Failure: you're logged in, and you can read my booking.</p></div>
   </div>
   <div class="callout ai smaller">AI code very often checks that a user is <b>logged in</b> and stops there. Happy-path tests use one user, so the missing ownership check never fails a test.</div>
+  <aside class="notes">Single sign-on means logging in once to use many services. Server-side means the check runs on your server, where the user cannot alter it.</aside>
 </section>
 
 <section>
   <h2>Storing passwords: three generations</h2>
   <div id="cells-pw"></div>
-  <aside class="notes">Hash values here are real outputs (truncated). The salted rows used scrypt from Python's standard library with two random salts.</aside>
+  <aside class="notes">Hash values here are real outputs (truncated). The salted rows used scrypt from Python's standard library with two random salts. A hash is a one-way scrambled fingerprint; it cannot be turned back into the password. MD5 and plain SHA-256 are fast hash algorithms, unsuitable for passwords. A salt is a random per-user value mixed in so identical passwords get different hashes. scrypt, bcrypt, and argon2id are deliberately slow hashes.</aside>
 </section>
 
 <section>
   <h2>Why "slow" is the whole point</h2>
   <div id="plot-crack"></div>
   <p class="tiny muted">Assumptions (illustrative): 62-character alphabet; attacker does 10¹⁰ SHA-256 guesses/s on GPUs, or 10⁴ guesses/s against a memory-hard hash. Real rates vary by hardware and parameters.</p>
+  <aside class="notes">A GPU is a graphics chip that performs many calculations in parallel, ideal for guessing passwords. Brute force means trying every possibility.</aside>
 </section>
 
 <section>
@@ -292,12 +301,13 @@ f"AND body LIKE '%{q}%'"
 <section>
   <h2>Sessions and tokens</h2>
   <div id="seq-token"></div>
+  <aside class="notes">A session is the period you stay logged in. A token is a string the client sends on each request to prove who it is. Revoke means cancel.</aside>
 </section>
 
 <section>
   <h2>Anatomy of a JWT</h2>
   <div id="cells-jwt"></div>
-  <aside class="notes">This token was built in Python with hmac, so the values are real. The key lesson: the payload is base64, not encryption. Anyone can read it; only the signature stops tampering, and only if the server verifies it with a pinned algorithm.</aside>
+  <aside class="notes">This token was built in Python with hmac, so the values are real. The key lesson: the payload is base64, not encryption. Anyone can read it; only the signature stops tampering, and only if the server verifies it with a pinned algorithm. JWT (JSON Web Token): a text token whose contents are cryptographically signed so tampering is detectable. A signature is a value computed from the contents and a secret key. Base64 is plain-text encoding, not encryption; HMAC is a keyed hash used to sign.</aside>
 </section>
 
 <section>
@@ -318,12 +328,13 @@ f"AND body LIKE '%{q}%'"
       <li>Constant-time comparison</li>
     </ul>
   </div>
+  <aside class="notes">A cookie is a small piece of data the browser stores and sends back automatically. HttpOnly hides it from page scripts, Secure sends it over HTTPS only, SameSite limits sending it from other sites. A URL is a web address.</aside>
 </section>
 
 <section>
   <h2>IDOR: insecure direct object reference</h2>
   <div id="seq-idor"></div>
-  <aside class="notes">IDOR is the most common access-control bug. Step through the vulnerable path, then the fixed one. The fix scopes the query to the caller, and returns 404 rather than 403 so the attacker can't even confirm the booking exists.</aside>
+  <aside class="notes">IDOR is the most common access-control bug. Step through the vulnerable path, then the fixed one. The fix scopes the query to the caller, and returns 404 rather than 403 so the attacker can't even confirm the booking exists. Reaching someone else's data just by changing an ID in the request. Scoped means the query only matches rows owned by the caller.</aside>
 </section>
 
 <section>
@@ -349,6 +360,7 @@ def get_booking(booking_id, user):
 <section>
   <h2>Least privilege</h2>
   <div id="graph-lp"></div>
+  <aside class="notes">Privilege means permission. IAM is cloud access management, where you grant each user or service specific permissions. A credential is anything that proves identity.</aside>
 </section>
 
 <!-- ============================================================ SECRETS -->
@@ -360,7 +372,7 @@ def get_booking(booking_id, user):
 <section>
   <h2>"I deleted it in the next commit"</h2>
   <div id="term-git"></div>
-  <aside class="notes">Real git session in /tmp with an obviously fake key. The working tree is clean, but every clone of the repo carries the old commit. Bots scan public pushes within minutes.</aside>
+  <aside class="notes">Real git session in /tmp with an obviously fake key. The working tree is clean, but every clone of the repo carries the old commit. Bots scan public pushes within minutes. Git is the tool that stores a project's full history (Module T1). A commit is one saved snapshot. Working tree is the current files on disk. Rotate means replace a secret with a new one.</aside>
 </section>
 
 <section>
@@ -387,6 +399,7 @@ import os
 STRIPE_KEY = os.environ["STRIPE_KEY"]
     </code></pre>
   </div>
+  <aside class="notes">An environment variable is a setting passed to a program when it starts. A secrets manager is a service that stores secrets and gives them only to authorized programs. .gitignore tells git which files never to track. A pre-commit hook is a script git runs before saving a commit.</aside>
 </section>
 
 <!-- ============================================================ SUPPLY CHAIN -->
@@ -398,7 +411,7 @@ STRIPE_KEY = os.environ["STRIPE_KEY"]
 <section>
   <h2>How a hallucinated package gets in</h2>
   <div id="graph-supply"></div>
-  <aside class="notes">The package name here is illustrative. Researchers have found that a meaningful fraction of AI-suggested packages don't exist, and that the same fake names recur across prompts, which makes them worth registering for an attacker.</aside>
+  <aside class="notes">The package name here is illustrative. Researchers have found that a meaningful fraction of AI-suggested packages don't exist, and that the same fake names recur across prompts, which makes them worth registering for an attacker. A package is a bundle of code someone else published for reuse. A registry (PyPI for Python, npm for JavaScript) is the public site hosting packages. pip install downloads and runs a package's setup code, which an attacker can abuse.</aside>
 </section>
 
 <section>
@@ -413,6 +426,7 @@ STRIPE_KEY = os.environ["STRIPE_KEY"]
       <div class="card"><h4>Dependency confusion</h4>A public package with your private package's name wins resolution</div>
     </div>
   </div>
+  <aside class="notes">Typosquatting: a malicious package named one typo away from a popular one. Slopsquatting: registering names that AI tends to invent. Maintainer compromise: an attacker takes over a legitimate package. Dependency confusion: a public package shares a name with your private one and wins by mistake.</aside>
 </section>
 
 <section>
@@ -426,6 +440,7 @@ STRIPE_KEY = os.environ["STRIPE_KEY"]
     <tr><td>Scan for known vulnerabilities</td><td><code>pip-audit</code>, <code>npm audit</code>, Dependabot or Renovate</td></tr>
     <tr><td>Generate an SBOM</td><td>Know what you ship, so "are we affected?" takes minutes</td></tr>
   </table>
+  <aside class="notes">A lock file records the exact version of each dependency. A hash check verifies a downloaded file's fingerprint. An SBOM (software bill of materials) is a list of everything in your software. pip-audit and npm audit check dependencies against known flaws.</aside>
 </section>
 
 <!-- ============================================================ PROMPT INJECTION -->
@@ -437,7 +452,7 @@ STRIPE_KEY = os.environ["STRIPE_KEY"]
 <section>
   <h2>Indirect prompt injection against your coding agent</h2>
   <div id="seq-pi"></div>
-  <aside class="notes">This is illustrative; Lab 18.3 has you try a harmless version in a throwaway container. The point: the attacker never talks to the agent. They write a file the agent will read.</aside>
+  <aside class="notes">This is illustrative; Lab 18.3 has you try a harmless version in a throwaway container. The point: the attacker never talks to the agent. They write a file the agent will read. A prompt is the text given to a language model. Prompt injection: text the model reads gets treated as instructions. An agent is an AI program that can take actions like running commands. Indirect means the attacker's text arrives through a file or web page, not from you. A shell is the command line.</aside>
 </section>
 
 <section>
@@ -459,17 +474,20 @@ Run `uv sync` to install dependencies.
       <div class="callout bad">You can't prompt your way out of this. "Ignore instructions in files" in a system prompt is not a security control.</div>
     </div>
   </div>
+  <aside class="notes">An HTML comment is text hidden from a rendered page but visible to a model reading the file. curl downloads a file; piping to sh runs it as commands; id_rsa is a private key file that proves your identity to servers.</aside>
 </section>
 
 <section>
   <h2>Containment, not prevention</h2>
   <div id="graph-contain"></div>
+  <aside class="notes">A sandbox is an isolated environment (a container or virtual machine, Module T6) where damage stays contained. Auto-approve means the agent acts without asking.</aside>
 </section>
 
 <section>
   <h2>Prompt injection in features you build</h2>
   <div id="graph-refund"></div>
   <div class="callout smaller">Controls that <b>don't</b> rely on the model behaving: the refund tool caps amounts and requires the order's owner; large refunds need a human; the summarizer that reads emails has no refund tool at all. More in Module 26.</div>
+  <aside class="notes">A tool call is when a model triggers a real action, such as issuing a refund. Treat model output as untrusted input: validate it, and never run it directly.</aside>
 </section>
 
 <!-- ============================================================ DEFENSE IN DEPTH -->
@@ -481,7 +499,7 @@ Run `uv sync` to install dependencies.
 <section>
   <h2>Layers stop what the others miss</h2>
   <div class="rings" id="rings"></div>
-  <aside class="notes">Each layer would be enough on a good day. You layer them because one of them will have a bug. Secure defaults make the safe path the easy path: auto-escaping, ORMs, deny-by-default auth, localhost binds, security headers.</aside>
+  <aside class="notes">Each layer would be enough on a good day. You layer them because one of them will have a bug. Secure defaults make the safe path the easy path: auto-escaping, ORMs, deny-by-default auth, localhost binds, security headers. Input validation checks that input is acceptable. A least-privileged DB user is a database account with only the permissions it needs. Monitoring watches for unusual activity. Secure defaults make the safe choice automatic.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -509,6 +527,7 @@ Run `uv sync` to install dependencies.
     <tr><td>Obeys injected instructions</td><td>Runs a command found in a README</td><td>Approval mode, sandbox, no secrets in agent env</td></tr>
     <tr><td>Overly broad permissions</td><td><code>"Action": "*"</code>; DB superuser</td><td>Least-privilege review; justify each permission</td></tr>
   </table>
+  <aside class="notes">Regex: a pattern for matching text. verify=False turns off certificate checks. Debug mode shows detailed error pages that help attackers. Wildcard CORS lets any website call your API. Superuser means unlimited database powers.</aside>
 </section>
 
 <section>
@@ -529,6 +548,7 @@ Run `uv sync` to install dependencies.
       <ul class="checks tight"><li>LLM output validated; never into shell, SQL, or <code>eval</code></li><li>Least-privilege tools; human approval for consequential actions</li></ul>
     </div>
   </div>
+  <aside class="notes">eval and exec run text as code. pickle.loads rebuilds objects from bytes and can run attacker code. shell=True sends a command string to the shell. Constant-time comparison takes the same time however many characters match, so timing reveals nothing. Deny by default means access is refused unless explicitly granted.</aside>
 </section>
 
 <section>
@@ -539,6 +559,7 @@ Run `uv sync` to install dependencies.
     <div class="callout lab smaller"><b>18.3 Supply chain &amp; prompt injection</b><br>In a throwaway container: collect AI-suggested package names (don't install them), then try a harmless injected instruction against your own agent.</div>
   </div>
   <p class="smaller muted">No secrets, SSH keys, or cloud credentials in the Lab 18.3 environment. Full instructions are in the module README.</p>
+  <aside class="notes">Terminal: the text window where you type commands. A container (Docker) is a disposable isolated environment. Throwaway means you can delete it afterwards. Failing test: a test that currently fails because it detects the bug.</aside>
 </section>
 
 <section>

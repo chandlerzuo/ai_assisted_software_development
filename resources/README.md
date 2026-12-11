@@ -1,6 +1,6 @@
 # Resources
 
-Reference material used throughout the course. Keep these open while you work.
+Reference material used throughout the course. Keep these open while you work. If a word in any of them is unfamiliar, look it up in the glossary, which defines every term in plain language and says which module teaches it.
 
 | Resource | Use it when |
 |---|---|

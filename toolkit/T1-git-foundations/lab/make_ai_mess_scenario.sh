@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# `cat > file <<'PY' ... PY` writes the lines between the markers into a file; `git commit -qm` = commit quietly with a message. `.pyc` files in __pycache__ are Python-generated cache; the .env key is fake.
 # Lab T1.3: creates a repo where an "AI agent" left a pile of uncommitted changes:
 # a real bug fix, a new test, a stray debug print, an unrelated rename, a .env file
 # with a fake key, and a __pycache__ folder. Your job: review and commit only the good parts.

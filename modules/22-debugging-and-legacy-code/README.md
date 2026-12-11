@@ -19,11 +19,11 @@ After this module, students can:
 
 - **Apply** a systematic debugging process: reproduce, minimize, hypothesize, test, fix, verify, and prevent.
 - **Read** stack traces, logs, and error messages to locate faults quickly.
-- **Use** debuggers, targeted logging, and `git bisect` to narrow the search space.
+- **Use** debuggers, targeted logging, and `git bisect` (a git command that finds the change that broke something) to narrow the search space.
 - **Distinguish** a root-cause fix from a symptom patch, and **reject** AI fixes that only hide symptoms.
 - **Navigate** an unfamiliar codebase efficiently with search tools and AI assistance, while verifying AI explanations.
-- **Write** characterization tests to pin down existing behavior before changing legacy code.
-- **Plan** incremental changes to legacy systems using seams, small refactorings, and the strangler fig pattern.
+- **Write** characterization tests (tests that record what code currently does) to pin down existing behavior before changing legacy code.
+- **Plan** incremental changes to legacy systems using seams, small refactorings, and the strangler fig pattern. (Legacy code is old code that is hard to change safely; refactoring is restructuring code without changing what it does. Each term is explained in §6.)
 
 ## Core concepts
 
@@ -32,7 +32,7 @@ After this module, students can:
 A bug is a gap between what you *expect* the program to do and what it *actually* does. Debugging means finding where that gap first opens. The process:
 
 1. **Reproduce.** Get the failure to happen on demand. Record the exact input, environment, version, and steps. A bug you can't reproduce, you can't confirm you fixed.
-2. **Minimize.** Shrink the reproduction: smaller input, fewer steps, fewer components. Each removal that keeps the bug tells you that piece wasn't needed. (Property-based testing tools do this automatically; it's called *shrinking*.)
+2. **Minimize.** Shrink the reproduction: smaller input, fewer steps, fewer components. Each removal that keeps the bug tells you that piece wasn't needed. (Property-based testing tools, from Module 05, do this automatically; it's called *shrinking*.)
 3. **Observe and hypothesize.** Read the error. Form a specific, falsifiable hypothesis: "the total is wrong because `discount` is applied twice when the user has two coupons."
 4. **Test the hypothesis** with an experiment that could prove it wrong: a log line, a breakpoint, a changed input, a unit test. Change one thing at a time.
 5. **Repeat**, narrowing the search, until you can point to the line(s) where expected and actual behavior diverge, *and explain why*.
@@ -46,7 +46,7 @@ Keep a debugging log of hypotheses, experiments, and results. It stops you from 
 
 ### 2. Reading the evidence
 
-**Stack traces.** Read Python tracebacks from the *bottom up*: the last line is the exception type and message; the lines above show the chain of calls, with the most recent call last. Find the deepest frame in *your* code (not a library). That's usually where to start, though the actual mistake may be higher up, where a bad value was created.
+**Stack traces.** A stack trace (traceback) is the list of function calls that were active when an error occurred, printed with the error. An **exception** is Python's way of signaling an error. Read Python tracebacks from the *bottom up*: the last line is the exception type and message; the lines above show the chain of calls, with the most recent call last. Find the deepest frame in *your* code (not a library). That's usually where to start, though the actual mistake may be higher up, where a bad value was created.
 
 ```
 Traceback (most recent call last):
@@ -61,32 +61,32 @@ The crash is in `pricing.py` line 17, but the real question is *why is `order.di
 
 **Error messages.** Read the whole message slowly. Many hours are lost to messages that said exactly what was wrong ("connection refused on port 5433" when the database is on 5432).
 
-**Logs, metrics, and traces** (Module 19) are the main evidence for production bugs, where you usually can't attach a debugger. Use the request ID to pull every log line for one failing request; use traces to find the slow or failing hop; use metrics to find *when* it started and correlate with deploys.
+**Logs, metrics, and traces** (Module 19) are the main evidence for production bugs, where you usually can't attach a debugger. A *request ID* is a unique label stamped on every log line produced while handling one request, so you can pull every line for one failing request; use traces (the recorded path of one request across services) to find the slow or failing hop; use metrics to find *when* it started and correlate with deploys.
 
 **Common bug classes worth recognizing:**
 
 | Class | Typical clue |
 |---|---|
 | Off-by-one | Fails at boundaries: first/last element, empty input, exactly N |
-| Null/None and missing data | `NoneType has no attribute`; fails for new users or optional fields |
-| State and mutation | Works the first time, fails the second; default mutable arguments |
-| Concurrency | Intermittent; worse under load; disappears when you add logging |
-| Floating point and units | Totals off by tiny amounts; times off by a factor of 1000 or an hour |
+| Null/None ("no value") and missing data | `NoneType has no attribute`; fails for new users or optional fields |
+| State and mutation | Works the first time, fails the second; default mutable arguments (a list used as a default parameter is created once and shared by every call) |
+| Concurrency (several things running at once) | Intermittent; worse under load; disappears when you add logging |
+| Floating point (computers store decimals approximately) and units | Totals off by tiny amounts; times off by a factor of 1000 or an hour |
 | Time zones and dates | Fails near midnight, at daylight saving changes, on the 29th–31st |
-| Encoding | Fails on names with accents or emoji |
+| Encoding (how text becomes bytes) | Fails on names with accents or emoji |
 | Environment and config | Works locally, fails in CI or prod; "nothing changed in the code" |
-| Caching and staleness | Old values appear; fixed by restart |
+| Caching (keeping a copy of a result for reuse) and staleness | Old values appear; fixed by restart |
 | Dependency change | Started after an upgrade, even if your code didn't change |
 
 ### 3. Tools
 
-**Debuggers.** A debugger pauses a running program so you can inspect variables, step line by line, and walk up the call stack. In Python, put `breakpoint()` in the code, or use your editor's debugger. Learn: set breakpoint, step over, step into, step out, continue, inspect variables, conditional breakpoints ("stop only when `seat_id == 42`"), and post-mortem debugging (`python -m pdb -c continue script.py` stops right at the crash).
+**Debuggers.** A debugger pauses a running program so you can inspect variables, step line by line, and walk up the call stack. A **breakpoint** is a marked line where the program stops. In Python, put `breakpoint()` in the code, or use your editor's debugger. Learn: set breakpoint, step over, step into, step out, continue, inspect variables, conditional breakpoints ("stop only when `seat_id == 42`"), and post-mortem debugging (`python -m pdb -c continue script.py` stops right at the crash).
 
 **Targeted logging and print debugging** are still legitimate, especially for concurrency bugs (where pausing changes timing) and for production. Log the *values* relevant to your hypothesis, not "here 1," "here 2." Remove or downgrade them after.
 
-**Search tools.** In a large codebase, fast search is the primary navigation tool: `rg` (ripgrep) or `git grep` for text; your editor's "go to definition" and "find references" for symbols; `git log -S "some_string"` to find the commit that added or removed a string; `git blame` to see who changed a line, when, and in which commit (then read that commit's message and PR for context).
+**Search tools.** In a large codebase, fast search is the primary navigation tool: `rg` (ripgrep) or `git grep`, which search every file for a piece of text; your editor's "go to definition" and "find references" for symbols; `git log -S "some_string"` to find the commit that added or removed a string; `git blame` to see who changed a line, when, and in which commit (then read that commit's message and PR, the pull request that proposed the change, for context).
 
-**`git bisect`** finds the commit that introduced a regression using binary search over history:
+**`git bisect`** finds the commit that introduced a regression (something that used to work and now doesn't) using binary search over history. A *commit* is one saved snapshot of the project; `good` and `bad` label snapshots that work or don't:
 
 ```bash
 git bisect start
@@ -98,10 +98,10 @@ git bisect good                # or: git bisect bad
 git bisect reset
 
 # Even better: automate it with a script that exits 0 for good, 1 for bad
-git bisect run python -m pytest tests/test_pricing.py -q
+git bisect run python -m pytest tests/test_pricing.py -q   # runs pytest (a test runner) at each step; -q means quiet output
 ```
 
-With 1,000 commits between good and bad, bisect needs about 10 tests. This works because good commit history is made of small, buildable commits. That's another reason for the practices in Module 20.
+With 1,000 commits between good and bad, bisect needs about 10 tests. This works because good commit history is made of small, buildable commits. That's another reason for the practices in Module 20. (*Buildable* means the code compiles or runs at that commit.)
 
 ### 4. Debugging with AI, done right
 
@@ -133,14 +133,14 @@ Sometimes a defensive check *is* the right fix, for example at a trust boundary.
 A practical sequence for your first days in a new repository:
 
 1. **Read the README, build instructions, and recent PRs.** Get it building and the tests passing locally before changing anything.
-2. **Find the entry points:** `main`, HTTP route definitions, CLI commands, queue consumers, scheduled jobs.
+2. **Find the entry points**, where execution begins: `main`, HTTP route definitions (which URLs the server answers and which function handles each), CLI commands, queue consumers (programs that process messages waiting in a line), scheduled jobs.
 3. **Trace one real request end to end.** Pick a simple user action and follow it through the code with "go to definition," noting each layer. A debugger breakpoint on the route handler, then stepping through, is often the fastest way.
 4. **Map the structure:** main modules, data models, external dependencies. Sketch a diagram.
 5. **Read the tests:** they show intended behavior and how to set things up.
 6. **Use history:** `git log` on the files you'll touch; `git blame` on confusing lines. Old PRs often explain *why* something weird is there.
-7. **Ask AI to summarize, then verify.** *"Explain how a booking request flows through this repo. Cite file paths and function names."* Then open each cited location. Hallucinated file paths and functions are common, especially with small context windows.
+7. **Ask AI to summarize, then verify.** *"Explain how a booking request flows through this repo. Cite file paths and function names."* Then open each cited location. Hallucinated file paths and functions are common, especially with small context windows (the limited amount of text a model can consider at once).
 
-**Chesterton's fence:** if you find code whose purpose you don't understand, don't remove it until you know why it was put there. That odd `sleep(0.1)` might be working around a vendor rate limit. Find out first (history, tests, ask the owners), then decide.
+**Chesterton's fence:** if you find code whose purpose you don't understand, don't remove it until you know why it was put there. That odd `sleep(0.1)` might be working around a vendor rate limit (a cap on how often an outside service lets you call it). Find out first (history, tests, ask the owners), then decide.
 
 ### 6. Changing legacy code safely
 
@@ -155,9 +155,9 @@ Michael Feathers defines **legacy code** as *code without tests*. Without tests,
 
 AI is very good at generating characterization tests quickly, because it can run the code and record outputs. Make sure the test records *actual* behavior (by running it) rather than what the AI *believes* the code does.
 
-For outputs that are large or complex (reports, HTML, JSON), **snapshot** or **golden-file** (approval) testing stores the full output and diffs against it.
+For outputs that are large or complex (reports, HTML web pages, JSON structured data), **snapshot** or **golden-file** (approval) testing stores the full output and diffs against it.
 
-**Seams.** A seam is a place where you can change behavior without editing the code at that point, typically by passing in a dependency instead of creating it inside. Legacy code often hard-codes dependencies:
+**Seams.** A seam is a place where you can change behavior without editing the code at that point, typically by passing in a dependency (something the code needs, such as a database connection) instead of creating it inside. Legacy code often hard-codes dependencies:
 
 ```python
 def send_reminders():
@@ -166,11 +166,11 @@ def send_reminders():
         smtplib.SMTP("mail.internal").sendmail(...)
 ```
 
-A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, with defaults that preserve existing behavior) so you can test the logic with a fake mailer and a test database. Then you can change the logic.
+(`PROD_DSN` is the address and login for the production database, the real one users depend on; `smtplib` sends email.) A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, with defaults that preserve existing behavior) so you can test the logic with a fake mailer (a stand-in that records messages instead of sending them) and a test database. Then you can change the logic.
 
-**Small, reversible steps.** Each change is one refactoring or one behavior change, never both in the same commit. Run the tests after every step. Keep commits small so that `git bisect` and rollback stay useful. Agents tend to produce large, sprawling diffs; instruct them to make one step at a time and stop.
+**Small, reversible steps.** Each change is one refactoring or one behavior change, never both in the same commit. Run the tests after every step. Keep commits small so that `git bisect` and rollback (undoing a change) stay useful. Agents tend to produce large, sprawling diffs; instruct them to make one step at a time and stop.
 
-**Strangler fig pattern.** For replacing a large legacy system, don't rewrite it all at once ("big-bang rewrites" have a long history of failing). Instead, put a routing layer in front, build new functionality alongside the old system, move traffic over one piece at a time, and remove the old parts as they become unused.
+**Strangler fig pattern.** For replacing a large legacy system, don't rewrite it all at once ("big-bang rewrites" have a long history of failing). Instead, put a routing layer (a front door that decides which system handles each request) in front, build new functionality alongside the old system, move traffic over one piece at a time, and remove the old parts as they become unused.
 
 **Working with AI on legacy code:**
 
@@ -181,7 +181,7 @@ A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, wi
 
 ## What we skip (and why)
 
-- **Low-level debugging** (assembly-level stepping, core-dump analysis with gdb, kernel debugging). Important for systems specialists; rare for most new-grad roles.
+- **Low-level debugging** (assembly-level stepping through machine instructions, core-dump analysis, meaning a saved memory image of a crashed program, with the gdb debugger, kernel debugging). Important for systems specialists; rare for most new-grad roles.
 - **Reverse engineering** binaries. Out of scope.
 - **Formal program slicing and fault-localization algorithms.** The intuitions (binary search, minimization) are what practitioners use.
 - **Debugging specific frameworks in depth.** The method transfers; framework details are learned on the job.
@@ -205,7 +205,7 @@ A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, wi
 ### Lab 22.1: Scientific debugging with an AI partner
 
 - **Goal:** Find and fix three planted bugs in an unfamiliar codebase using the scientific method, with the AI as an assistant rather than the decision-maker.
-- **Setup:** A classmate's P2 repo (swap with another student), or an instructor-provided seeded repo. Your classmate plants three bugs in a branch, from different classes in §2 (for example, a time-zone bug, an off-by-one, and a missing `await` or race condition), and writes a one-line user-facing symptom for each. Use a 7B–14B model with Aider or Continue.
+- **Setup:** A classmate's P2 repo (swap with another student), or an instructor-provided seeded repo. Your classmate plants three bugs in a branch (a separate line of commits that doesn't disturb the main one), from different classes in §2 (for example, a time-zone bug, an off-by-one, and a missing `await` (a keyword that waits for an asynchronous operation to finish) or race condition (a bug where the result depends on which of two concurrent steps happens first)), and writes a one-line user-facing symptom for each. Use a 7B–14B model with Aider or Continue (AI coding assistants).
 - **Steps:**
   1. Before touching the code, spend 30 minutes orienting using §5: build, run tests, trace one request, and sketch a diagram. Ask the AI to explain the request flow and verify every file and function it cites; record any hallucinations.
   2. For each symptom: reproduce it, then minimize it. Write the minimized reproduction as a failing test.
@@ -221,9 +221,9 @@ A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, wi
 - **Goal:** Find the commit that introduced a regression in a repository with a long history, first by hand and then automatically.
 - **Setup:** Run [`lab/make_bisect_repo.sh`](lab/make_bisect_repo.sh), which creates a local repo with about 60 commits, one of which introduces a subtle pricing regression. Python 3.11+. Any model.
 - **Steps:**
-  1. Run `bash lab/make_bisect_repo.sh /tmp/bisect-lab` and `cd /tmp/bisect-lab`. Run `python -m pytest -q` and confirm a test fails on the latest commit. The first commit (tagged `v1.0`) is known to be good.
-  2. Bisect manually with `git bisect start`, `git bisect bad`, `git bisect good v1.0`, testing at each step. Count the steps. Compare with ⌈log₂(number of commits)⌉.
-  3. Reset, then run `git bisect run python -m pytest -q`. Confirm it finds the same commit.
+  1. Run `bash lab/make_bisect_repo.sh /tmp/bisect-lab` (runs the script, creating the repo in that new folder) and `cd /tmp/bisect-lab` (moves your terminal into it). Run `python -m pytest -q` and confirm a test fails on the latest commit. The first commit (tagged `v1.0`) is known to be good.
+  2. Bisect manually with `git bisect start`, `git bisect bad`, `git bisect good v1.0`, testing at each step. Count the steps. Compare with ⌈log₂(number of commits)⌉ (log₂ is how many times you can halve the number before reaching 1; ⌈ ⌉ means round up).
+  3. Reset (`git bisect reset` returns you to where you started), then run `git bisect run python -m pytest -q`. Confirm it finds the same commit.
   4. Read the offending commit. Its message claims it's a harmless refactor. Explain exactly why it changed behavior.
   5. Ask the AI to explain the diff and the bug. Was it right?
   6. Write the fix and a regression test that would have caught it, in a commit with a clear message.
@@ -236,7 +236,7 @@ A minimal, safe first step is to introduce a seam (pass in `db` and `mailer`, wi
 - **Steps:**
   1. Read the function and write down (without AI) what you think it does, including any behavior you suspect is a bug.
   2. Ask the AI to generate characterization tests by **running** the function on a varied set of inputs and recording actual outputs. Check that each expectation came from running the code. Add inputs the AI missed (empty orders, negative quantities, unknown customer types, rounding cases).
-  3. Run `mutmut` (or another mutation tool) on the function to see where your characterization tests are weak. Add tests until important mutants are killed.
+  3. Run `mutmut` (or another mutation tool; Module 05 explains it) on the function to see where your characterization tests are weak. Add tests until important mutants are killed.
   4. The feature request: *"Add a 'student' customer type with 15% off, not combinable with the bulk discount."* Ask the agent to first propose a plan of small steps: introduce seams, refactor into smaller functions with tests green after each, then add the feature.
   5. Execute the plan step by step, committing after each. Reject any step that changes characterization test expectations without your approval.
   6. List any existing behavior you believe is a bug. Don't silently fix it; write it up as you would for the code owner.
@@ -270,8 +270,8 @@ For changes to legacy code:
 5. **Classify the bug.** A report says: "Users in Sydney see their bookings listed under the wrong date, but only for evening events." Which bug class? What's the minimal reproduction?
 6. **Chesterton's fence.** You find `if region == "eu-west": time.sleep(0.2)` in a request handler with no comment. List the steps you'd take before deciding whether to remove it.
 7. **Seams.** Rewrite the `send_reminders` function from §6 so it can be tested without a real database or mail server, while keeping identical behavior for existing callers.
-8. ★ **Heisenbug.** A test fails about 1 in 30 runs, and never when you add logging. What does that suggest? Design an approach to find the cause.
-9. ★ **Strangler plan.** Your company's 15-year-old monolith handles billing, accounts, and reporting. Outline a strangler-fig plan to move reporting to a new service, including how you'd verify that the new service produces the same results as the old one.
+8. ★ **Heisenbug** (a bug that vanishes when you try to observe it). A test fails about 1 in 30 runs, and never when you add logging. What does that suggest? Design an approach to find the cause.
+9. ★ **Strangler plan.** Your company's 15-year-old monolith (one big program containing every feature) handles billing, accounts, and reporting. Outline a strangler-fig plan to move reporting to a new service, including how you'd verify that the new service produces the same results as the old one.
 
 ## Key takeaways
 

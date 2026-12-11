@@ -67,6 +67,7 @@
       Analysis answers the first in seconds. Measurement settles the second.
     </div>
   </div>
+  <aside class="notes">Plain terms: complexity describes how a program's cost (steps or memory) grows as its input gets bigger. n always means the input size, such as the number of items in a list. Scale means "what happens as the data gets much bigger".</aside>
 </section>
 
 <section>
@@ -77,6 +78,7 @@
     <div class="card fragment"><h4>Nothing looks wrong</h4>A loop inside a loop reads as naturally as a single loop. <code>x in seen</code> looks like one step.</div>
   </div>
   <div class="callout warn fragment smaller" style="margin-top:20px">Measured later in this deck: replacing <code>seen = []</code> with <code>seen = set()</code> took one function from <b>2.07 s to 0.004 s</b>. A one-word diff.</div>
+  <aside class="notes">Define on first use: a loop is code that repeats a block of steps; a set is a collection with fast "is this in here?" lookup that holds each value once (Module 07); a list is an ordered sequence; x in seen asks whether x is already there, which on a list means checking items one by one.</aside>
 </section>
 
 <section>
@@ -90,6 +92,7 @@
     <li><b>Measure</b> runtime correctly: repetition, input scaling, log-log plots</li>
     <li><b>Decide</b> when optimization matters and when it doesn't</li>
   </ul>
+  <aside class="notes">Plain terms: big-O, big-Theta, and big-Omega are notations for how fast cost grows (upper bound, tight bound, lower bound). Amortized means averaged over a sequence of operations. Optimization means making code faster or smaller.</aside>
 </section>
 
 <!-- ============================================================ 1 COUNTING -->
@@ -101,12 +104,13 @@
 <section>
   <h2>Best case and worst case</h2>
   <div id="trace-contains"></div>
-  <aside class="notes">Worst case is the usual default because it's a guarantee. An attacker, or simply bad luck, picks your worst case.</aside>
+  <aside class="notes">Worst case is the usual default because it's a guarantee. An attacker, or simply bad luck, picks your worst case. Plain terms: a trace is a step-by-step record of running code; a comparison is checking whether two values are equal or which is larger; return ends the function immediately. Best case is the luckiest input, worst case the unluckiest.</aside>
 </section>
 
 <section>
   <h2>Nested loops: counting comparisons</h2>
   <div id="trace-dup"></div>
+  <aside class="notes">Nested loops means one loop inside another, so the inner body runs (outer count) x (inner count) times. range(n) counts 0 up to n-1.</aside>
 </section>
 
 <section>
@@ -136,13 +140,14 @@
   <h2>The definition, as a picture</h2>
   <p class="smaller">$f(n) = O(g(n))$ if for some constant $c$ and all large enough $n$: $f(n) \le c \cdot g(n)$.</p>
   <div id="plot-def"></div>
-  <aside class="notes">Here f(n) = n² + 40n + 400 and c·g(n) = 2n². They cross at about n = 48. After that, f stays below 2n² forever, so f is O(n²). The 40n and 400 matter at small n and are irrelevant at large n.</aside>
+  <aside class="notes">Here f(n) = n² + 40n + 400 and c·g(n) = 2n². They cross at about n = 48. After that, f stays below 2n² forever, so f is O(n²). The 40n and 400 matter at small n and are irrelevant at large n. Read it as: "beyond some point, f never exceeds a constant multiple of g". A constant is a fixed number that does not depend on n.</aside>
 </section>
 
 <section>
   <h2>Why we drop constants</h2>
   <p class="smaller">A linear algorithm with a big constant (100n) vs. a quadratic one with a small constant (n²).</p>
   <div id="plot-const"></div>
+  <aside class="notes">A constant factor is a fixed multiplier (like the 100 in 100n). Crossovers happen at some n; after that the faster-growing curve loses forever.</aside>
 </section>
 
 <section>
@@ -175,12 +180,13 @@
   <h2>Growth curves, log scale</h2>
   <p class="smaller">Log axes make enormous ranges visible. On log-log axes, a power law $n^k$ is a straight line with slope $k$.</p>
   <div id="plot-ladder-log"></div>
+  <aside class="notes">Plain terms: a logarithm answers "how many times can I halve n?"; on a log scale each gridline is 10 times the previous one, so huge ranges fit on one chart; log-log means both axes are logarithmic.</aside>
 </section>
 
 <section>
   <h2>1 second ≈ 10⁸ simple operations</h2>
   <div id="cells-ladder"></div>
-  <aside class="notes">10⁸ is generous for Python and conservative for compiled languages (10⁹+). Memorize the shape of this table, not the digits.</aside>
+  <aside class="notes">10⁸ is generous for Python and conservative for compiled languages (10⁹+). Memorize the shape of this table, not the digits. Plain terms: a simple operation is one addition, comparison, or element read. Binary search repeatedly halves a sorted list; a dict (dictionary) maps keys to values with fast lookup; an array is a numbered row of items; a matrix is a grid of numbers; a compiled language is translated to machine instructions ahead of time, making it faster than Python.</aside>
 </section>
 
 <section>
@@ -193,6 +199,7 @@
       <div id="cells-hours"></div>
     </div>
   </div>
+  <aside class="notes">Order of magnitude means "right to within a factor of ten". A terminal window (term) shows the real commands and output.</aside>
 </section>
 
 <section>
@@ -219,6 +226,7 @@
 <section>
   <h2>Rules of thumb</h2>
   <div id="cells-rules"></div>
+  <aside class="notes">Plain terms: sequential blocks run one after another so their costs add; nested ones multiply; halving loops (while n > 1: n //= 2, where //= divides and drops the remainder) take log n steps; recursion means a function that calls itself.</aside>
 </section>
 
 <section>
@@ -251,7 +259,7 @@ def fib(n):
       <div id="term-fib"></div>
     </div>
   </div>
-  <aside class="notes">Calls grow by about 1.6× (the golden ratio φ) per step of n. Memoization makes it O(n): Module 08.</aside>
+  <aside class="notes">Calls grow by about 1.6× (the golden ratio φ) per step of n. Memoization makes it O(n): Module 08. Plain terms: fib is the Fibonacci function (each number is the sum of the previous two); memoization means saving each answer the first time so it is never recomputed (Module 08); the golden ratio is about 1.618.</aside>
 </section>
 
 <section>
@@ -281,6 +289,7 @@ for x in a:          # len(a) = n
       <div class="callout ai fragment">Ask a small model for these. It often says "(c) is O(n²): nested loops." Nested loops multiply <b>iteration counts</b>, not loop keywords.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms: while repeats as long as its condition holds; *= 2 doubles a variable; print shows a value; len(a) is the number of items; a comment after # is ignored by Python.</aside>
 </section>
 
 <!-- ============================================================ 5 HIDDEN COSTS -->
@@ -303,6 +312,7 @@ for x in a:          # len(a) = n
     <tr><td><code>min</code>, <code>max</code>, <code>sum</code></td><td>O(n)</td><td>inside a loop: O(n²)</td></tr>
   </table>
   <p class="tiny muted">Same idea everywhere: JavaScript <code>includes</code>, <code>indexOf</code>, <code>shift()</code> are linear; SQL without an index scans the table (Module 15).</p>
+  <aside class="notes">Plain terms: lst is a Python list; append adds to the end; pop removes (pop() the last, pop(0) the first); slicing lst[a:b] takes a sub-range; immutable means cannot be changed in place, so a new string is built each time; a deque (double-ended queue) is list-like but fast at both ends; an index (in SQL) is a lookup structure that speeds up queries, like a book's index; SQL is the language for querying databases (Module 15); JavaScript is another programming language.</aside>
 </section>
 
 <section>
@@ -318,6 +328,7 @@ for x in a:          # len(a) = n
     <div class="card"><h4>list</h4>Contiguous slots. O(1) at the end, O(n) at the front: everything after the change must move.</div>
     <div class="card"><h4>collections.deque</h4>Blocks with head and tail pointers. O(1) at both ends. Trade-off: indexing into the middle is O(n).</div>
   </div>
+  <aside class="notes">Contiguous means stored side by side in memory; a pointer is a reference to where something lives in memory; a queue is a first-in, first-out line (Module 07).</aside>
 </section>
 
 <section>
@@ -335,6 +346,7 @@ job = queue.popleft()   # O(1)
       </code></pre>
     </div>
   </div>
+  <aside class="notes">A job here is just a unit of work waiting to be processed; extrapolate means extend the measured trend to a larger n.</aside>
 </section>
 
 <section>
@@ -365,6 +377,7 @@ gaps = [top - s for s in scores]
     <li>AI translates the English spec literally: "for each item, compare with the max" becomes a <code>max</code> call per item</li>
     <li>Look for <code>max</code>, <code>min</code>, <code>sum</code>, <code>sorted</code>, <code>len</code> of a recomputed thing, <code>re.compile</code>, and file reads inside loops</li>
   </ul>
+  <aside class="notes">Plain terms: hoisting means moving a computation that doesn't change out of the loop; a list comprehension like [top - s for s in scores] builds a new list; re.compile prepares a text-search (regular expression) pattern; a file read inside a loop touches the disk each time.</aside>
 </section>
 
 <!-- ============================================================ 6 AMORTIZED -->
@@ -380,13 +393,14 @@ gaps = [top - s for s in scores]
     <div class="card"><h4>Average case</h4>Expected cost over a distribution of inputs. Only as good as the assumption about the inputs.<br><br><i>Hash lookup: O(1) on average, O(n) worst.</i></div>
     <div class="card"><h4>Amortized</h4>Average per operation over a <b>sequence</b>, guaranteed. No probability involved.<br><br><i><code>list.append</code>: occasionally O(n), O(1) amortized.</i></div>
   </div>
+  <aside class="notes">Plain terms: a hash lookup is the dict/set lookup (Module 07); an adversarial input is one deliberately chosen to be the worst case; capacity is the memory a list has reserved.</aside>
 </section>
 
 <section>
   <h2>A dynamic array that doubles</h2>
   <div id="cells-grow"></div>
   <div class="callout smaller" style="margin-top:16px">Copying is expensive but rare, and each copy is twice as far apart as the last. Most appends are a single write into spare capacity.</div>
-  <aside class="notes">Gray dashed cells are allocated capacity not yet used. When there's no room, allocate double and copy everything. Count copies.</aside>
+  <aside class="notes">Gray dashed cells are allocated capacity not yet used. When there's no room, allocate double and copy everything. Count copies. Allocate means reserve a new block of memory; "copy everything" means move every existing element into that new block.</aside>
 </section>
 
 <section>
@@ -411,6 +425,7 @@ gaps = [top - s for s in scores]
       <p>Time per append stays flat as n grows 1000×: the signature of amortized O(1).</p>
     </div>
   </div>
+  <aside class="notes">CPython is the standard implementation of Python (the program that actually runs your Python code).</aside>
 </section>
 
 <!-- ============================================================ 7 SPACE -->
@@ -443,6 +458,7 @@ def stream(p):                       # O(one line) memory
     </ul>
     </div>
   </div>
+  <aside class="notes">Plain terms: RAM is the computer's working memory; f.read() loads a whole file at once, while looping over f reads one line at a time; with open(...) opens a file and closes it afterwards; a stack frame is the memory record for one active function call.</aside>
 </section>
 
 <section>
@@ -462,7 +478,7 @@ print(total(list(range(5000))))
     </div>
     <div id="cells-stack"></div>
   </div>
-  <aside class="notes">Two hidden costs in one function: depth n (Python's default limit is 1,000 frames) and items[1:] copies, so time and memory are both O(n²). A loop or sum(items) fixes both.</aside>
+  <aside class="notes">Two hidden costs in one function: depth n (Python's default limit is 1,000 frames) and items[1:] copies, so time and memory are both O(n²). A loop or sum(items) fixes both. Plain terms: the call stack is the memory that tracks which functions are currently running (Module 09); Python refuses to go much deeper than 1,000 calls and raises RecursionError.</aside>
 </section>
 
 <!-- ============================================================ 8 REALITY -->
@@ -474,12 +490,13 @@ print(total(list(range(5000))))
 <section>
   <h2>I/O dwarfs computation</h2>
   <div id="cells-latency"></div>
+  <aside class="notes">I/O means input/output: reading a disk, calling over a network, or querying a database. These are millions of times slower than in-memory operations.</aside>
 </section>
 
 <section>
   <h2>The N+1 query problem</h2>
   <div id="graph-n1"></div>
-  <aside class="notes">Exercise 7 in the README. The loop is O(n) in CPU terms; nobody would flag it in a complexity review. It's still ten seconds per request.</aside>
+  <aside class="notes">Exercise 7 in the README. The loop is O(n) in CPU terms; nobody would flag it in a complexity review. It's still ten seconds per request. Plain terms: a query is a request to a database; N+1 means one query to fetch a list plus one more query for each of its N items, instead of one query that fetches everything; latency is the waiting time for a response.</aside>
 </section>
 
 <section>
@@ -492,6 +509,7 @@ print(total(list(range(5000))))
     </ul>
     <div class="callout ok smaller"><b>The workflow</b><br>1. Analyze to find suspects<br>2. Measure to confirm<br>3. Optimize only what matters<br><br>And put the expected n in your prompts: "n is up to 2 million rows".</div>
   </div>
+  <aside class="notes">Memory hierarchy: a computer keeps recently used data in small, very fast storage close to the processor, so sequential access is faster than jumping around. Over-engineer means making something more complicated than needed.</aside>
 </section>
 
 <!-- ============================================================ 9 MEASURING -->
@@ -524,12 +542,13 @@ k = (log(t2) - log(t1)) / (log(n2) - log(n1))
       <li><b>Setup outside the timed region</b>: <code>make_input</code> isn't measured</li>
     </ul>
   </div>
+  <aside class="notes">Plain terms: timeit is Python's timing module; lambda: fn(data) is a tiny unnamed function timeit calls; seeded means the random numbers are the same every run; ln or log is the natural logarithm.</aside>
 </section>
 
 <section>
   <h2>Lab 6.1: three implementations (real run)</h2>
   <div id="term-bench"></div>
-  <aside class="notes">count_repeated with a dict, nested loops, and sort-then-scan. All three pass the five Module 05 test cases (empty, no repeats, all same, negatives, triple). Real output of lab/bench.py with the two extra implementations added.</aside>
+  <aside class="notes">count_repeated with a dict, nested loops, and sort-then-scan. All three pass the five Module 05 test cases (empty, no repeats, all same, negatives, triple). Real output of lab/bench.py with the two extra implementations added. Plain terms: bench.py is the lab's benchmarking program (a benchmark times code on inputs of growing size); a nested-loop version compares every pair; a sorted version sorts first so equal values sit side by side.</aside>
 </section>
 
 <section>
@@ -563,7 +582,7 @@ k = (log(t2) - log(t1)) / (log(n2) - log(n1))
 <section>
   <h2>Profile before optimizing (real <code>cProfile</code>)</h2>
   <div id="term-prof"></div>
-  <aside class="notes">Two functions both use "in" on a list. events_by_user checks per-user lists of at most 40 events: harmless. first_seen checks a list that grows to 4,000 users: 2 seconds, 85% of the run. Reading alone wouldn't tell you which one matters. The profiler does.</aside>
+  <aside class="notes">Two functions both use "in" on a list. events_by_user checks per-user lists of at most 40 events: harmless. first_seen checks a list that grows to 4,000 users: 2 seconds, 85% of the run. Reading alone wouldn't tell you which one matters. The profiler does. A profiler measures which functions a program spends its time in. cProfile is Python's built-in one; cumtime is the total time including the functions a function calls.</aside>
 </section>
 
 <section>
@@ -579,6 +598,7 @@ k = (log(t2) - log(t1)) / (log(n2) - log(n1))
     </ul>
   </div>
   <div class="callout review smaller">Review benchmark code as carefully as product code. AI-written benchmarks make all of these mistakes.</div>
+  <aside class="notes">A generator produces values only when asked, so timing its creation measures nothing. time.time() reads the clock; imports load code libraries, which takes time.</aside>
 </section>
 
 <section>

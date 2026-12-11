@@ -31,7 +31,7 @@
   <h1>Distributed Systems Patterns</h1>
   <p class="subtitle">Queues, idempotency, outbox, sagas, backpressure, rate limits, leases, and how to prove they work.</p>
   <p class="meta">AI-Assisted Software Development · Semester 2, Week 12</p>
-  <aside class="notes">These are exactly the places where AI-generated code looks finished and isn't. The happy path works in the demo; the failure paths show up in production. Small local models make every mistake in this module, which makes them good sparring partners.</aside>
+  <aside class="notes">These are exactly the places where AI-generated code looks finished and isn't. The happy path works in the demo; the failure paths show up in production. Small local models make every mistake in this module, which makes them good sparring partners. <b>Terms:</b> distributed system = several computers cooperating over a network; queue = a waiting line of jobs; idempotent = safe to do twice with the same effect as once.</aside>
 </section>
 
 <section>
@@ -68,7 +68,7 @@
       <div class="callout smaller">Terminals show <b>real output</b> from small SQLite and standard-library simulations written for this deck. File names are in the speaker notes.</div>
     </div>
   </div>
-  <aside class="notes">The labs use Postgres, Redis Streams, and Docker. The slide demos use SQLite in memory so they run anywhere in a second.</aside>
+  <aside class="notes">The labs use Postgres, Redis Streams, and Docker. The slide demos use SQLite in memory so they run anywhere in a second. <b>Terms:</b> Postgres and SQLite are databases; Redis is a fast in-memory data store that can act as a queue; Docker runs programs in isolated packaged containers; Docker Compose starts several of them from one file.</aside>
 </section>
 
 <section>
@@ -84,7 +84,7 @@
     <div class="callout bad smaller">Every line of the worker passes code review on its own. The bug is in the <b>pattern</b>: it assumed exactly-once delivery, which no queue provides.</div>
     <div class="callout smaller">Over a network you lose three guarantees: a call might <b>fail</b>, might <b>succeed without you finding out</b>, or might <b>happen twice</b>.</div>
   </div>
-  <aside class="notes">A booking that charges a card, sends an email, and updates a seat map is really three systems that can each fail independently and in any order.</aside>
+  <aside class="notes">A booking that charges a card, sends an email, and updates a seat map is really three systems that can each fail independently and in any order. <b>Terms:</b> a worker is a program that continuously takes jobs from a queue; a retry is trying again after a failure.</aside>
 </section>
 
 <!-- ============================================================ FALLACIES -->
@@ -106,13 +106,13 @@
     <div class="card smaller">The network is <b>homogeneous</b></div>
     <div class="callout bad smaller">All eight are false, and each one has caused real outages.</div>
   </div>
-  <aside class="notes">Peter Deutsch and colleagues at Sun. The first two matter most for this module: unreliable networks produce lost responses and retries; latency produces timeouts and visibility-timeout redeliveries.</aside>
+  <aside class="notes">Peter Deutsch and colleagues at Sun. The first two matter most for this module: unreliable networks produce lost responses and retries; latency produces timeouts and visibility-timeout redeliveries. <b>Terms:</b> latency = how long one request takes; bandwidth = how much data per second the network carries; topology = how machines are connected.</aside>
 </section>
 
 <section>
   <h2>Timeout = "unknown"</h2>
   <div id="viz-timeout"></div>
-  <aside class="notes">The server processed and committed the charge; only the response was lost. The client can't distinguish this from "the request never arrived." So whatever the client does next, retry or give up, must be safe either way. That's idempotency.</aside>
+  <aside class="notes">The server processed and committed the charge; only the response was lost. The client can't distinguish this from "the request never arrived." So whatever the client does next, retry or give up, must be safe either way. That's idempotency. <b>Terms:</b> a timeout is giving up after waiting too long for a reply; commit = make a database change permanent.</aside>
 </section>
 
 <!-- ============================================================ SYNC VS ASYNC -->
@@ -131,7 +131,7 @@
     <tr><td>Good for</td><td>Reads; requests that need an answer now</td><td>Email, payment processing, image resizing, fan-out, anything slow or retryable</td></tr>
   </table>
   <div id="viz-syncasync"></div>
-  <aside class="notes">Booking: reserving the seat must be synchronous (the user needs to know). Sending the confirmation email doesn't; if the email provider is down for a minute, bookings shouldn't fail.</aside>
+  <aside class="notes">Booking: reserving the seat must be synchronous (the user needs to know). Sending the confirmation email doesn't; if the email provider is down for a minute, bookings shouldn't fail. <b>Terms:</b> synchronous = the caller waits for the reply; asynchronous = the caller hands the job off and moves on; email provider = the outside service that sends the email.</aside>
 </section>
 
 <!-- ============================================================ QUEUES -->
@@ -143,13 +143,13 @@
 <section>
   <h2>A work queue, and scaling consumers</h2>
   <div id="viz-queue"></div>
-  <aside class="notes">Point-to-point: each message goes to exactly one consumer from the pool. The queue depth is the signal: if it grows, consumers are slower than producers. Add consumers and it drains. This is how you scale background work without touching the producer.</aside>
+  <aside class="notes">Point-to-point: each message goes to exactly one consumer from the pool. The queue depth is the signal: if it grows, consumers are slower than producers. Add consumers and it drains. This is how you scale background work without touching the producer. <b>Terms:</b> queue depth = how many messages are waiting; producer puts messages in, consumer takes them out.</aside>
 </section>
 
 <section>
   <h2>Pub/sub: one event, many subscribers</h2>
   <div id="viz-pubsub"></div>
-  <aside class="notes">Each subscriber group gets every message. The booking service doesn't know or care who's listening: adding analytics later needs no change to the publisher. Log-based brokers like Kafka and Redis Streams keep the log replayable and ordered within a partition, so key all events for one booking the same way.</aside>
+  <aside class="notes">Each subscriber group gets every message. The booking service doesn't know or care who's listening: adding analytics later needs no change to the publisher. Log-based brokers like Kafka and Redis Streams keep the log replayable and ordered within a partition, so key all events for one booking the same way. <b>Terms:</b> pub/sub = publish/subscribe, where senders broadcast events and any interested party listens; broker = the server running the queues; Kafka and Redis Streams keep messages in an ordered log that can be re-read.</aside>
 </section>
 
 <section>
@@ -161,7 +161,7 @@
     <tr><td>Exactly-once <em>effects</em></td><td>At-least-once + idempotent processing</td><td>Requires deliberate design</td></tr>
   </table>
   <div id="viz-ackorder"></div>
-  <aside class="notes">Most brokers default to at-least-once. AI-generated consumers often ack at the top "to avoid redelivery", which silently converts to at-most-once: a crash loses the message.</aside>
+  <aside class="notes">Most brokers default to at-least-once. AI-generated consumers often ack at the top "to avoid redelivery", which silently converts to at-most-once: a crash loses the message. <b>Terms:</b> ack = the consumer telling the queue 'done, delete this message'; semantics = the guarantees offered; side effect = anything the code changes outside itself, like charging a card.</aside>
 </section>
 
 <section>
@@ -173,20 +173,20 @@
 <section>
   <h2>Duplicates can be concurrent</h2>
   <div id="viz-visibility"></div>
-  <aside class="notes">The visibility timeout (SQS) or ack deadline (Pub/Sub) hides a taken message for T seconds. A consumer that's merely slow, not dead, loses its claim and a second consumer starts the same message while the first is still working. "if id in processed" checks race; a unique constraint doesn't.</aside>
+  <aside class="notes">The visibility timeout (SQS) or ack deadline (Pub/Sub) hides a taken message for T seconds. A consumer that's merely slow, not dead, loses its claim and a second consumer starts the same message while the first is still working. "if id in processed" checks race; a unique constraint doesn't. <b>Terms:</b> SQS and Pub/Sub are Amazon's and Google's managed queue services; a claim is the temporary right to process a message.</aside>
 </section>
 
 <section>
   <h2>Poison messages and dead-letter queues</h2>
   <div id="viz-dlq"></div>
-  <aside class="notes">A malformed message or one that triggers a bug fails every time. Without a cap it's retried forever and can block a partition. Cap retries, move it to a DLQ, alert on DLQ depth, and give operators a replay tool once the bug is fixed.</aside>
+  <aside class="notes">A malformed message or one that triggers a bug fails every time. Without a cap it's retried forever and can block a partition. Cap retries, move it to a DLQ, alert on DLQ depth, and give operators a replay tool once the bug is fixed. <b>Terms:</b> DLQ = dead-letter queue, a holding area for messages that keep failing; malformed = badly formed data; partition = one ordered lane of a log.</aside>
 </section>
 
 <section>
   <h2>Retries: exponential backoff with jitter</h2>
   <div id="viz-jitter"></div>
   <div id="viz-term-jitter" class="short-term"></div>
-  <aside class="notes">Real output from jitter.py, and the same model plotted: 1,000 clients fail at t = 0 and retry 5 times with base 100 ms. Without jitter they retry in synchronized waves: all 1,000 in the same 10 ms window, five times. Full jitter, sleep(random(0, base·2^attempt)), spreads them over 265 windows with a peak of 149. Retry only transient errors: timeouts, 503, throttling. Never 400s.</aside>
+  <aside class="notes">Real output from jitter.py, and the same model plotted: 1,000 clients fail at t = 0 and retry 5 times with base 100 ms. Without jitter they retry in synchronized waves: all 1,000 in the same 10 ms window, five times. Full jitter, sleep(random(0, base·2^attempt)), spreads them over 265 windows with a peak of 149. Retry only transient errors: timeouts, 503, throttling. Never 400s. <b>Terms:</b> jitter = a random amount added to waits; exponential backoff = doubling the wait after each failure; 10 ms = ten thousandths of a second.</aside>
 </section>
 
 <!-- ============================================================ IDEMPOTENCY -->
@@ -244,7 +244,7 @@ def handle(msg):
       <div class="callout ai smaller">Common AI bug: <code>if msg.id in processed_ids:</code> with a Python <code>set</code>. It's lost on restart, not shared across workers, and races.</div>
     </div>
   </div>
-  <aside class="notes">Step through. Ask: what happens if we crash between line 10 and line 11? (The transaction committed; redelivery hits the dedup row; we ack. Correct.) Between line 6 and line 9? (Transaction rolls back both; redelivery processes it. Correct.)</aside>
+  <aside class="notes">Step through. Ask: what happens if we crash between line 10 and line 11? (The transaction committed; redelivery hits the dedup row; we ack. Correct.) Between line 6 and line 9? (Transaction rolls back both; redelivery processes it. Correct.) <b>Terms:</b> a transaction groups database changes so all happen or none do; rollback undoes them; dedup = removing duplicates.</aside>
 </section>
 
 <section>
@@ -262,7 +262,7 @@ def handle(msg):
 <section>
   <h2>Idempotency keys for APIs</h2>
   <div id="viz-idemkey"></div>
-  <aside class="notes">Payment APIs work this way. The key is generated by the client and scoped to it, stored durably with the result, and concurrent requests with the same key are handled with a unique constraint and a "processing" state: the second one waits or gets 409.</aside>
+  <aside class="notes">Payment APIs work this way. The key is generated by the client and scoped to it, stored durably with the result, and concurrent requests with the same key are handled with a unique constraint and a "processing" state: the second one waits or gets 409. <b>Terms:</b> UUID = a random unique identifier; a unique constraint is a database rule rejecting duplicate values; Stripe is a payment company with a public API.</aside>
 </section>
 
 <section>
@@ -295,7 +295,7 @@ def book(seat_id, user_id):
 <section>
   <h2>The transactional outbox</h2>
   <div id="viz-outbox"></div>
-  <aside class="notes">The event is a row in the same database, written in the same transaction as the booking. A relay publishes unsent rows and marks them sent. The relay can crash between publish and mark-sent, so it may publish twice: at-least-once again, so consumers must be idempotent. Use the outbox row ID as the message ID.</aside>
+  <aside class="notes">The event is a row in the same database, written in the same transaction as the booking. A relay publishes unsent rows and marks them sent. The relay can crash between publish and mark-sent, so it may publish twice: at-least-once again, so consumers must be idempotent. Use the outbox row ID as the message ID. <b>Terms:</b> a relay is a small process that copies rows from the outbox table to the queue.</aside>
 </section>
 
 <section>
@@ -337,13 +337,13 @@ for row in db.query("SELECT * FROM outbox WHERE sent=0"):
     <div class="card smaller"><b>Semantic</b>, not a rollback: the customer may see the charge <em>and</em> the refund.</div>
     <div class="card smaller"><b>Visible</b> intermediate states: design <code>held</code> explicitly, with an expiry.</div>
   </div>
-  <aside class="notes">Two-phase commit exists, but it's slow and fragile and needs every participant to support it, so it's rarely used across services.</aside>
+  <aside class="notes">Two-phase commit exists, but it's slow and fragile and needs every participant to support it, so it's rarely used across services. <b>Terms:</b> two-phase commit = a protocol where every participant votes 'ready' before all commit together; compensation = an action that semantically undoes an earlier step (refund for a charge).</aside>
 </section>
 
 <section>
   <h2>An orchestrated saga that fails at step 3</h2>
   <div id="viz-saga"></div>
-  <aside class="notes">The orchestrator is a state machine persisted in the database. It drives the steps; when one fails it runs compensations in reverse order. Because the state is persisted, a crashed orchestrator resumes where it left off.</aside>
+  <aside class="notes">The orchestrator is a state machine persisted in the database. It drives the steps; when one fails it runs compensations in reverse order. Because the state is persisted, a crashed orchestrator resumes where it left off. <b>Terms:</b> state machine = a record of which step the workflow is currently on; persisted = saved to disk.</aside>
 </section>
 
 <section>
@@ -368,7 +368,7 @@ for row in db.query("SELECT * FROM outbox WHERE sent=0"):
   <h2>Unbounded queues turn overload into a backlog</h2>
   <div id="viz-backpressure"></div>
   <div id="viz-term-bp" class="short-term"></div>
-  <aside class="notes">Real output from backpressure.py and the same model plotted over 60 s: 120 requests/s arrive, capacity is 100/s. The unbounded queue grows by 20 per second forever; after a minute a new request waits 12 seconds, long after every client has timed out and retried. The bounded queue caps the wait at half a second and rejects the excess fast with 429.</aside>
+  <aside class="notes">Real output from backpressure.py and the same model plotted over 60 s: 120 requests/s arrive, capacity is 100/s. The unbounded queue grows by 20 per second forever; after a minute a new request waits 12 seconds, long after every client has timed out and retried. The bounded queue caps the wait at half a second and rejects the excess fast with 429. <b>Terms:</b> backpressure = pushing back on producers when consumers can't keep up; backlog = work piled up waiting.</aside>
 </section>
 
 <section>
@@ -382,13 +382,13 @@ for row in db.query("SELECT * FROM outbox WHERE sent=0"):
     </div>
     <div id="viz-little"></div>
   </div>
-  <aside class="notes">This is why timeouts matter so much: they cap W. Each downstream timeout should be shorter than the upstream one so callers don't wait for work nobody wants anymore. Exercise 5 uses different numbers.</aside>
+  <aside class="notes">This is why timeouts matter so much: they cap W. Each downstream timeout should be shorter than the upstream one so callers don't wait for work nobody wants anymore. Exercise 5 uses different numbers. <b>Terms:</b> Little's Law: in-flight requests = arrival rate x time each takes; a pool is a fixed set of reusable workers or connections.</aside>
 </section>
 
 <section>
   <h2>Circuit breakers: fail fast</h2>
   <div id="viz-breaker"></div>
-  <aside class="notes">After repeated failures, stop calling the dependency for a cool-down period and fail immediately (or serve a fallback). Then let one trial request through. This keeps your threads free and gives the dependency room to recover instead of being hammered.</aside>
+  <aside class="notes">After repeated failures, stop calling the dependency for a cool-down period and fail immediately (or serve a fallback). Then let one trial request through. This keeps your threads free and gives the dependency room to recover instead of being hammered. <b>Terms:</b> circuit breaker = a switch that stops calling a failing dependency for a while, like an electrical breaker; fallback = a simpler backup response.</aside>
 </section>
 
 <section>
@@ -403,7 +403,7 @@ for row in db.query("SELECT * FROM outbox WHERE sent=0"):
     </ul>
     <div class="callout smaller"><b>Virtual waiting room</b> for on-sales: admit buyers at the rate the booking path can handle; everyone else gets a position in line. That's backpressure with a friendly UI, and it's the answer to Module 23's hot-event problem.</div>
   </div>
-  <aside class="notes">Ask: for P3, which work would you shed first? Usually analytics events and recommendation calls, never the seat hold.</aside>
+  <aside class="notes">Ask: for P3, which work would you shed first? Usually analytics events and recommendation calls, never the seat hold. <b>Terms:</b> load shedding = deliberately dropping low-priority work during overload; P3 = the course's third project.</aside>
 </section>
 
 <!-- ============================================================ RATE LIMITING -->
@@ -415,7 +415,7 @@ for row in db.query("SELECT * FROM outbox WHERE sent=0"):
 <section>
   <h2>The token bucket</h2>
   <div id="viz-bucket"></div>
-  <aside class="notes">Capacity B allows bursts; refill rate r enforces the long-run average. This demo: capacity 5, refill 1 token per second, a burst of 8 at t = 0, then a request every 0.5 s. The same algorithm in Python produced the terminal on the next slide.</aside>
+  <aside class="notes">Capacity B allows bursts; refill rate r enforces the long-run average. This demo: capacity 5, refill 1 token per second, a burst of 8 at t = 0, then a request every 0.5 s. The same algorithm in Python produced the terminal on the next slide. <b>Terms:</b> token bucket = a counter that refills steadily and is spent one per request; burst = a sudden short surge.</aside>
 </section>
 
 <section>
@@ -446,7 +446,7 @@ def allow(bucket, now):
 <section>
   <h2>Distributed rate limiting</h2>
   <div id="viz-distlimit"></div>
-  <aside class="notes">Per-process counters behind a load balancer give a client N times the limit. Use a shared store with an atomic operation (Redis INCR + EXPIRE, or a Lua script for a token bucket), or accept approximate per-instance limits of limit/N. Decide fail-open vs. fail-closed: most APIs fail open; login-attempt limiters fail closed.</aside>
+  <aside class="notes">Per-process counters behind a load balancer give a client N times the limit. Use a shared store with an atomic operation (Redis INCR + EXPIRE, or a Lua script for a token bucket), or accept approximate per-instance limits of limit/N. Decide fail-open vs. fail-closed: most APIs fail open; login-attempt limiters fail closed. <b>Terms:</b> load balancer = a server that spreads requests over several app copies; Redis INCR adds 1 to a counter and EXPIRE deletes it after a time; Lua = a small scripting language Redis can run atomically (as one indivisible step).</aside>
 </section>
 
 <!-- ============================================================ COORDINATION -->
@@ -463,7 +463,7 @@ def allow(bucket, now):
     <div class="card smaller"><h4>The pause</h4>A GC pause, VM migration, or closed laptop lid lasts longer than the lease. The old leader wakes up and keeps acting. Split brain.</div>
   </div>
   <div class="callout warn smaller" style="margin-top:14px">The old leader can't know it was paused: from its point of view no time passed. Checking "is my lease valid?" right before writing doesn't help, because the pause can happen between the check and the write.</div>
-  <aside class="notes">This is Kleppmann's argument in "How to do distributed locking". The fix has to live in the resource being protected, not in the client.</aside>
+  <aside class="notes">This is Kleppmann's argument in "How to do distributed locking". The fix has to live in the resource being protected, not in the client. <b>Terms:</b> lease = a lock that expires on its own; GC pause = the language runtime freezing the program briefly to reclaim memory; zombie leader = an old leader that doesn't know it was replaced.</aside>
 </section>
 
 <section>
@@ -515,7 +515,7 @@ CREATE UNIQUE INDEX one_booking_per_seat ON bookings (event_id, seat_id);
 <section>
   <h2>Inject the failures, then check the invariant</h2>
   <div id="viz-chaos"></div>
-  <aside class="notes">Kill workers mid-processing (docker kill, kill -9), deliver every message twice, add latency or drop connections (Toxiproxy, tc netem), stop the broker or database for 30 s. Then assert invariants: no seat booked twice, every confirmed booking has exactly one charge, every outbox row eventually sent, DLQ empty or explained. P3 requires it.</aside>
+  <aside class="notes">Kill workers mid-processing (docker kill, kill -9), deliver every message twice, add latency or drop connections (Toxiproxy, tc netem), stop the broker or database for 30 s. Then assert invariants: no seat booked twice, every confirmed booking has exactly one charge, every outbox row eventually sent, DLQ empty or explained. P3 requires it. <b>Terms:</b> docker kill abruptly stops a container; kill -9 force-stops a process by its ID; Toxiproxy and tc netem simulate a bad network; invariant = a statement that must always be true.</aside>
 </section>
 
 <section>
@@ -534,7 +534,7 @@ HAVING COUNT(*) <> 1;
     </div>
     <div id="viz-term-chaos"></div>
   </div>
-  <aside class="notes">Real output from chaos.py: 20 runs per handler, 300 jobs each, 5% of deliveries crash before the ack and 2% are duplicated by the broker. The naive handler breaks the invariant in every run; the idempotent one never does. One passing run proves little; twenty with different seeds is evidence.</aside>
+  <aside class="notes">Real output from chaos.py: 20 runs per handler, 300 jobs each, 5% of deliveries crash before the ack and 2% are duplicated by the broker. The naive handler breaks the invariant in every run; the idempotent one never does. One passing run proves little; twenty with different seeds is evidence. <b>Terms:</b> chaos harness = a test script that injects random failures; handler = the function that processes one message.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

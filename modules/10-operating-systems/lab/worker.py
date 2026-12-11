@@ -5,6 +5,12 @@ Stop:  Ctrl-C (SIGINT), `kill <pid>` (SIGTERM), or `kill -9 <pid>` (SIGKILL)
 
 On SIGINT/SIGTERM the worker finishes the current job, takes no new jobs,
 and exits 0. SIGKILL cannot be caught: the current job is simply lost.
+
+Terms: a signal is a short message the operating system sends to a running
+program. SIGINT is Ctrl-C, SIGTERM is a polite "please stop" (what `kill <pid>`
+sends), and SIGKILL is a forced stop. PID is the process ID. A handler is a
+function you register to run when a signal arrives. "Exits 0" means the program
+reports success to whoever started it (nonzero would mean failure).
 """
 
 import os
@@ -12,7 +18,7 @@ import signal
 import sys
 import time
 
-shutting_down = False
+shutting_down = False  # set to True by the signal handler; the main loop checks it
 
 
 def request_shutdown(signum, frame):
@@ -22,6 +28,7 @@ def request_shutdown(signum, frame):
     shutting_down = True
 
 
+# Register request_shutdown as the handler for these two signals.
 signal.signal(signal.SIGTERM, request_shutdown)
 signal.signal(signal.SIGINT, request_shutdown)
 

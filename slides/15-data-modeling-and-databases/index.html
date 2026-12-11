@@ -56,6 +56,7 @@
     </ol>
     <div class="callout smaller">P2's hardest requirement, <b>never sell the same seat twice</b>, is a database problem. By the end of today you'll have reproduced the bug and fixed it, with real output.</div>
   </div>
+  <aside class="notes">Glossary for newcomers: database = a program that stores data permanently and lets many programs read and change it safely; schema = its blueprint of tables, columns, and rules; table = like a spreadsheet with strict rules; row = one record; column = one named field with a type; SQL = the language for querying relational databases; query = a request for data.</aside>
 </section>
 
 <section>
@@ -124,6 +125,7 @@ CREATE TABLE bookings (
       <div class="callout ai">AI-generated schemas frequently omit constraints. Review the DDL, not just the ORM models.</div>
     </div>
   </div>
+  <aside class="notes">DDL (data definition language) = the CREATE TABLE statements that define the schema. BIGSERIAL = an integer ID the database numbers automatically; TIMESTAMPTZ = date and time with time zone; NOT NULL forbids empty values; REFERENCES declares a foreign key; CHECK is a rule the database enforces on every write.</aside>
 </section>
 
 <section>
@@ -141,6 +143,7 @@ CREATE TABLE bookings (
     <div class="card"><h4>One-to-one</h4>Rare. Usually just extra columns on the same table, unless a part is large, optional, or separately secured.</div>
   </div>
   <div class="callout warn smaller" style="margin-top:18px">Smell: a comma-separated <code>event_ids TEXT</code> column on <code>users</code>. It can't be joined, indexed, or constrained. Make it a join table.</div>
+  <aside class="notes">A join table holds rows that just pair up two sides of a many-to-many relationship. A composite key is a key made of two columns together.</aside>
 </section>
 
 <!-- ============================================================ NORMALIZATION -->
@@ -164,6 +167,7 @@ CREATE TABLE bookings (
     <li><code>bookings.price_cents</code> is fine: it records the price <i>at the time of purchase</i>, a fact about the booking.</li>
   </ul>
   <div class="callout warn smaller fragment"><b>Denormalization</b> is a legitimate trade-off, e.g. caching <code>events.seats_sold</code> instead of summing bookings each time. You then own consistency: update both in the <b>same transaction</b>, and run a reconciliation check (<code>seats_sold = SUM(qty)</code>).</div>
+  <aside class="notes">Normalization = store each fact in exactly one place. Denormalization = deliberately duplicating data for speed, which then needs a consistency plan.</aside>
 </section>
 
 <!-- ============================================================ SQL -->
@@ -182,6 +186,7 @@ CREATE TABLE bookings (
 <section>
   <h2>LEFT JOIN: where the filter goes matters</h2>
   <div id="cells-left"></div>
+  <aside class="notes">JOIN combines rows from two tables where a condition matches; an inner JOIN drops rows with no match, a LEFT JOIN keeps every row from the left table and fills the gaps with NULL (meaning 'no value'). WHERE filters after the join; ON filters during it.</aside>
 </section>
 
 <section>
@@ -229,6 +234,7 @@ CREATE TABLE bookings (
   <h2>Without an index: read every row</h2>
   <p class="smaller"><code>SELECT * FROM bookings WHERE user_id = 42</code>, on a table stored in insertion order</p>
   <div id="cells-scan" class="cells-big"></div>
+  <aside class="notes">Index = a separate lookup structure, like a book's index, mapping values to row locations. Full table scan = checking every row. O(n) = time grows in proportion to the number of rows (Module 08).</aside>
 </section>
 
 <section>
@@ -252,6 +258,7 @@ CREATE TABLE bookings (
   <h2>Composite indexes: the phone book</h2>
   <p class="smaller">Index on <code>(user_id, status)</code>: entries sorted by user, then by status within a user</p>
   <div id="cells-prefix" class="cells-big"></div>
+  <aside class="notes">Composite = on several columns. The leftmost-prefix rule: an index on (event_id, status) helps queries on event_id alone, or both, but not status alone, just as a phone book sorted by last name then first name can't help you find everyone named Sam.</aside>
 </section>
 
 <section>
@@ -286,6 +293,7 @@ LEFT JOIN bookings b ON b.event_id = e.id
 GROUP BY e.id;
     </code></pre>
   </div>
+  <aside class="notes">ORM = object-relational mapper, a library that lets you use database rows as objects instead of writing SQL. N+1 = one query for the list plus one per item; each query is a network round trip to the database (Module 12).</aside>
 </section>
 
 <section>
@@ -316,6 +324,7 @@ GROUP BY e.id;
     <div class="card fragment"><h4>Isolation</h4>Concurrent transactions don't interfere… <b>to a degree set by the isolation level.</b> This is where the bugs are.</div>
     <div class="card fragment"><h4>Durability</h4>Once committed, data survives a crash: a write-ahead log flushed with <code>fsync</code> (Module 10).</div>
   </div>
+  <aside class="notes">Transaction = a group of operations that succeed or fail together. BEGIN starts it, COMMIT makes it permanent, ROLLBACK cancels it. Write-ahead log = a file where a change is recorded before it is applied, so a crash can be recovered from.</aside>
 </section>
 
 <section>
@@ -352,6 +361,7 @@ c.execute("COMMIT")
     <li>Each allowed interleaving that breaks your logic is an <b>anomaly</b>.</li>
   </ul>
   <div class="callout">For every check-then-write, ask: <b>which anomaly could occur here, and what prevents it?</b> The next four slides are the vocabulary.</div>
+  <aside class="notes">Isolation level = a setting for how much overlapping transactions may see of each other. Anomaly = a wrong result caused by the overlap. T1 and T2 are just two transactions running at the same time. Snapshot = a frozen view of the data as of a transaction's start.</aside>
 </section>
 
 <section>
@@ -427,6 +437,7 @@ def book_atomic(event_id, qty):
 <section>
   <h2>Fix 1: atomic conditional update</h2>
   <div id="seq-atomic"></div>
+  <aside class="notes">Atomic = cannot be interrupted halfway: the check and the write happen as one step. Row lock = a marker that makes other writers wait their turn. Pessimistic locking locks first; optimistic concurrency detects conflicts afterward with a version number.</aside>
 </section>
 
 <section>
@@ -526,6 +537,7 @@ c.execute("SELECT id, email FROM users "
     </div>
     <div id="term-inj" class="term-short"></div>
   </div>
+  <aside class="notes">SQL injection = an attacker's input becomes part of your SQL command. A parameterized query passes values separately from the SQL text so input can never be run as code.</aside>
 </section>
 
 <!-- ============================================================ MIGRATIONS -->
@@ -537,6 +549,7 @@ c.execute("SELECT id, email FROM users "
 <section>
   <h2>Expand / contract: renaming <code>qty</code> → <code>quantity</code></h2>
   <div id="graph-migrate"></div>
+  <aside class="notes">Migration = a versioned script that changes the schema. Backfill = fill in the new column for existing rows. Rolling deploy = servers are replaced gradually, so old and new code run at once against the same database. Zero downtime = the service keeps answering throughout.</aside>
 </section>
 
 <section>
@@ -568,6 +581,7 @@ c.execute("SELECT id, email FROM users "
     <tr><td>Search</td><td>Inverted index</td><td>Full-text search, ranking</td><td>Being the source of truth</td><td>Elasticsearch, OpenSearch</td></tr>
     <tr><td>Columnar</td><td>Column storage</td><td>Aggregates over billions of rows</td><td>Fast single-row writes</td><td>BigQuery, ClickHouse, DuckDB</td></tr>
   </table>
+  <aside class="notes">NoSQL = non-relational databases. Key-value stores look up by key; document stores keep nested JSON-like records; columnar stores keep each column together for fast aggregation. Cache = a fast temporary copy; session = remembered login state.</aside>
 </section>
 
 <section>

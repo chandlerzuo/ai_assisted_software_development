@@ -5,6 +5,11 @@ The code looks fine when you read it. Find the bug by inspecting state in the
 debugger (see the module README, Lab T4.2), not by guessing.
 """
 
+# Key terms: a "dict" is a set of named values like {"qty": 2}; a "list" is an ordered
+# collection like [1, 2, 3]; `items=[]` in a function definition gives the parameter
+# `items` a default value used whenever the caller doesn't supply one.
+# `__main__` below means "only run main() when this file is run directly".
+
 TAX_RATE = 0.08
 
 

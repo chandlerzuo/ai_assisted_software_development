@@ -78,6 +78,7 @@
     <div class="card fragment"><h4>Corrupted config after a crash</h4>The file was overwritten in place; the crash left half of it. Now the service won't start.</div>
   </div>
   <p class="fragment smaller" style="margin-top:14px">All four are <b>operating system</b> problems, and all four are common in AI-generated code. Models write the happy path: open, work, exit.</p>
+  <aside class="notes">Terms for beginners: kernel = the core of the operating system (OS), which controls the hardware; stack trace = the list of function calls printed when a program fails; dmesg = a command that prints the kernel's message log; OOM = out of memory; SIGTERM = a polite 'please stop' signal, SIGKILL = a forced stop; deploy = installing a new version; a file descriptor is the number a process uses for each open file.</aside>
 </section>
 
 <section>
@@ -109,12 +110,13 @@
     <div class="card"><h4>Abstract</h4>Turn spinning platters, flash chips, and network cards into simple interfaces: <b>files</b>, <b>sockets</b>, <b>processes</b>.</div>
   </div>
   <div class="callout smaller" style="margin-top:18px">Your programs run in <b>user space</b> with restricted privileges. To touch hardware (read a file, send a packet, allocate memory, start a process) they must ask the kernel through a <b>system call</b>.</div>
+  <aside class="notes">Terms for beginners: hardware = the physical CPU, memory, disk, and network card; multiplex = share out in turns; socket = an endpoint for network communication; user space = the restricted mode normal programs run in; system call = a request from a program to the kernel.</aside>
 </section>
 
 <section>
   <h2>Following one <code>open()</code> through the system</h2>
   <div id="graph-syscall"></div>
-  <aside class="notes">A syscall switches the CPU into privileged mode. It costs far more than a normal function call (roughly 100 ns to a few µs, depending on the call), which is why buffered I/O batches many small writes into few syscalls.</aside>
+  <aside class="notes">A syscall switches the CPU into privileged mode. It costs far more than a normal function call (roughly 100 ns to a few µs, depending on the call), which is why buffered I/O batches many small writes into few syscalls. Terms for beginners: open() is the function a program calls to open a file; a syscall switches the CPU from user mode to kernel mode and back; buffering = collecting small writes into one large one so fewer syscalls are needed.</aside>
 </section>
 
 <section>
@@ -127,6 +129,7 @@
       <p class="muted">macOS has <code>dtruss</code>, but it requires disabling some system protections. Output shown is typical Linux <code>strace</code> format.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: strace prints each syscall a program makes; the 'working directory' is the folder a process is currently 'in'; ENOENT means 'no such file'.</aside>
 </section>
 
 <!-- ============================================================ PROCESSES -->
@@ -147,18 +150,19 @@
     <tr><td>Parent process</td><td><code>os.getppid()</code></td><td>Parents must reap children, or they become zombies</td></tr>
     <tr><td>User and group</td><td><code>os.getuid()</code></td><td>Every permission check uses it</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: process = one running copy of a program; argv = the words typed after the program's name; environment variable = a named setting inherited from the parent process; stdin/stdout/stderr = the three standard streams (input, output, error output), which are file descriptors 0, 1, 2; exit code = the number a program returns when it ends (0 = success); parent = the process that started this one; zombie = a finished process whose parent hasn't collected its exit status; orchestrator = a system (such as Kubernetes) that starts, stops, and restarts programs.</aside>
 </section>
 
 <section>
   <h2>The life of a process</h2>
   <div id="graph-lifecycle"></div>
-  <aside class="notes">Walk one process through: created, waits for a CPU, runs, blocks on disk, becomes ready again, runs, exits. It becomes a zombie until its parent calls wait(). Most processes spend most of their life blocked or ready, not running.</aside>
+  <aside class="notes">Walk one process through: created, waits for a CPU, runs, blocks on disk, becomes ready again, runs, exits. It becomes a zombie until its parent calls wait(). Most processes spend most of their life blocked or ready, not running. Terms for beginners: 'ready' = could run, waiting for a CPU core; 'blocked' = waiting for something slow such as the disk; wait() is the call a parent makes to collect a child's exit status.</aside>
 </section>
 
 <section>
   <h2>Creating a process: fork, exec, wait</h2>
   <div id="seq-fork"></div>
-  <aside class="notes">fork clones the calling process: same code, copied memory (copy-on-write), same open files. exec replaces the program in the child. This two-step design is why shells can set up redirections and pipes between the fork and the exec.</aside>
+  <aside class="notes">fork clones the calling process: same code, copied memory (copy-on-write), same open files. exec replaces the program in the child. This two-step design is why shells can set up redirections and pipes between the fork and the exec. Terms for beginners: fork = make a copy of the current process; exec = replace that copy with a different program; copy-on-write = memory is shared until one side changes it; redirection (> file) and pipes (|) send a program's output somewhere else.</aside>
 </section>
 
 <section>
@@ -187,6 +191,7 @@ else:                              # in the parent
       <div class="callout ai">AI-written code that launches children with <code>Popen</code> and never waits on them leaks zombies in long-running services.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: PID table = the kernel's fixed-size list of process IDs; Popen = Python's lower-level way to start a program without waiting; 'defunct' is how ps labels a zombie.</aside>
 </section>
 
 <section>
@@ -201,6 +206,7 @@ else:                              # in the parent
       <br><br>Rule: <b>nonzero exit on any failure</b>.
     </div>
   </div>
+  <aside class="notes">Terms for beginners: && is a shell operator meaning 'run the next command only if the previous one succeeded'; shell = the program that reads typed commands; migration = a script that updates a database's structure; CI = continuous integration, a service that automatically builds and tests every change (Module 20).</aside>
 </section>
 
 <section>
@@ -222,12 +228,14 @@ subprocess.run(["git", "status", "--short"],
 </code></pre>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: subprocess.run starts another program and waits for it; shell=True hands the whole string to a shell, which re-interprets special characters; command injection = attacker text being run as commands (Module 18); returncode = the exit code; timeout = a limit on how long to wait.</aside>
 </section>
 
 <section>
   <h2>Pipes: processes running together</h2>
   <p class="smaller"><code>cat access.log | grep " 500 " | wc -l</code>: three processes, started at once, connected stdout → stdin by the kernel.</p>
   <div id="graph-pipe"></div>
+  <aside class="notes">Terms for beginners: cat prints a file, grep keeps matching lines, wc -l counts lines, | feeds one command's output into the next; the kernel provides the pipe buffer between them.</aside>
 </section>
 
 <section>
@@ -243,6 +251,7 @@ CONFIG = Path(__file__).parent / "config.yaml"
       <div class="callout ai">AI code almost always uses bare relative paths. It works in the AI's mental model, and from exactly one directory on your machine.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: relative path = a path not starting from the root /, resolved against the working directory; __file__ is Python's variable holding the script's own location; YAML is a text format for settings files.</aside>
 </section>
 
 <!-- ============================================================ SIGNALS -->
@@ -262,11 +271,13 @@ CONFIG = Path(__file__).parent / "config.yaml"
     <tr><td><code>SIGSEGV</code> (11)</td><td>terminate + core dump</td><td>kernel, on invalid memory access</td><td>rarely useful</td></tr>
     <tr><td><code>SIGCHLD</code></td><td>ignore</td><td>a child process exited</td><td>yes</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: a signal can be 'caught' by registering a handler function; core dump = a saved snapshot of memory when a program crashes; systemd = Linux's service manager; Kubernetes and Docker = tools that run containers; terminal = the text window for typing commands; segmentation fault (SIGSEGV) = touching memory you don't own.</aside>
 </section>
 
 <section>
   <h2>Graceful shutdown is a contract with your orchestrator</h2>
   <div id="seq-shutdown"></div>
+  <aside class="notes">Terms for beginners: orchestrator = software that starts, stops, and restarts programs for you; grace period = the time allowed to finish cleanly before a forced SIGKILL; listening socket = the network endpoint where a server waits for new connections; flush = write buffered data out.</aside>
 </section>
 
 <section>
@@ -299,6 +310,7 @@ while True:
   <p class="smaller">A process killed by signal <i>N</i> reports exit status <b>128 + N</b> in shells and container runtimes.</p>
   <div id="cells-exitcodes"></div>
   <div class="callout warn smaller fragment"><b>"Exited with code 137"</b> in a container log should make you think <b>memory</b> first: the OOM killer sends SIGKILL.</div>
+  <aside class="notes">Terms for beginners: container runtime = the software (such as Docker) that runs containers; a shell reports 128 + N when a program was killed by signal N.</aside>
 </section>
 
 <section>
@@ -311,6 +323,7 @@ while True:
     </div>
     <div id="seq-pid1"></div>
   </div>
+  <aside class="notes">Terms for beginners: container = a packaged program with its own isolated environment; PID 1 = the first process in a container (or machine), which the kernel treats specially; init = a tiny PID 1 program that forwards signals and reaps zombies; tini = one such init.</aside>
 </section>
 
 <!-- ============================================================ SCHEDULING -->
@@ -323,7 +336,7 @@ while True:
   <h2>Round-robin scheduling on one core</h2>
   <p class="smaller">The scheduler gives each <b>runnable</b> thread a time slice, then switches. A thread waiting on I/O is <b>blocked</b> and uses no CPU.</p>
   <div id="cells-rr"></div>
-  <aside class="notes">A is CPU-bound: always wants the CPU. B is I/O-bound: runs for one unit, then is blocked for two units waiting on the disk. C is CPU-bound but finishes. Notice B gets good responsiveness despite using little CPU, and the CPU is never idle while anyone is runnable.</aside>
+  <aside class="notes">A is CPU-bound: always wants the CPU. B is I/O-bound: runs for one unit, then is blocked for two units waiting on the disk. C is CPU-bound but finishes. Notice B gets good responsiveness despite using little CPU, and the CPU is never idle while anyone is runnable. Terms for beginners: scheduler = the kernel part that decides which thread runs next; thread = an independent line of execution; time slice = the short turn each gets; context switch = saving one thread's state and loading another's; core = one independent processing unit in the CPU.</aside>
 </section>
 
 <section>
@@ -335,6 +348,7 @@ while True:
       <p><b>I/O-bound</b> (web requests, DB queries): mostly waiting. Many concurrent tasks per core is fine, which is why async I/O and thread pools work (Module 11).</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: compression and image processing are examples of CPU-bound work; async I/O and thread pools are ways to handle many waiting tasks (Module 11); DB = database.</aside>
 </section>
 
 <section>
@@ -350,6 +364,7 @@ while True:
     </table>
     <div id="plot-load"></div>
   </div>
+  <aside class="notes">Terms for beginners: top is a terminal program showing a live table of processes; load average = how many threads are running or waiting for a core; hypervisor = software that runs virtual machines; steal = CPU time taken by other VMs; I/O = input/output, such as reading disk or network.</aside>
 </section>
 
 <!-- ============================================================ VIRTUAL MEMORY -->
@@ -361,12 +376,13 @@ while True:
 <section>
   <h2>Page tables map virtual pages to physical frames</h2>
   <div id="graph-vm"></div>
-  <aside class="notes">Both processes use the same virtual address (page 0) for different physical memory: isolation. The shared library is mapped into both at once: loaded once, shared. Pages are usually 4 KB (16 KB on Apple Silicon).</aside>
+  <aside class="notes">Both processes use the same virtual address (page 0) for different physical memory: isolation. The shared library is mapped into both at once: loaded once, shared. Pages are usually 4 KB (16 KB on Apple Silicon). Terms for beginners: virtual address = the address a process sees; physical frame = a real slot of RAM; page = a fixed-size block of memory (usually 4 KB); page table = the map from virtual pages to physical frames; shared library = reusable code loaded once and mapped into many processes.</aside>
 </section>
 
 <section>
   <h2>A page fault, step by step</h2>
   <div id="cells-pagefault"></div>
+  <aside class="notes">Terms for beginners: page fault = a program touches a page not currently in RAM, so the kernel loads it (from disk or by allocating a fresh frame) and the program continues.</aside>
 </section>
 
 <section>
@@ -376,6 +392,7 @@ while True:
     <div><b>VSZ</b> (virtual size, KB): address space <i>reserved</i>. Here ≈ 415 GB on a laptop. Mostly meaningless.</div>
     <div><b>RSS</b> (resident set size, KB): physical RAM <i>actually used</i>. Here ≈ 13 MB. <b>This</b> is the number that predicts an OOM kill.</div>
   </div>
+  <aside class="notes">Terms for beginners: ps shows process information; VSZ/RSS are its column names; 'resident' = actually in RAM.</aside>
 </section>
 
 <section>
@@ -388,6 +405,7 @@ while True:
       <p>Look in <code>dmesg</code> or <code>journalctl -k</code> for <code>Out of memory: Killed process</code>.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: swap = disk space used as overflow RAM; thrash = spend all the time moving pages instead of working; journalctl -k prints the kernel log.</aside>
 </section>
 
 <!-- ============================================================ FILES -->
@@ -399,13 +417,13 @@ while True:
 <section>
   <h2>The per-process file descriptor table</h2>
   <div id="cells-fd"></div>
-  <aside class="notes">fds are small integers that index into the process's open-file table. Files, directories, pipes, and sockets all use them. The kernel always hands out the lowest free number.</aside>
+  <aside class="notes">fds are small integers that index into the process's open-file table. Files, directories, pipes, and sockets all use them. The kernel always hands out the lowest free number. Terms for beginners: the open-file table is a per-process list of everything it has open; a socket is a network endpoint; a pipe connects two processes' streams.</aside>
 </section>
 
 <section>
   <h2>Demo: <code>lab/fd_leak.py</code> under <code>ulimit -n 128</code></h2>
   <div id="term-fdleak" class="tall-term"></div>
-  <aside class="notes">Real run. It failed opening record-125.txt: files 0 to 124 are 125 descriptors, plus stdin, stdout, and stderr makes 128, the limit. lsof shows the open-file count climbing while it runs. Default macOS limit in this shell was 1,048,576; many Linux systems default to 1,024.</aside>
+  <aside class="notes">Real run. It failed opening record-125.txt: files 0 to 124 are 125 descriptors, plus stdin, stdout, and stderr makes 128, the limit. lsof shows the open-file count climbing while it runs. Default macOS limit in this shell was 1,048,576; many Linux systems default to 1,024. Terms for beginners: ulimit -n sets the max number of open files for the shell and its children; lsof lists a process's open files; EMFILE = 'too many open files' error.</aside>
 </section>
 
 <section>
@@ -429,11 +447,13 @@ with open(path, "w", encoding="utf-8") as f:
       Detect it: <code>lsof -p PID | wc -l</code> under load. A count that grows steadily is a leak.
     </div>
   </div>
+  <aside class="notes">Terms for beginners: with is Python's context manager: it closes the file automatically at the end of the block; Popen pipes are the connections to a child process; connection pool = a reusable set of connections; HTTP client = code that makes web requests (Module 12).</aside>
 </section>
 
 <section>
   <h2>"Written" isn't the same as "on disk"</h2>
   <div id="graph-durability"></div>
+  <aside class="notes">Terms for beginners: buffer = temporary holding area for data; page cache = the kernel's RAM copy of disk data; fsync = ask the kernel to put data on the physical disk; flush = move data from your program to the kernel.</aside>
 </section>
 
 <section>
@@ -454,6 +474,7 @@ def atomic_write(path, data: str):
     </div>
     <div id="frames-atomic"></div>
   </div>
+  <aside class="notes">Terms for beginners: atomic = all-or-nothing, nobody sees a half-finished result; rename = give a file a new name/location in one step; os.replace is Python's atomic rename; fsync forces data to disk.</aside>
 </section>
 
 <section>
@@ -476,6 +497,7 @@ def atomic_write(path, data: str):
       <li><b>Log to stdout</b> and let the platform collect and rotate logs, rather than writing files yourself.</li>
     </ul>
   </div>
+  <aside class="notes">Terms for beginners: ENOSPC = 'no space left on device'; rotate = archive and trim old logs on a schedule; df -h shows free disk space, du -sh * sizes of items here; lsof lists open files; stdout = standard output; path traversal = using .. to escape a folder; pathlib = Python's portable path module.</aside>
 </section>
 
 <!-- ============================================================ PERMISSIONS -->
@@ -487,6 +509,7 @@ def atomic_write(path, data: str):
 <section>
   <h2>Decoding <code>-rwxr-x---</code></h2>
   <div id="cells-perm"></div>
+  <aside class="notes">Terms for beginners: permission bits = nine on/off flags (read r, write w, execute x) for owner, group, and others; octal = base 8, so rwx = 7; symlink = a file that points to another file.</aside>
 </section>
 
 <section>
@@ -499,6 +522,7 @@ def atomic_write(path, data: str):
       <p class="muted">The <code>@</code> after the permissions is macOS-only: the file has extended attributes.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: chmod = change a file's permissions; ls -l = long file listing; extended attributes = extra metadata the OS attaches to a file.</aside>
 </section>
 
 <section>
@@ -515,6 +539,7 @@ def atomic_write(path, data: str):
       <br><br>Private keys and secret files: <b><code>600</code></b>, owned by the service user.
     </div>
   </div>
+  <aside class="notes">Terms for beginners: root = the all-powerful administrator user (UID 0); UID = user ID number; least privilege = grant only the access needed; Dockerfile = the recipe for building a container image; port = a numbered network entrance; proxy = a server that forwards requests to your app.</aside>
 </section>
 
 <!-- ============================================================ CONTAINERS -->
@@ -526,6 +551,7 @@ def atomic_write(path, data: str):
 <section>
   <h2>A container is just processes, with fences</h2>
   <div id="graph-container"></div>
+  <aside class="notes">Terms for beginners: namespace = a feature giving a group of processes its own private view of PIDs, network, files, and hostname; cgroup = a feature limiting CPU, memory, and I/O for a group of processes; a virtual machine simulates a whole computer with its own kernel, a container does not.</aside>
 </section>
 
 <section>
@@ -538,6 +564,7 @@ def atomic_write(path, data: str):
       <p><b>Fix:</b> size worker pools from configuration, or read the cgroup limit. Modern JVMs and Go do this automatically; naive code doesn't.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: cpu_count() = Python function returning the number of cores; worker pool = a set of worker processes or threads; JVM = Java runtime; Go = a programming language; latency = delay.</aside>
 </section>
 
 <!-- ============================================================ TOOLKIT -->
@@ -559,6 +586,7 @@ def atomic_write(path, data: str):
     <tr><td>Is the disk full?</td><td><code>df -h</code>, <code>du -sh *</code></td><td>same</td></tr>
     <tr><td>What are my limits?</td><td><code>ulimit -a</code>, <code>/proc/PID/limits</code></td><td><code>ulimit -a</code></td></tr>
   </table>
+  <aside class="notes">Terms for beginners: ps aux lists all processes; pgrep finds PIDs by name; htop is a friendlier top; free -h and vm_stat show memory use; dmesg shows kernel messages; lsof lists open files; strace/dtruss show syscalls; df and du show disk use; ulimit shows limits; stat shows file details.</aside>
 </section>
 
 <section>
@@ -584,6 +612,7 @@ def export_report(rows, filename):
       <li class="fragment">Not atomic; <code>",".join</code> breaks on commas in fields (use <code>csv</code>)</li>
     </ol>
   </div>
+  <aside class="notes">Terms for beginners: CSV = comma-separated values, a simple spreadsheet text format; flush = write buffered data; command injection = attacker text run as commands; encoding= tells Python how to turn text into bytes.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -613,6 +642,7 @@ def export_report(rows, filename):
     <tr><td>Ignoring container limits</td><td>Pools sized by <code>os.cpu_count()</code></td><td>Size from config</td></tr>
     <tr><td>Wrong diagnosis</td><td>Code "fixes" for an OOM kill it can't see</td><td>Check <code>dmesg</code> and exit code first</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: context manager = Python's with statement; os.replace = atomic rename; rotation = trimming old logs; USER in a Dockerfile selects which user the container runs as.</aside>
 </section>
 
 <section>
@@ -642,6 +672,7 @@ def export_report(rows, filename):
     <div class="callout lab smaller"><b>10.2 Leaks and limits</b><br>Run <code>fd_leak.py</code> under a low <code>ulimit -n</code>, watch <code>lsof</code>, and compare the AI's diagnosis from the error alone vs. with the code. Optionally trigger exit 137 with a memory-limited container.</div>
     <div class="callout lab smaller"><b>10.3 Files and atomicity</b><br>Review an AI's <code>save_settings</code> for encoding, atomicity, and permissions. Crash it mid-write, then make it atomic and <code>600</code>.</div>
   </div>
+  <aside class="notes">Terms for beginners: worker = a long-running program that processes jobs; Docker --init adds a tiny PID 1; ulimit, lsof, SIGINT/SIGTERM/SIGKILL are defined on earlier slides.</aside>
 </section>
 
 <section>

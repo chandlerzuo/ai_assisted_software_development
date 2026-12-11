@@ -61,7 +61,7 @@
   <h1>Git Collaboration</h1>
   <p class="subtitle">Remotes, pull requests, rebase, and pushing without destroying anyone's work</p>
   <p class="meta">AI-Assisted Software Development · 90-minute workshop</p>
-  <aside class="notes">T1 was one person and one repository. Today there are several people, several agents, and one shared remote. Every exercise runs offline against a local bare repository that stands in for GitHub.</aside>
+  <aside class="notes">T1 was one person and one repository. Today there are several people, several agents, and one shared remote. Every exercise runs offline against a local bare repository that stands in for GitHub. Refresher in plain words: a repository is a project plus its history; a commit is one saved snapshot with a unique ID (hash); a branch is a movable label on a commit; HEAD marks where you are now; a diff is the line-by-line difference between two versions; GitHub is a website that hosts shared copies of repositories.</aside>
 </section>
 
 <section>
@@ -123,18 +123,18 @@
 <section>
   <h2>One remote, many clones</h2>
   <div id="g-remotes"></div>
-  <aside class="notes">A remote is just another repository; here it's a bare repo in a directory. GitHub is the same idea on someone else's server. Clones are full copies with the full history. Nothing syncs automatically. Every transfer is an explicit fetch or push.</aside>
+  <aside class="notes">A remote is just another repository; here it's a bare repo in a directory. GitHub is the same idea on someone else's server. Clones are full copies with the full history. Nothing syncs automatically. Every transfer is an explicit fetch or push. Fetch = download new commits without changing your files; push = upload your commits. A URL is just an address, here a folder path.</aside>
 </section>
 
 <section>
   <h2>Vocabulary</h2>
   <table class="smaller">
     <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
-    <tr><td><b>remote</b></td><td>A named URL for another repository</td><td><code>origin</code> → <code>/tmp/slides-T2/origin.git</code></td></tr>
-    <tr><td><b>bare repository</b></td><td>A repo with no working tree, only <code>.git</code> contents. Servers use these.</td><td><code>git init --bare</code></td></tr>
+    <tr><td><b>remote</b></td><td>A named address (URL or folder path) for another copy of the repository, e.g. on a server</td><td><code>origin</code> → <code>/tmp/slides-T2/origin.git</code></td></tr>
+    <tr><td><b>bare repository</b></td><td>A repo with no working tree (no editable files), only the history in <code>.git</code>. Servers use these.</td><td><code>git init --bare</code></td></tr>
     <tr><td><b>remote-tracking branch</b></td><td>Your <i>last-known</i> copy of a remote branch. Read-only, and updated only by <code>fetch</code>/<code>pull</code>/<code>push</code>.</td><td><code>origin/main</code></td></tr>
     <tr><td><b>upstream</b></td><td>The remote branch your local branch tracks, used by bare <code>pull</code>/<code>push</code></td><td><code>main</code> ↔ <code>origin/main</code></td></tr>
-    <tr><td><b>ahead / behind</b></td><td>Commits you have that upstream lacks, and vice versa</td><td><code>[ahead 1, behind 1]</code></td></tr>
+    <tr><td><b>ahead / behind</b></td><td>Ahead: commits you have that upstream lacks. Behind: the reverse.</td><td><code>[ahead 1, behind 1]</code></td></tr>
   </table>
   <div class="callout smaller"><code>origin/main</code> is a <b>snapshot of what you last saw</b>, not a live view. It can be minutes or months out of date.</div>
 </section>
@@ -155,7 +155,7 @@
     </table>
     <div id="g-fetch"></div>
   </div>
-  <aside class="notes">Habit: fetch is always safe. Prefer fetch then look (log, diff) then integrate, over a blind pull, especially when an agent is the one running commands.</aside>
+  <aside class="notes">Habit: fetch is always safe. Prefer fetch then look (log, diff) then integrate, over a blind pull, especially when an agent is the one running commands. Fast-forward means the remote's branch label just slides forward along your history because its current commit is an ancestor of yours (reachable by walking backward), so nothing is lost. Integrate means combine their commits with yours.</aside>
 </section>
 
 <!-- ============================================================ REJECTED PUSH -->
@@ -178,7 +178,7 @@
 <section>
   <h2>Integrate option 1: rebase (replay my commits on top)</h2>
   <div id="g-pullrebase"></div>
-  <aside class="notes">Rebase doesn't move commits. It creates new ones with the same changes on a new parent. The new commit has a new hash, because its parent changed (T1's hash cascade). The old commit is abandoned.</aside>
+  <aside class="notes">Rebase (replay your commits on top of a new starting point) doesn't move commits. It creates new ones with the same changes on a new parent. The new commit has a new hash, because its parent changed (T1's hash cascade). The old commit is abandoned.</aside>
 </section>
 
 <section>
@@ -232,7 +232,7 @@
 <section>
   <h2>Rebase conflicts</h2>
   <div id="t-rconflict"></div>
-  <aside class="notes">Same idea as a merge conflict, but it happens while replaying one specific commit. Resolve, git add, git rebase --continue. Or --abort to go back to before the rebase.</aside>
+  <aside class="notes">Same idea as a merge conflict, but it happens while replaying one specific commit. Resolve (edit the file to the version you want, removing the conflict markers), git add, git rebase --continue. Or --abort to go back to before the rebase.</aside>
 </section>
 
 <section>
@@ -290,6 +290,7 @@
 <section>
   <h2><code>--force</code> vs <code>--force-with-lease</code></h2>
   <div id="s-lease"></div>
+  <aside class="notes">Force means overwrite the remote branch with mine even if that discards commits it has. A lease is a safety check: overwrite only if the remote is still exactly where I last saw it (my remote-tracking branch).</aside>
 </section>
 
 <section>
@@ -326,7 +327,7 @@
 <section>
   <h2>The PR lifecycle</h2>
   <div id="g-pr"></div>
-  <aside class="notes">Nothing here is git itself. PRs are a feature of the hosting platform (GitHub, GitLab, Gitea, Bitbucket). Git only provides the branches. The offline labs simulate the PR with a branch, a review checklist, and a merge.</aside>
+  <aside class="notes">A pull request is a page on the hosting platform that shows the diff between two branches, collects review comments, and runs automatic checks (CI, continuous integration: a server that runs the tests on every push) before the change is merged. A reviewer is a teammate who reads it. Nothing here is git itself. PRs are a feature of the hosting platform (GitHub, GitLab, Gitea, Bitbucket). Git only provides the branches. The offline labs simulate the PR with a branch, a review checklist, and a merge.</aside>
 </section>
 
 <section>
@@ -405,6 +406,7 @@ gh pr merge 12 --squash --delete-branch
     <tr><td>Block force pushes and deletion</td><td>History loss on the shared branch</td></tr>
     <tr><td>Require signed commits (optional)</td><td>Commits impersonating another author</td></tr>
   </table>
+  <aside class="notes">A protected branch is a branch the hosting platform locks with rules. Status checks are the automatic CI test results shown on a PR. A token is a secret password-like string a program uses to act as you; signing a commit attaches a cryptographic proof of who made it. Force-push means overwriting the remote's branch even though it is not a fast-forward.</aside>
   <div class="callout ai smaller">Give an agent a token that <b>can't</b> bypass these rules. Branch protection is what turns "please don't push to main" into "can't push to main."</div>
 </section>
 
@@ -449,7 +451,7 @@ gh pr merge 12 --squash --delete-branch
     <div id="t-worktree"></div>
     <div id="g-worktree"></div>
   </div>
-  <aside class="notes">Two agents in the same directory would overwrite each other's files and switch branches under each other. A worktree gives each its own directory and its own checked-out branch while sharing one object database. T3 goes deeper.</aside>
+  <aside class="notes">Two agents in the same directory would overwrite each other's files and switch branches under each other. A worktree (an extra working folder linked to the same repository) gives each its own directory and its own checked-out branch while sharing one object database. T3 goes deeper.</aside>
 </section>
 
 <section>

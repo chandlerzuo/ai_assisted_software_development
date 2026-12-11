@@ -33,7 +33,7 @@
   <h1>Git Recovery &amp; Power Tools</h1>
   <p class="subtitle">Undo anything. Recover what looks lost. Find where and why things changed.</p>
   <p class="meta">AI-Assisted Software Development · Builds on Module 04, T1, and T2</p>
-  <aside class="notes">This is the workshop that turns Git from something students fear into a safety net. Every terminal output in this deck is real, captured from the lab scenario scripts with a generic Student identity.</aside>
+  <aside class="notes">This is the workshop that turns Git from something students fear into a safety net. Every terminal output in this deck is real, captured from the lab scenario scripts with a generic Student identity. Vocabulary check before starting: a repository is the project folder plus its recorded history; a commit is one saved snapshot; a branch is a movable label on a commit; HEAD is the commit you are on now; the index (staging area) holds the changes selected for the next commit; the working tree is the ordinary files on disk; a remote is a shared copy on a server; a diff is the list of line changes between two versions; a shell command is a line typed in the terminal, and a flag such as --hard is an option that changes what it does.</aside>
 </section>
 
 <section>
@@ -92,6 +92,7 @@
 <section class="section-slide">
   <h2>1 · Three places your work lives</h2>
   <p>Every undo command is defined by which of them it changes</p>
+  <aside class="notes">Plain terms: working tree = the files you edit; index (staging area) = the changes you have marked with git add for the next commit; branch/HEAD = the saved history, and HEAD is the commit you are standing on. HEAD~1 means the commit just before HEAD. A pointer is just a label naming one commit.</aside>
 </section>
 
 <section>
@@ -126,6 +127,7 @@
 <section class="section-slide">
   <h2>2 · Choosing the right undo</h2>
   <p>Ask first: has this been pushed?</p>
+  <aside class="notes">Pushed means uploaded to a remote, a shared copy on a server, so teammates may already have those commits. Amend replaces the last commit; revert adds a new commit that does the opposite of an old one; restore overwrites a file with its committed or staged version; ORIG_HEAD is where HEAD was just before a merge or reset.</aside>
 </section>
 
 <section>
@@ -177,7 +179,7 @@
   <h2>An agent "cleaned up"</h2>
   <p class="smaller">It ran <code>git reset --hard HEAD~2</code> on <code>feature/discounts</code> and <code>git branch -D experiment/caching</code>. Watch where the commits go.</p>
   <div id="graph-reflog"></div>
-  <aside class="notes">Unreachable means no branch points to it. It does not mean deleted. The objects stay until garbage collection, and gc won't remove anything the reflog still references (by default, for 30 to 90 days).</aside>
+  <aside class="notes">Unreachable means no branch points to it. It does not mean deleted. The objects stay until garbage collection, and gc won't remove anything the reflog still references (by default, for 30 to 90 days). Garbage collection (git gc) is Git's periodic clean-up that deletes data nothing refers to. A dangling blob is file content Git stored that no commit refers to; git fsck --lost-found lists these. WIP means work in progress.</aside>
 </section>
 
 <section>
@@ -284,6 +286,7 @@ git rebase -i --autosquash main
 <section class="section-slide">
   <h2>6 · Finding when and why things changed</h2>
   <p>bisect, blame, and the pickaxe</p>
+  <aside class="notes">Terms: a binary search tests the middle of a range and throws away the half that cannot hold the answer. A regex (regular expression) is a text pattern, for example cents.*percent where .* means anything. A hash is the short code, like 44134c6, that names a commit. An exit code is the number a program returns when it ends: 0 means success, anything else means failure; bisect run depends on it.</aside>
 </section>
 
 <section>
@@ -355,6 +358,7 @@ git rebase -i --autosquash main
 <section class="section-slide">
   <h2>8 · Hooks and secrets</h2>
   <p>Stop mistakes at the door, and respond when one gets through</p>
+  <aside class="notes">A hook is a small script Git runs automatically at a set moment; a pre-commit hook that exits with a nonzero code cancels the commit. A secret is a credential such as a password or API key (a string that identifies and authorizes your program to a service). Rotating a secret means revoking it so the old value stops working and issuing a new one. CI is a server that automatically runs checks on every push.</aside>
 </section>
 
 <section>
@@ -392,6 +396,7 @@ git rebase -i --autosquash main
 
 <section>
   <h2>Large files</h2>
+  <aside class="notes">A clone is a full copy of the repository, including all history. .gitignore is a file listing paths Git should never track. node_modules is a folder of downloaded JavaScript libraries, and model weights are huge files of learned numbers. Git LFS keeps small pointers in Git and the big content on a separate server.</aside>
   <div class="cols middle">
     <div>
       <p>Git keeps <b>every version of every file forever</b>, in every clone.</p>

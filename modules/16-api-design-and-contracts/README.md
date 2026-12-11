@@ -7,9 +7,9 @@
 
 ## Why this matters
 
-An API is a promise. Once another team, a mobile app, or a paying customer depends on your API, you can't change it freely. A renamed field breaks their code; a changed error code breaks their retry logic; a "small" change in default sort order breaks their pagination. Mobile apps can stay in use for years without being updated, so a bad API decision can outlive the engineer who made it.
+An API (application programming interface) is the set of operations one program offers for other programs to call, such as "create a booking" or "list events". It is a promise about how those calls look and behave. Once another team, a mobile app, or a paying customer depends on your API, you can't change it freely. A renamed field (a named piece of data in a request or response) breaks their code; a changed error code breaks their retry logic (the code that automatically tries a failed call again); a "small" change in default sort order breaks their pagination (fetching a long list in pages). Mobile apps can stay in use for years without being updated, so a bad API decision can outlive the engineer who made it.
 
-APIs are also where distributed systems fail in subtle ways. The network drops a response, the client retries, and the customer is charged twice. A client asks for "all bookings" and the server tries to return two million rows. AI tools generate API endpoints very quickly, usually covering the happy path well and leaving out idempotency, pagination, error contracts, and versioning. This module teaches you to design APIs as contracts, to specify them precisely enough for an AI to implement, and to test that implementations honor them.
+APIs are also where distributed systems fail in subtle ways. The network drops a response, the client (the program making the call) retries, and the customer is charged twice. A client asks for "all bookings" and the server tries to return two million rows (records from a database table). AI tools generate API endpoints very quickly, usually covering the happy path well and leaving out idempotency (safe repeats, explained in Section 4), pagination, error contracts, and versioning. This module teaches you to design APIs as contracts, to specify them precisely enough for an AI to implement, and to test that implementations honor them.
 
 ## Learning objectives
 
@@ -29,19 +29,19 @@ After this module, students can:
 
 An API contract specifies, for each operation:
 
-- **Inputs:** parameters, request body schema, required vs. optional fields, valid ranges.
+- **Inputs:** parameters, request body schema (a description of the allowed shape of the data: which fields exist and what type each has), required vs. optional fields, valid ranges.
 - **Outputs:** response schema for each success case.
 - **Errors:** every error the caller may receive, how it's represented, and whether retrying could help.
 - **Semantics:** what the operation does, its side effects, ordering and consistency guarantees, and whether it's idempotent.
 - **Non-functional promises:** latency expectations, rate limits, size limits.
 
-This is the same idea as **design by contract** at the function level: *preconditions* (what the caller must guarantee), *postconditions* (what the callee guarantees in return), and *invariants*. A good docstring and a good API spec answer the same questions.
+(The **request body** is the data the client sends; the **response** is what comes back.) This is the same idea as **design by contract** at the function level: *preconditions* (what the caller must guarantee), *postconditions* (what the callee guarantees in return), and *invariants*. A good docstring and a good API spec answer the same questions.
 
 **Hyrum's Law:** *with enough users, every observable behavior of your API will be depended on by somebody*, whether documented or not. Response field order, error message text, timing. That's why you specify deliberately, and why you're careful about what you expose.
 
 ### 2. Resource-oriented HTTP design
 
-REST-style APIs model the domain as **resources** (nouns) and use HTTP methods as verbs:
+REST-style APIs model the domain as **resources** (nouns, such as events and bookings, each with its own URL) and use HTTP methods (the verb at the start of a request: `GET` reads, `POST` creates or triggers, `PUT` replaces, `PATCH` changes part of a resource, `DELETE` removes; Module 12) as verbs. In paths like `/v1/events/{event_id}`, the braces mark a placeholder for a real ID. A `Location` header is extra metadata sent with the response, here giving the new resource's URL. Status codes are the three-digit numbers a server returns to say what happened; the main ones are listed below.
 
 | Operation | Method & path | Success status | Idempotent? |
 |---|---|---|---|
@@ -52,9 +52,9 @@ REST-style APIs model the domain as **resources** (nouns) and use HTTP methods a
 | Partial update | `PATCH /v1/bookings/{id}` | 200 | Not necessarily |
 | Cancel a booking | `DELETE /v1/bookings/{id}` or `POST /v1/bookings/{id}/cancel` | 200/204 | Should be |
 
-- **Safe** methods (`GET`, `HEAD`) don't change state. Never make a `GET` that deletes or charges something: crawlers, prefetchers, and retries will trigger it.
+- **Safe** methods (`GET`, `HEAD`) don't change state. Never make a `GET` that deletes or charges something: crawlers (bots that follow links across websites), prefetchers (browsers that load links early), and retries will trigger it.
 - **Idempotent** methods (`GET`, `PUT`, `DELETE`) have the same effect whether called once or several times.
-- For actions that don't map neatly onto CRUD (cancel, refund, transfer), a sub-resource action like `POST /bookings/{id}/cancel` is clearer than contorting the design.
+- For actions that don't map neatly onto CRUD (create, read, update, delete: the four basic data operations; cancel, refund, and transfer are not any of these), a sub-resource action like `POST /bookings/{id}/cancel` is clearer than contorting the design.
 
 **Status codes that matter:**
 
@@ -75,7 +75,7 @@ REST-style APIs model the domain as **resources** (nouns) and use HTTP methods a
 
 ### 3. Error contracts
 
-Errors need a consistent, machine-readable format. A common shape (based on RFC 9457, "Problem Details"):
+Errors need a consistent, machine-readable format, meaning a program can read it without guessing at English sentences. A common shape (based on RFC 9457, "Problem Details"; an RFC is a numbered public standards document) uses JSON (a text format of named fields, such as `{"qty": 2}`):
 
 ```json
 HTTP/1.1 409 Conflict
@@ -93,14 +93,14 @@ Content-Type: application/problem+json
 ```
 
 - Clients branch on the stable `code`, not on human-readable text.
-- Include a `request_id` so support and logs can be correlated (Module 19).
-- **Never leak internals:** no stack traces, SQL, or file paths in error bodies (Module 18).
+- Include a `request_id` (a unique label for this one request) so support and logs can be correlated (Module 19).
+- **Never leak internals:** no stack traces (the printed list of function calls leading to a crash), SQL, or file paths in error bodies (Module 18).
 
 ### 4. Idempotency and retries
 
 Networks fail in an ambiguous way: if a client sends `POST /bookings` and the connection drops, the client **can't tell** whether the server processed the request. Retrying might double-book; not retrying might lose the booking.
 
-The standard fix is an **idempotency key**: the client generates a unique key per logical operation and sends it in a header. The server stores the key with the result and returns the saved result for any repeat.
+(An operation is **idempotent** if doing it several times has the same effect as doing it once.) The standard fix is an **idempotency key**: the client generates a unique key per logical operation and sends it in a header. The server stores the key with the result and returns the saved result for any repeat.
 
 ```http
 POST /v1/events/7/bookings
@@ -110,7 +110,7 @@ Content-Type: application/json
 {"qty": 2}
 ```
 
-Server-side design:
+Server-side design, as a database table (`PRIMARY KEY` means no two rows may share that combination of values, and the database enforces it; Module 15):
 
 ```sql
 CREATE TABLE idempotency_keys (
@@ -126,7 +126,7 @@ CREATE TABLE idempotency_keys (
 ```
 
 1. Try to insert `(user_id, key, request_hash, 'in_progress')`. The primary key makes this atomic.
-2. If the insert succeeds, perform the operation, ideally **in the same database transaction** as the booking, then store the response and mark it completed.
+2. If the insert succeeds, perform the operation, ideally **in the same database transaction** (a group of changes that all succeed or all fail together) as the booking, then store the response and mark it completed.
 3. If the key already exists:
    - completed with the same `request_hash` → return the stored response.
    - same key with a *different* body → return `422` (the client has a bug).
@@ -135,20 +135,20 @@ CREATE TABLE idempotency_keys (
 
 The idempotency key is scoped per user, so one user's key can't collide with or reveal another user's result. When calling downstream services (a payment provider), **pass an idempotency key to them too**, derived from your own, so your retries are also safe.
 
-Clients should retry only operations that are safe to retry, using **exponential backoff with jitter** (Module 19), and only on errors where retrying might help (timeouts, 429, 503).
+Clients should retry only operations that are safe to retry, using **exponential backoff with jitter** (waiting longer after each failure, with a random bit added to the wait; Module 19), and only on errors where retrying might help (timeouts, 429, 503).
 
 ### 5. Collections: pagination, filtering, sorting
 
-Never return unbounded lists. Two pagination styles:
+Never return unbounded lists (lists with no size limit). **Pagination** means returning a long list in small pages. Two styles:
 
 | Style | Request | Pros | Cons |
 |---|---|---|---|
 | **Offset** | `?limit=20&offset=40` | Simple; can jump to page N | Slow for deep offsets (the DB still scans skipped rows); items shift if data changes between requests |
 | **Cursor (keyset)** | `?limit=20&cursor=eyJzdGFydHNfYXQiOi4uLn0` | Fast at any depth; stable under inserts | Can't jump to page N |
 
-Cursor pagination uses the last item's sort key: `WHERE (starts_at, id) > (:last_starts_at, :last_id) ORDER BY starts_at, id LIMIT 20`. The tiebreaker (`id`) is essential: without it, rows with equal `starts_at` can be skipped or repeated. Make the cursor **opaque** (base64-encoded) so clients don't depend on its structure.
+Cursor pagination uses the last item's sort key: `WHERE (starts_at, id) > (:last_starts_at, :last_id) ORDER BY starts_at, id LIMIT 20`. The tiebreaker (`id`) is essential: without it, rows with equal `starts_at` can be skipped or repeated. Make the cursor **opaque** (base64-encoded, a way of turning data into plain text characters that looks like gibberish) so clients don't depend on its structure.
 
-Also specify: a default and maximum `limit`; a documented default sort order (Hyrum's Law will make it a contract anyway); and allowed filter fields, so clients can't filter on unindexed columns.
+Also specify: a default and maximum `limit`; a documented default sort order (Hyrum's Law will make it a contract anyway); and allowed filter fields, so clients can't filter on unindexed columns (columns with no database index, a lookup structure that makes searching fast; without one, the database must scan every row).
 
 ### 6. Versioning and compatibility
 
@@ -163,21 +163,21 @@ Classify every change:
 | Relaxing a validation rule | Tightening a validation rule |
 | | Changing default behavior (sort order, page size) |
 
-**Robustness principle for clients:** ignore unknown fields, and handle unknown enum values gracefully. Document this expectation so the compatible changes above really are compatible.
+**Robustness principle for clients:** ignore unknown fields, and handle unknown enum values (fields restricted to a fixed set of allowed values, such as `"held"` or `"cancelled"`) gracefully. Document this expectation so the compatible changes above really are compatible.
 
 Versioning strategies:
 
 - **URL versioning** (`/v1/...`, `/v2/...`): explicit and easy to route. The most common choice for public APIs.
 - **Header or media-type versioning** (`Accept: application/vnd.example.v2+json`): cleaner URLs, but less visible.
-- **Date-based versions** (`API-Version: 2025-06-01`): clients pin a date, and the server transforms responses for older versions.
+- **Date-based versions** (`API-Version: 2025-06-01`): clients pin a date, and the server transforms responses for older versions. (In the header examples, a *header* is a labeled line of metadata attached to a request or response.)
 
-Whatever the scheme, the hard part is **deprecation**: announce the change, add `Deprecation` and `Sunset` headers, measure who still calls the old version, contact them, and only then remove it. Within one version, make only compatible changes.
+Whatever the scheme, the hard part is **deprecation**: announce the change, add `Deprecation` and `Sunset` headers (standard headers that tell clients "this is going away" and "on this date"), measure who still calls the old version, contact them, and only then remove it. Within one version, make only compatible changes.
 
 Internal APIs evolve the same way, through **expand/contract** (as with schema migrations in Module 15): add the new field, migrate callers, then remove the old one.
 
 ### 7. Specifying the contract: OpenAPI
 
-**OpenAPI** is the standard machine-readable format for HTTP API contracts. It enables documentation, client generation, request validation, and contract tests from a single source of truth.
+**OpenAPI** is the standard machine-readable format for HTTP API contracts, written in YAML (a text format that uses indentation, like JSON without the braces) or JSON. It enables documentation, client generation, request validation, and contract tests from a single source of truth. In the example below, `$ref` means "reuse the definition named here", and `additionalProperties: false` means "reject any field not listed."
 
 ```yaml
 openapi: 3.1.0
@@ -214,31 +214,33 @@ paths:
         "429": {description: Rate limited}
 ```
 
-**Spec-first workflow with AI:** write or review the OpenAPI spec yourself, then give it to the AI as the implementation target. Frameworks like FastAPI generate a spec *from* code. That's useful too, but then review the generated spec as the contract, because it shows exactly what you're promising.
+**Spec-first workflow with AI:** write or review the OpenAPI spec yourself, then give it to the AI as the implementation target. Frameworks like FastAPI (a Python library for building web APIs) generate a spec *from* code. That's useful too, but then review the generated spec as the contract, because it shows exactly what you're promising.
 
 ### 8. Contract testing
 
-- **Schema validation tests:** call each endpoint and validate responses against the spec. Property-based tools like [Schemathesis](https://schemathesis.readthedocs.io/) generate many requests from an OpenAPI spec and report responses that violate it, including 500s on unexpected input.
+A **contract test** checks that the real service behaves as the spec promises.
+
+- **Schema validation tests:** call each endpoint and validate responses against the spec. Property-based tools (which generate many varied inputs automatically instead of a few hand-written ones; Module 05) like [Schemathesis](https://schemathesis.readthedocs.io/) generate many requests from an OpenAPI spec and report responses that violate it, including 500s on unexpected input.
 - **Behavioral tests:** idempotency (same key twice → one booking, same response), pagination (walking all pages yields every item exactly once, even with concurrent inserts), and error codes (sold out → 409 with code `SOLD_OUT`).
-- **Consumer-driven contract tests** (for example, Pact): each client records the requests and response fields it relies on, and the provider's CI verifies it still satisfies them. This catches breaking changes before deploy (Module 21).
+- **Consumer-driven contract tests** (for example, Pact): each client records the requests and response fields it relies on, and the provider's CI (continuous integration: a server that automatically builds and tests every change; Module 21) verifies it still satisfies them. This catches breaking changes before deploy (Module 21).
 - **Compatibility checks:** tools such as `oasdiff` compare two OpenAPI versions and flag breaking changes in CI.
 
 ### 9. Beyond REST
 
 | Style | Shape | Good for | Watch out for |
 |---|---|---|---|
-| **REST/JSON** | Resources over HTTP | Public APIs, broad client compatibility | Over- and under-fetching; loose typing |
-| **gRPC** | Typed RPC over HTTP/2, Protocol Buffers | Internal service-to-service calls; streaming; strict schemas | Harder for browsers to call directly; binary payloads are harder to inspect |
-| **GraphQL** | Client specifies the fields it wants | Many client types with different data needs | Expensive queries need limits; caching and authorization are per-field |
-| **Events / messages** | Async publish/subscribe | Decoupled reactions ("ticket purchased → send email") | Ordering, duplicates, and schema evolution (Module 24) |
+| **REST/JSON** | Resources over HTTP | Public APIs, broad client compatibility | Over- and under-fetching (getting more or less data than needed); loose typing (no strict declared data types) |
+| **gRPC** | Typed RPC (remote procedure call: calling a function that runs on another machine) over HTTP/2 (a faster version of HTTP), Protocol Buffers (a compact binary data format) | Internal service-to-service calls; streaming; strict schemas | Harder for browsers to call directly; binary payloads are harder to inspect |
+| **GraphQL** | Client specifies the fields it wants (one endpoint, a query language) | Many client types with different data needs | Expensive queries need limits; caching and authorization are per-field |
+| **Events / messages** | Async (the sender doesn't wait for a reply) publish/subscribe (senders post messages to a topic; any interested receivers get them) | Decoupled reactions ("ticket purchased → send email") | Ordering, duplicates, and schema evolution (Module 24) |
 
-Protobuf schemas have their own compatibility rules: never reuse a field number, and add new fields as optional. These are the same principles as Section 6, enforced by tooling.
+Protobuf (Protocol Buffers) schemas have their own compatibility rules: never reuse a field number, and add new fields as optional. These are the same principles as Section 6, enforced by tooling.
 
 ## What we skip (and why)
 
 - **REST doctrine debates** (HATEOAS, Richardson maturity levels). Few production APIs follow them strictly, and they rarely affect design quality.
 - **SOAP/WSDL and XML-RPC.** Legacy; you'll recognize them if you meet them.
-- **Hand-writing request handlers and serializers.** Frameworks and AI generate these. Your job is the contract and its tests.
+- **Hand-writing request handlers (the functions that answer each endpoint) and serializers (code that converts objects to JSON).** Frameworks and AI generate these. Your job is the contract and its tests.
 - **Building a GraphQL server or gRPC toolchain in depth.** We cover when to choose them and their pitfalls.
 
 ## How AI gets this wrong
@@ -249,10 +251,10 @@ Protobuf schemas have their own compatibility rules: never reuse a field number,
 | **Wrong status codes** | 200 with `{"error": ...}`; 500 for validation failures; 404 for "forbidden" inconsistently | Spec every error; contract tests check codes |
 | **Unbounded lists** | `GET /events` returns everything | Require `limit` with a maximum; review every collection endpoint |
 | **Offset pagination without a stable sort** | Items duplicated or skipped across pages | Require a tiebreaker; test page-walking with concurrent inserts |
-| **Leaking internals** | ORM models serialized directly (exposing `password_hash` and internal IDs); stack traces in errors | Separate response schemas from DB models; `additionalProperties: false` on inputs |
-| **Mass assignment** | `PATCH` accepts any field, including `role` or `price` | Allowlist updatable fields explicitly (Module 18) |
+| **Leaking internals** | ORM (a library mapping database rows to code objects) models serialized (converted to JSON) directly (exposing `password_hash` and internal IDs); stack traces in errors | Separate response schemas from DB models; `additionalProperties: false` on inputs |
+| **Mass assignment** (a client sets fields it should not control) | `PATCH` accepts any field, including `role` or `price` | Allowlist updatable fields explicitly (Module 18) |
 | **Silent breaking changes** | A "cleanup" renames `starts_at` to `start_time` | Run a spec diff in CI; review response schema changes as contract changes |
-| **Inconsistent conventions** | `camelCase` in one endpoint, `snake_case` in another; mixed error shapes | API style guide in context; linting the spec (e.g., Spectral) |
+| **Inconsistent conventions** | `camelCase` in one endpoint, `snake_case` in another; mixed error shapes | API style guide in context; linting the spec (automatic style checking, e.g., Spectral) |
 | **Unsafe `GET`s** | `GET /bookings/{id}/cancel` | Review every `GET` for side effects |
 
 ## Labs (open-source LLM)
@@ -260,19 +262,19 @@ Protobuf schemas have their own compatibility rules: never reuse a field number,
 ### Lab 16.1: Spec first, then implement
 
 - **Goal:** Write the P2 API contract and have an AI implement it.
-- **Setup:** A 14B+ model if possible (OpenAPI files are long), Aider, FastAPI (or your P2 framework).
+- **Setup:** A 14B+ model (a model with 14 billion parameters; bigger models handle long files better) if possible (OpenAPI files are long), Aider, FastAPI (or your P2 framework).
 - **Steps:**
   1. Write an OpenAPI 3.1 spec for P2's core operations: list events (cursor-paginated), get an event, create a booking (with `Idempotency-Key`), get a booking, cancel a booking. Define a `Problem` error schema and list every error response.
   2. Ask the model to review your spec: *"List ambiguities, missing error cases, and inconsistencies in this OpenAPI spec."* Accept or reject each suggestion, with a reason.
   3. Have the agent implement the endpoints against the spec, in your P2 repo.
-  4. Run Schemathesis against the running service (`schemathesis run http://127.0.0.1:8000/openapi.json`, or point it at your spec file). Record every violation found and fix them.
+  4. Run Schemathesis against the running service (`schemathesis run http://127.0.0.1:8000/openapi.json` tells the tool to fetch the spec from your locally running server, where `127.0.0.1` means "this computer" and `8000` is the port, or point it at your spec file). Record every violation found and fix them.
 - **Deliverable:** The spec, the review decisions, and the Schemathesis results before and after fixes.
 
 ### Lab 16.2: Make bookings idempotent
 
 - **Goal:** Implement and prove idempotency under retries.
 - **Steps:**
-  1. Write tests first: (a) the same key and body twice → one booking, identical responses; (b) the same key with a different body → 422; (c) two *concurrent* requests with the same key → exactly one booking; (d) different users using the same key value → independent bookings.
+  1. Write tests first: (a) the same key and body twice → one booking, identical responses; (b) the same key with a different body → 422; (c) two *concurrent* (simultaneous) requests with the same key → exactly one booking; (d) different users using the same key value → independent bookings.
   2. Ask the agent to implement idempotency keys using the table design from Section 4.
   3. Review the implementation specifically for: is the key insert atomic? Is the booking created in the same transaction as the key record? What happens if the process crashes between creating the booking and storing the response?
   4. Simulate a dropped response: add a test-only fault that raises an error after commit but before the response is sent, then retry from the client.
@@ -284,7 +286,7 @@ Protobuf schemas have their own compatibility rules: never reuse a field number,
 - **Steps:**
   1. Your instructor provides 12 proposed changes to the P2 API. For each, classify it as compatible or breaking, without AI.
   2. Ask the model to classify the same list. Compare results; for disagreements, find out who is right by checking against client behavior.
-  3. Run `oasdiff breaking` between your spec and a modified version that contains three of the changes. Did the tool agree with you?
+  3. Run `oasdiff breaking` (a command that compares two spec files and lists breaking changes) between your spec and a modified version that contains three of the changes. Did the tool agree with you?
   4. For one breaking change you actually want, write a migration plan: new version or expand/contract, deprecation headers, and a timeline.
 - **Deliverable:** The classification table (yours, the model's, and the tool's) and the migration plan.
 

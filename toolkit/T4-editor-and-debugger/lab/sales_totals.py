@@ -3,7 +3,11 @@
 The total is lower than the finance team expects, and there is no error.
 Use a conditional breakpoint to find the bad record (see Lab T4.3).
 """
-import random
+import random  # "import" pulls in Python's built-in random-number code
+
+# Key terms: a "record" is one row of data, stored here as a dict (named values like
+# {"id": 1, "qty": 2}). "price_cents" is stored in cents so money stays whole numbers.
+# A fixed "seed" makes the random numbers repeat identically every run.
 
 
 def load_records(n=10_000, seed=42):

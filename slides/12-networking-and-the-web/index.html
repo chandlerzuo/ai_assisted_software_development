@@ -71,6 +71,7 @@
     </ol>
     <div class="callout smaller"><b>Real output</b> in this deck comes from <code>curl 8.7.1</code> and Python 3.12 against this module's <code>lab/tiny_api.py</code> and a TLS variant of it, both bound to <code>127.0.0.1</code> on the instructor's laptop. Internet-scale examples (DNS root servers, cross-ocean RTTs) are labeled <b>illustrative</b>.</div>
   </div>
+  <aside class="notes">Glossary for newcomers: network = computers exchanging messages; client = the program that asks, server = the program that answers; protocol = an agreed set of rules for how two programs talk; packet = one small chunk of data sent across a network; round trip (RTT) = time for a message to go there and the reply to return; API = a way for programs (not people) to talk to a service.</aside>
 </section>
 
 <section>
@@ -117,6 +118,7 @@
     <tr><td>Link</td><td>Ethernet, Wi-Fi</td><td>Delivery to the next hop</td></tr>
   </table>
   <p class="smaller"><b>IP is unreliable.</b> TCP builds reliability on top by numbering bytes, acknowledging them, and retransmitting what's lost. That reliability costs latency.</p>
+  <aside class="notes">Layers work like a postal system: street address (IP), truck (link), envelope with delivery guarantee (TCP), sealed contents (TLS), the letter itself (HTTP). Each layer relies on the one below and offers a simpler promise upward.</aside>
 </section>
 
 <section>
@@ -148,12 +150,13 @@
       <tr><td><code>10.0.0.0/8</code><br><code>172.16.0.0/12</code><br><code>192.168.0.0/16</code></td><td>private: homes and data centers, not routable on the internet</td></tr>
     </table>
   </div>
+  <aside class="notes">IP address = a machine's address on a network; port = a number naming which program on that machine should get the traffic (like an apartment number). CIDR notation such as /8 says how many leading bits name the network. NAT = a home router shares one public address among many devices.</aside>
 </section>
 
 <section>
   <h2>Binding matters: <code>127.0.0.1</code> vs. <code>0.0.0.0</code></h2>
   <div id="graph-bind"></div>
-  <aside class="notes">The lsof line on the next slide is real: tiny_api.py listens on 127.0.0.1:8000 only. The 0.0.0.0 case is illustrative; we deliberately did not run it. Inside a container 0.0.0.0 is normal, and port publishing (-p 127.0.0.1:8000:8000) controls exposure.</aside>
+  <aside class="notes">The lsof line on the next slide is real: tiny_api.py listens on 127.0.0.1:8000 only. The 0.0.0.0 case is illustrative; we deliberately did not run it. Inside a container 0.0.0.0 is normal, and port publishing (-p 127.0.0.1:8000:8000) controls exposure. Bind = a program claims an address and port and starts listening. 127.0.0.1 is localhost (this machine only); 0.0.0.0 means every network interface, so anyone who can reach the machine can connect. A firewall is a filter that blocks some network traffic; 'refused' means the machine answered that nothing listens there, while a timeout means no answer came back. A container is an isolated mini-environment for running a program (Toolkit T6).</aside>
 </section>
 
 <section>
@@ -193,6 +196,7 @@ api.example.com.  <span class="y">300</span>  IN  A  <span class="g">203.0.113.1
     </div>
     <div id="term-hosts"></div>
   </div>
+  <aside class="notes">DNS = the internet's phone book, mapping names to IP addresses. TTL = time to live: how many seconds a cached answer may be reused. A cache is a saved copy of an earlier answer. /etc/hosts is a local text file of manual name-to-address entries. dig is a command-line DNS lookup tool.</aside>
 </section>
 
 <section>
@@ -210,7 +214,7 @@ api.example.com.  <span class="y">300</span>  IN  A  <span class="g">203.0.113.1
 <section>
   <h2>Connection life: handshake, data, teardown</h2>
   <div id="seq-tcp"></div>
-  <aside class="notes">The handshake costs one round trip before any data flows. Sequence numbers count bytes. ACK n means "I have everything before byte n". Teardown is a FIN from each side. This is why reusing connections matters: every new connection pays at least one RTT, plus TLS.</aside>
+  <aside class="notes">The handshake costs one round trip before any data flows. Sequence numbers count bytes. ACK n means "I have everything before byte n". Teardown is a FIN from each side. This is why reusing connections matters: every new connection pays at least one RTT, plus TLS. TCP = the protocol that makes an unreliable network look like a dependable pipe. Handshake = three short messages (SYN 'I'd like to connect', SYN-ACK 'OK, me too', ACK 'confirmed') before data flows. Retransmit = resend what wasn't acknowledged. Head-of-line blocking = one lost packet delays everything behind it, like a slow car on a single-lane road.</aside>
 </section>
 
 <section>
@@ -234,6 +238,7 @@ conn.recv(1024)             # one recv
       <div class="callout ai">Hand-written socket code that assumes <code>recv(1024)</code> returns exactly one message is a classic AI bug. Use a framing protocol (HTTP, length prefixes) or a library.</div>
     </div>
   </div>
+  <aside class="notes">Socket = the operating system's handle for one network connection. send hands bytes to the network; recv reads bytes. A stream has no message boundaries, so one send may arrive as several recv calls.</aside>
 </section>
 
 <section>
@@ -246,6 +251,7 @@ client = httpx.Client(timeout=5.0)   # create once
 def fetch(u): return client.get(u)   # reuse
 </code></pre></div>
   </div>
+  <aside class="notes">UDP = no connection, no reliability, no ordering; fast but best-effort. QUIC = a newer protocol built on UDP that adds reliability with less head-of-line blocking. Connection pool = a set of open connections kept for reuse. File descriptor = a numbered handle to an open file or connection (Module 10).</aside>
 </section>
 
 <!-- ============================================================ 5 LATENCY -->
@@ -284,6 +290,7 @@ def fetch(u): return client.get(u)   # reuse
       <p>So for APIs: fewer round trips, reused connections, and no chains of sequential calls.</p>
     </div>
   </div>
+  <aside class="notes">Bandwidth = data per second (pipe width); latency = time for one bit to arrive (pipe length). ms = millisecond, a thousandth of a second. CDN = content delivery network: servers spread worldwide that keep copies of content near users.</aside>
 </section>
 
 <!-- ============================================================ 6 TLS -->
@@ -325,6 +332,7 @@ def fetch(u): return client.get(u)   # reuse
       </ul>
     </div>
   </div>
+  <aside class="notes">Certificate = a signed statement 'this public key belongs to this hostname'. CA = certificate authority, a trusted organization that signs certificates. Public key = one half of a matched pair of keys used in encryption. Encryption scrambles data so only the intended reader can read it. Self-signed = signed by the server itself, so no CA vouches for it.</aside>
 </section>
 
 <!-- ============================================================ 7 HTTP -->
@@ -342,6 +350,7 @@ def fetch(u): return client.get(u)   # reuse
 <section>
   <h2>Anatomy of a request and a response</h2>
   <div id="frames-anatomy"></div>
+  <aside class="notes">Method = what to do (GET, POST); path = which resource; headers = labeled metadata lines (Name: value); body = the payload after a blank line, here in JSON (a text format of named values and lists in braces and brackets). Bearer token = a credential proving who you are. Idempotency key = a unique ID so a repeated request isn't processed twice.</aside>
 </section>
 
 <section>
@@ -396,6 +405,7 @@ def fetch(u): return client.get(u)   # reuse
       <li>POSTs that matter take an <code>Idempotency-Key</code> (Module 16)</li>
     </ul>
   </div>
+  <aside class="notes">REST = a style of web API where URLs name things (resources, like an order) and HTTP methods are the verbs. Idempotent = doing it twice leaves the same result as once (setting a value to 5 yes; adding 1 no). Safe = no side effects.</aside>
 </section>
 
 <section>
@@ -421,6 +431,7 @@ def fetch(u): return client.get(u)   # reuse
       <p>HTTP/1.1: one request at a time per connection. HTTP/2: many multiplexed on one TCP connection. HTTP/3: over QUIC. Same semantics.</p>
     </div>
   </div>
+  <aside class="notes">Cookie = a small value the server asks the browser to store and send back on every request to that site. HttpOnly = not readable by page JavaScript; Secure = HTTPS only; SameSite limits cross-site sending (defends against CSRF, where a malicious site makes your browser send a request to a site you're logged into). ETag = a fingerprint of the content; a 304 reply means 'unchanged, reuse your copy'.</aside>
 </section>
 
 <section>
@@ -462,6 +473,7 @@ app.add_middleware(CORSMiddleware,
       <div class="callout warn">CORS is enforced <b>by browsers only</b>. It doesn't stop <code>curl</code>, scripts, or other servers. It's not authentication. Auth tokens and server-side checks are.</div>
     </div>
   </div>
+  <aside class="notes">JavaScript = the language that runs inside web pages. Origin = scheme + host + port. CORS = how a server opts in to letting other origins read its responses; browsers enforce it, not servers or curl.</aside>
 </section>
 
 <!-- ============================================================ 9 FAILURES -->
@@ -490,6 +502,7 @@ client = httpx.Client(timeout=httpx.Timeout(
       <p>A slow dependency without timeouts ties up all your threads until <i>you</i> stop responding: a <b>cascading failure</b>.</p>
     </div>
   </div>
+  <aside class="notes">Timeout = giving up after waiting too long. Connect timeout = can't establish the connection; read timeout = connected but the response is slow. Thread = an independent line of execution inside a program (Module 11). Cascading failure = one failing component drags down those that depend on it.</aside>
 </section>
 
 <section>
@@ -503,6 +516,7 @@ client = httpx.Client(timeout=httpx.Timeout(
     <tr><td>429</td><td>You're rate-limited</td><td>Yes, after <code>Retry-After</code></td></tr>
     <tr><td>400 / 401 / 403 / 404 / 422</td><td>Your request is wrong</td><td><b>No</b>: it won't change</td></tr>
   </table>
+  <aside class="notes">Transient = temporary. Exponential backoff = doubling the wait between retries (0.1 s, 0.2 s, 0.4 s...). Jitter = random variation added so many clients don't retry in lockstep (a thundering herd).</aside>
 </section>
 
 <section>
@@ -549,6 +563,7 @@ for attempt in range(1, 5):
 <section>
   <h2>Who actually sent that 502?</h2>
   <div id="graph-proxy"></div>
+  <aside class="notes">Proxy = a server that sits between client and server. Reverse proxy (nginx, Envoy) receives requests on behalf of the real server. Load balancer = spreads requests across several identical servers. API gateway = a front door that routes and checks API calls. 502/504 usually come from a proxy and mean the server behind it failed or was slow.</aside>
 </section>
 
 <section>
@@ -575,6 +590,7 @@ for attempt in range(1, 5):
     <tr><td>What did the browser do?</td><td>Dev tools → Network tab (timing, headers, CORS errors)</td></tr>
     <tr><td>Certificate details?</td><td><code>openssl s_client -connect host:443 -servername host</code></td></tr>
   </table>
+  <aside class="notes">All terminal commands (Toolkit T5): curl makes an HTTP request and prints the result; dig asks DNS; nc (netcat) tries a raw connection to a port; lsof and ss list which programs listen on which ports; ping sends a small test message (ICMP) and times the reply; traceroute and mtr list the machines a packet passes through; openssl s_client shows a server's certificate.</aside>
 </section>
 
 <section>

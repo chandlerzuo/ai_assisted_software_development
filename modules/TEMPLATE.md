@@ -1,6 +1,6 @@
 # Module NN: Title
 
-> **Replaces / compresses:** which parts of traditional CS courses this module covers.
+> **Replaces / compresses:** which parts of traditional CS courses this module covers. Name the course in plain words (for example, "data structures") and add a short gloss for anything a first-time student wouldn't know.
 > **Time:** ~1 week (2 lectures, 1 lab, 6–8 hours independent work)
 > **Prerequisites:** modules this builds on.
 
@@ -16,7 +16,7 @@ After this module, students can:
 
 ## Core concepts
 
-The lesson itself, as several subsections. Explain the ideas clearly for a reader with high-school math and no programming background (adjusted for what earlier modules covered). Use short code snippets (mostly Python) as **reading material**, plus diagrams in ASCII or Mermaid, worked examples, and math where it helps. Depth should match what a strong new-grad engineer knows.
+The lesson itself, as several subsections. Explain the ideas clearly for a reader with high-school math and no programming background (adjusted for what earlier modules covered). **Define every technical term in plain language at its first use in the module** (bold it there), or point to the module that teaches it. Don't use a term in an explanation of a simpler one. Add every new term to the [glossary](../resources/glossary.md). Use short code snippets (mostly Python) as **reading material**, introduced with a sentence saying what they do, plus diagrams in ASCII or Mermaid, worked examples, and math where it helps. Depth should match what a strong new-grad engineer knows.
 
 ## What we skip (and why)
 

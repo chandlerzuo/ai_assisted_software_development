@@ -7,7 +7,8 @@ Specification (what this program SHOULD do):
 - letter(avg): return the letter grade for an average:
   90 or above -> "A", 80 or above -> "B", 70 or above -> "C",
   60 or above -> "D", anything lower -> "F".
-- report(students): `students` maps a name to a list of scores.
+- report(students): `students` is a dictionary (a collection of pairs, here
+  name -> list of scores).
   Print one line per student, in alphabetical order by name, formatted as
   "<name>: <average rounded to 1 decimal place> <letter>".
   A student with no scores is printed as "<name>: N/A".
@@ -16,6 +17,8 @@ How to experiment:
     python3 grade_report.py            # runs the demo at the bottom
     python3 -i grade_report.py         # runs the demo, then lets you type
     >>> average([89, 90])              # your own calls at the >>> prompt
+                                       # (>>> is Python's "type here" marker;
+                                       # don't type it yourself)
 """
 
 

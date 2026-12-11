@@ -7,11 +7,13 @@
 
 ## Why this matters
 
-Nearly every piece of software you'll build talks over a network: browsers to servers, services to databases, services to other services, and your coding agent to its model. Networks are slow compared to everything else on a computer (Module 09), and they **fail in partial, confusing ways**. A request can time out after the server already did the work. DNS can return a stale address. A certificate can expire on a Saturday. A service can accept connections but never respond.
+Nearly every piece of software you'll build talks over a network (computers exchanging messages): browsers to **servers** (programs that wait for requests and answer them), services to databases, services to other services, and your coding agent to its model. Networks are slow compared to everything else on a computer (Module 09), and they **fail in partial, confusing ways**. A request can time out after the server already did the work. DNS can return a stale address. A certificate can expire on a Saturday. A service can accept connections but never respond.
 
 AI-generated network code almost always assumes the network is fast and reliable: no timeouts, no retries (or retries without limits), certificate verification switched off "to fix an error", servers bound to every interface, and CORS "fixed" by allowing everything. Each of these is a real incident waiting to happen.
 
-Your goal in this module is a working mental model of what happens between "send request" and "get response", and the vocabulary and tools to debug it when it breaks. This is also the base for Project 2 (a web API), which starts this week.
+Your goal in this module is a working mental model of what happens between "send request" and "get response", and the vocabulary and tools to debug it when it breaks. This is also the base for Project 2 (a web API, meaning a program other programs talk to over HTTP), which starts this week.
+
+**Key terms.** A **client** is the program that sends a request; a **server** is the program that answers it. A **protocol** is an agreed set of rules for how two programs talk, like the etiquette of a phone call. A **packet** is one small chunk of data sent across a network; big messages are cut into many packets, like a long letter mailed as several envelopes. A **round trip (RTT)** is the time for a message to go there and the reply to come back.
 
 ## Learning objectives
 
@@ -30,7 +32,7 @@ After this module, students can:
 
 ### 1. Layers: who promises what
 
-Networking is built in layers. Each one relies on the layer below and offers a simpler promise to the layer above.
+Networking is built in layers, like a postal system (street addresses, trucks, envelopes, letter contents). Each one relies on the layer below and offers a simpler promise to the layer above.
 
 | Layer | Example | Promise | Unit |
 |---|---|---|---|
@@ -44,24 +46,25 @@ Key insight: **IP is unreliable**. TCP builds reliability on top by numbering by
 
 ### 2. Addresses and ports
 
-- **IP address:** identifies a machine's network interface. IPv4 looks like `93.184.216.34` (32 bits ≈ 4.3 billion addresses, which ran out). IPv6 looks like `2606:2800:220:1:248:1893:25c8:1946` (128 bits).
-- **Port:** a 16-bit number (0–65535) that identifies a program on a machine. Conventions: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 5432 Postgres, 6379 Redis. A connection is identified by (source IP, source port, destination IP, destination port, protocol).
+- **IP address:** identifies a machine's network interface (its connection to a network, such as the Wi-Fi card), like a street address for a building. IPv4 looks like `93.184.216.34` (32 bits ≈ 4.3 billion addresses, which ran out). IPv6 looks like `2606:2800:220:1:248:1893:25c8:1946` (128 bits).
+- **Port:** a 16-bit number (0–65535) that identifies a program on a machine, like an apartment number within the building's street address. Conventions: 22 SSH (remote login), 53 DNS, 80 HTTP, 443 HTTPS, 5432 Postgres and 6379 Redis (two database programs; Module 15). A connection is identified by (source IP, source port, destination IP, destination port, protocol).
 - **Special addresses:**
   - `127.0.0.1` / `::1` (**localhost**): this machine only, never leaves it.
   - `0.0.0.0` as a bind address means **all interfaces**, so anyone who can reach your machine can connect.
   - Private ranges `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`: used inside homes and data centers, not routable on the public internet.
+- **CIDR notation** like `/8` says how many leading bits of the address name the network; the rest name machines in it. You only need to recognize it.
 - **NAT:** your home router shares one public IP among many devices by rewriting addresses and ports.
 
-**Binding matters for security.** A development server bound to `0.0.0.0` on a laptop at a coffee shop is reachable by everyone on that Wi-Fi. Bind development servers to `127.0.0.1` unless you deliberately need otherwise (inside a container, binding `0.0.0.0` is normal, and *port publishing* controls exposure; use `-p 127.0.0.1:8000:8000`).
+**Binding matters for security.** To **bind** means a program claims an address and port and starts listening for connections. A development server bound to `0.0.0.0` on a laptop at a coffee shop is reachable by everyone on that Wi-Fi. Bind development servers to `127.0.0.1` unless you deliberately need otherwise (inside a **container**, an isolated mini-environment for running a program, covered in the Containers toolkit, binding `0.0.0.0` is normal, and *port publishing*, the setting that maps a container's port to your machine, controls exposure; use the Docker option `-p 127.0.0.1:8000:8000`).
 
-**Connection refused vs. timeout:** "connection refused" means the machine answered but nothing listens on that port (the service is down or on another port). A **connect timeout** usually means a firewall is silently dropping packets, or the host is unreachable. Different causes, different fixes.
+**Connection refused vs. timeout:** "connection refused" means the machine answered but nothing listens on that port (the service is down or on another port). A **connect timeout** (giving up after waiting too long) usually means a **firewall** (a filter that blocks certain network traffic) is silently dropping packets, or the host is unreachable. Different causes, different fixes.
 
 ### 3. DNS: names to addresses
 
 The **Domain Name System** maps names like `api.example.com` to IP addresses. A lookup:
 
-1. Your program asks the OS resolver, which checks its cache and `/etc/hosts`.
-2. If not cached, it asks a **recursive resolver** (your ISP's, the corporate one, or a public one like `1.1.1.1`).
+1. Your program asks the OS resolver (the operating-system component that looks names up), which checks its **cache** (a saved copy of earlier answers, kept to avoid repeating work) and `/etc/hosts` (a local text file of manual name-to-address entries).
+2. If not cached, it asks a **recursive resolver** (run by your ISP, i.e. internet service provider, or the corporate network, or a public one like `1.1.1.1`).
 3. The recursive resolver asks the **root servers** → the `.com` servers → `example.com`'s **authoritative** servers, which give the answer.
 4. Every answer carries a **TTL** (time to live, in seconds), and caches keep it that long.
 
@@ -73,26 +76,26 @@ What goes wrong:
 - **DNS is a dependency.** If DNS fails, everything fails. "It's always DNS" is a running joke among operators for a reason.
 - **Latency:** an uncached lookup can take tens to hundreds of milliseconds.
 
-`dig api.example.com` shows the answer, the TTL, and which server responded.
+`dig api.example.com` (`dig` is a command-line DNS lookup tool) shows the answer, the TTL, and which server responded.
 
 ### 4. TCP: reliable streams, at a price
 
-A TCP connection starts with a **three-way handshake** (SYN, SYN-ACK, ACK), which costs **one round trip (RTT)** before any data flows. Then TCP:
+**TCP** (Transmission Control Protocol) is the protocol that makes an unreliable network look like a dependable pipe between two programs. A TCP connection starts with a **three-way handshake** (three short messages: SYN "I'd like to connect", SYN-ACK "OK, me too", ACK "confirmed"), which costs **one round trip (RTT)** before any data flows. Then TCP:
 
 - Splits the byte stream into segments and numbers them.
 - Retransmits segments that aren't acknowledged.
-- Delivers bytes **in order** to the application. A lost packet delays everything behind it (head-of-line blocking).
+- Delivers bytes **in order** to the application. A lost packet delays everything behind it (called head-of-line blocking, like one slow car holding up a single-lane road).
 - Uses **flow control** (don't overwhelm the receiver) and **congestion control** (don't overwhelm the network). New connections start slowly and ramp up.
 
-TCP is a **stream, not messages.** One `send` of 10 KB might arrive as several `recv` calls of different sizes. Application protocols (HTTP, length-prefixed formats) add message framing on top. Hand-written socket code that assumes one send = one receive is a classic bug.
+TCP is a **stream, not messages.** One `send` (a call that hands bytes to the network) of 10 KB might arrive as several `recv` calls (calls that read bytes) of different sizes. Application protocols (HTTP, length-prefixed formats) add message framing on top. Hand-written socket code that assumes one send = one receive is a classic bug.
 
-**UDP** skips all of this: no connection, no reliability, no ordering. Used where speed beats reliability (DNS queries, video calls, games) and as the base for **QUIC** (HTTP/3), which reimplements reliability with less head-of-line blocking.
+**UDP** (User Datagram Protocol) skips all of this: no connection, no reliability, no ordering. Used where speed beats reliability (DNS queries, video calls, games) and as the base for **QUIC** (HTTP/3), which reimplements reliability with less head-of-line blocking.
 
-**Connection reuse.** Because setting up TCP (and TLS) costs round trips, clients should keep connections open and reuse them: HTTP keep-alive, connection pools for databases and HTTP clients. Creating a new HTTP client per request is a common AI-generated inefficiency. It also leaks sockets and file descriptors (Module 10).
+**Connection reuse.** Because setting up TCP (and TLS) costs round trips, clients should keep connections open and reuse them: HTTP keep-alive, connection pools for databases and HTTP clients. Creating a new HTTP client per request is a common AI-generated inefficiency. It also leaks sockets (the operating system's handle for one network connection) and file descriptors (numbered handles to open files and connections; Module 10).
 
 ### 5. Latency math
 
-Light in fiber travels at about 200,000 km/s, roughly 5 µs per km. New York to London is about 5,600 km, so ≈ 28 ms one way and ≈ 56 ms round trip, *at best*. Real RTTs are higher (≈ 70–80 ms) because of routing.
+Light in fiber travels at about 200,000 km/s, roughly 5 µs per km. New York to London is about 5,600 km, so ≈ 28 ms one way (1 ms = one thousandth of a second; 1 µs = one millionth) and ≈ 56 ms round trip, *at best*. Real RTTs are higher (≈ 70–80 ms) because of routing.
 
 A fresh HTTPS request to a server one RTT away costs approximately:
 
@@ -104,7 +107,7 @@ A fresh HTTPS request to a server one RTT away costs approximately:
 | HTTP request → response | 1 (+ server processing time) |
 | **Total** | **≈ 3–4 RTTs** |
 
-At 80 ms RTT, that's over 300 ms before any server work, versus 80 ms on a reused connection. Hence: reuse connections, put content near users (CDNs, Module 23), and avoid chains of sequential requests.
+At 80 ms RTT, that's over 300 ms before any server work, versus 80 ms on a reused connection. Hence: reuse connections, put content near users (**CDNs**, content delivery networks: servers spread around the world that keep copies of content; Module 23), and avoid chains of sequential requests.
 
 **Bandwidth vs. latency:** bandwidth is how much data per second (like the width of a pipe). Latency is how long one bit takes to arrive (the pipe's length). Transfer time ≈ latency + size / bandwidth. For small API responses, latency dominates. For a 1 GB download, bandwidth does.
 
@@ -113,20 +116,20 @@ At 80 ms RTT, that's over 300 ms before any server work, versus 80 ms on a reuse
 **TLS** (formerly SSL) wraps a TCP connection to provide:
 
 1. **Confidentiality:** eavesdroppers see only encrypted bytes.
-2. **Integrity:** tampering is detected.
+2. **Integrity:** tampering is detected. (Encryption scrambles data so only the intended reader can read it.)
 3. **Server authentication:** you're really talking to `bank.example.com`, not an impostor.
 
-Authentication works through **certificates**. The server presents a certificate saying "this public key belongs to `bank.example.com`", signed by a **certificate authority (CA)** your OS or browser trusts. The client checks the signature chain, the hostname, and the expiry date.
+Authentication works through **certificates**. The server presents a certificate saying "this public key (one half of a matched pair of keys used in encryption) belongs to `bank.example.com`", signed by a **certificate authority (CA)** your OS or browser trusts. The client checks the signature chain, the hostname, and the expiry date.
 
 Rules:
 
-- **Never disable certificate verification** (`verify=False` in Python `requests`, `rejectUnauthorized: false` in Node, `curl -k`). It silently removes protection against impostors. AI tools suggest this often as a "fix" for certificate errors. The real fix is to install the right CA bundle or correct the hostname.
+- **Never disable certificate verification** (`verify=False` in Python's `requests` library, a popular add-on package for making HTTP calls; `rejectUnauthorized: false` in Node, a JavaScript runtime; `curl -k`). It silently removes protection against impostors. AI tools suggest this often as a "fix" for certificate errors. The real fix is to install the right CA bundle or correct the hostname.
 - **Certificates expire.** Expired certificates have taken down major services. Automate renewal (e.g., Let's Encrypt / ACME) and alert before expiry.
 - HTTPS everywhere, including internal service-to-service traffic where practical.
 
 ### 7. HTTP: the language of the web
 
-HTTP is a text-based request/response protocol (HTTP/2 and HTTP/3 are binary on the wire but have the same semantics).
+HTTP (HyperText Transfer Protocol) is the protocol browsers and web APIs use. It is a text-based request/response protocol (HTTP/2 and HTTP/3 are binary on the wire but have the same semantics).
 
 ```
 POST /api/orders HTTP/1.1
@@ -137,6 +140,8 @@ Idempotency-Key: 3f1c9a2e-...
 
 {"item_id": "sku-123", "quantity": 2}
 ```
+
+The first line is the **method** (what to do), the **path** (which resource), and the version. The lines below it are **headers** (labeled metadata, `Name: value`). After a blank line comes the **body** (the payload), here written in **JSON** (JavaScript Object Notation, a text format of named values and lists in braces and brackets). `Authorization: Bearer ...` carries a token proving who you are, and an `Idempotency-Key` is a unique ID that lets the server recognize a repeated request (explained below).
 
 ```
 HTTP/1.1 201 Created
@@ -157,7 +162,9 @@ Location: /api/orders/9876
 | POST | Create / perform an action | no | **no** (unless you add idempotency keys) |
 | PATCH | Partial update | no | not necessarily |
 
-Why it matters: clients, proxies, and browsers may **retry** idempotent requests automatically. A GET that changes state (`GET /delete?id=5`) can be triggered by link prefetchers and crawlers. That's a real bug class.
+**Resource** means a thing the server manages, such as an order, named by its path. **Safe** and **idempotent** are defined in the table's header: idempotent means doing it twice leaves the same result as doing it once (setting a value to 5 is idempotent; adding 1 is not).
+
+Why it matters: clients, proxies (intermediary servers, section 10), and browsers may **retry** idempotent requests automatically. A GET that changes state (`GET /delete?id=5`) can be triggered by link prefetchers and crawlers (programs that load links automatically, ahead of the user or to index pages). That's a real bug class.
 
 **Status codes:**
 
@@ -170,17 +177,17 @@ Why it matters: clients, proxies, and browsers may **retry** idempotent requests
 
 Common AI mistakes: returning 200 with `{"error": ...}` in the body, using 500 for validation errors, and confusing 401 (who are you?) with 403 (I know who you are, and you're not allowed).
 
-**Headers** carry metadata: `Content-Type`, `Authorization`, `Cache-Control`, `Set-Cookie`/`Cookie`, `Location`, `Retry-After`, `User-Agent`, and tracing headers (Module 19).
+**Headers** carry metadata: `Content-Type`, `Authorization`, `Cache-Control` (how long to reuse a response), `Set-Cookie`/`Cookie`, `Location`, `Retry-After`, `User-Agent`, and tracing headers (Module 19).
 
-**Cookies** let servers store small values in the browser, which sends them back on every request to that site. Session cookies should be `HttpOnly` (not readable by JavaScript), `Secure` (HTTPS only), and `SameSite=Lax` or `Strict` (limits cross-site sending, defends against CSRF). Module 18 covers this in depth.
+**Cookies** let servers store small values in the browser, which sends them back on every request to that site. Session cookies should be `HttpOnly` (not readable by JavaScript, the language that runs inside web pages), `Secure` (HTTPS only), and `SameSite=Lax` or `Strict` (limits cross-site sending, defends against CSRF, cross-site request forgery, where a malicious site makes your browser send a request to another site you're logged into). Module 18 covers this in depth.
 
-**Caching headers:** `Cache-Control: max-age=3600` lets browsers and CDNs reuse a response for an hour. `ETag` plus `If-None-Match` lets clients revalidate cheaply (304). Wrong caching headers can serve one user's private data to another through a shared cache.
+**Caching headers:** `Cache-Control: max-age=3600` lets browsers and CDNs reuse a response for an hour. `ETag` (a fingerprint of the response's content) plus `If-None-Match` lets clients ask "has it changed?" and get a tiny 304 reply if not. Wrong caching headers can serve one user's private data to another through a shared cache.
 
 **HTTP versions:** HTTP/1.1 sends one request at a time per connection. HTTP/2 multiplexes many requests over one TCP connection. HTTP/3 runs over QUIC (UDP). Application semantics are the same.
 
 ### 8. The browser: same-origin policy and CORS
 
-A browser runs code from many sites at once, so it enforces the **same-origin policy**: JavaScript from `https://evil.example` can't read responses from `https://bank.example`. An *origin* is scheme + host + port.
+A browser runs code from many sites at once, so it enforces the **same-origin policy**: JavaScript from `https://evil.example` can't read responses from `https://bank.example`. An *origin* is scheme (`https`) + host (`bank.example`) + port.
 
 **CORS** (Cross-Origin Resource Sharing) is how a server *opts in* to letting specific other origins read its responses, using headers like `Access-Control-Allow-Origin: https://app.example`.
 
@@ -188,9 +195,9 @@ The common AI "fix" for CORS errors is `Access-Control-Allow-Origin: *`, sometim
 
 ### 9. Failure behavior: timeouts and retries
 
-On a network, **"no response" is ambiguous**: the request may never have arrived, the server may still be working, or it may have finished and the response was lost. Design for it:
+On a network, **"no response" is ambiguous**: the request may never have arrived, the server may still be working, or it may have finished and the response was lost. Design for it.
 
-**Always set timeouts.** Many HTTP clients have **no timeout by default** (Python's `requests` waits forever). A slow dependency then ties up all your threads until your service stops responding too. That's a cascading failure.
+**Always set timeouts.** Many HTTP clients have **no timeout by default** (Python's `requests` waits forever). A slow dependency (something your service calls) then ties up all your threads (independent lines of execution inside a program; Module 11) until your service stops responding too. That's a **cascading failure**: one failing component drags down the ones that depend on it.
 
 ```python
 import httpx
@@ -203,14 +210,16 @@ Distinguish the **connect timeout** (can't establish a connection) from the **re
 
 - Retry only on **transient** failures: connection errors, timeouts, 502/503/504, 429 (honoring `Retry-After`). Don't retry 400/401/403/404/422, because the result won't change.
 - Retry only **idempotent** operations, or use idempotency keys for POSTs (Module 16).
-- Use **exponential backoff with jitter** (wait 0.1 s, 0.2 s, 0.4 s…, each randomized) and a **maximum** number of attempts.
+- Use **exponential backoff with jitter** (double the wait each time and randomize it: 0.1 s, 0.2 s, 0.4 s…) and a **maximum** number of attempts.
 - Without jitter, many clients retry in sync and hammer a recovering server (a "thundering herd"). Retries multiply load: 3 retries at each of 3 layers of services is up to 4³ = 64× the traffic. Module 19 covers retry budgets and circuit breakers.
 
 ### 10. Proxies, load balancers, and what sits in between
 
-Between client and server there are often several intermediaries: CDNs, load balancers, reverse proxies (nginx, Envoy), API gateways, corporate proxies. Each one can terminate TLS, add headers (`X-Forwarded-For` carries the original client IP), impose its own timeouts, and return its own errors. A `502 Bad Gateway` or `504 Gateway Timeout` usually comes from a proxy, meaning the server *behind* it failed or was too slow. Module 23 covers load balancing.
+Between client and server there are often several intermediaries: CDNs, **load balancers** (spread requests across several identical servers), **reverse proxies** (nginx, Envoy: servers that receive requests on behalf of the real server and forward them), API gateways (a front door that routes and checks API calls), corporate proxies. Each one can terminate TLS (decrypt it so the next hop sees plain HTTP), add headers (`X-Forwarded-For` carries the original client IP), impose its own timeouts, and return its own errors. A `502 Bad Gateway` or `504 Gateway Timeout` usually comes from a proxy, meaning the server *behind* it failed or was too slow. Module 23 covers load balancing.
 
 ### 11. Debugging toolkit
+
+These are terminal commands (Toolkit T5). In plain terms: `curl` makes an HTTP request and prints the result; `dig` asks DNS; `nc` (netcat) tries a raw connection to a port; `lsof`/`ss` list which programs are listening on which ports; `ping` sends a small test message (ICMP, a basic network "are you there?" protocol) and times the reply; `traceroute`/`mtr` list the machines a packet passes through; `openssl s_client` shows a server's certificate.
 
 | Question | Tool |
 |---|---|

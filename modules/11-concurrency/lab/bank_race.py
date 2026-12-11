@@ -8,6 +8,13 @@ a database round trip, a log call, an HTTP request). Setting it to 0 makes the
 race rarer, but it does NOT remove the bug.
 
 This file is intentionally buggy. Your job is to fix withdraw().
+
+Terms: a thread is an independent line of execution inside one program; the
+50 threads here all share the same Account object. A race condition means the
+result depends on exact timing. A lock (threading.Lock) lets only one thread
+at a time run a protected block, the "critical section". A barrier makes every
+thread wait until all have arrived, so they start together. An invariant is a
+fact that must always hold (here: balance never negative, at most 10 successes).
 """
 
 import threading

@@ -58,12 +58,13 @@
     </ol>
     <div class="callout smaller">Animations: <b>▶</b> play, <b>▶|</b> step. Keyboard: <code>]</code> step, <code>[</code> back, <code>\</code> play/pause.<br><br>All demo servers in this deck ran on <code>127.0.0.1</code> and were stopped afterwards.</div>
   </div>
+  <aside class="notes">Plain terms: production is the live system real users use. Reliability is how the software behaves when things go wrong (slow or crashed dependencies, traffic spikes). Observability is being able to see from outside what the system is doing. A dependency is another service or system your code relies on. On-call means taking turns being the person who responds when the service breaks.</aside>
 </section>
 
 <section>
   <h2>On-sale morning</h2>
   <div id="graph-story"></div>
-  <aside class="notes">Nothing in the code is wrong in the usual sense. Every line passes its unit tests. The system is still down, and nobody can say when it started. That's the gap this module closes.</aside>
+  <aside class="notes">Nothing in the code is wrong in the usual sense. Every line passes its unit tests. The system is still down, and nobody can say when it started. That's the gap this module closes. A thread is one line of execution handling one request (Module 11). A load balancer spreads incoming requests across copies of the service. Latency is how long a request takes. A health check is a URL the platform calls regularly to ask whether the service is okay.</aside>
 </section>
 
 <section>
@@ -93,12 +94,13 @@
     <div class="card smaller"><h4>Error budget</h4><code>1 − SLO</code> of requests may fail.<br><br>At 1M bookings a month and 99.9%: <b>1,000 failures</b> allowed.<br><br>Budget left → take risk. Budget spent → slow launches, fix reliability.</div>
   </div>
   <p class="smaller fragment">Only <b>5xx</b> counts against availability. A 400 is the caller's fault and costs you nothing.</p>
+  <aside class="notes">SLI (service level indicator): a measured number reflecting user experience, such as the fraction of requests that succeed. SLO (service level objective): the target for that number over a time window. Error budget: how much failure the SLO allows, 1 minus the SLO. SLA: a contract with consequences if missed. Availability means the service is working when needed. 5xx is an HTTP status code starting with 5, meaning the server failed (Module 12).</aside>
 </section>
 
 <section>
   <h2>The nines, computed</h2>
   <div id="cells-nines"></div>
-  <aside class="notes">Every row is computed in JavaScript from 1 − SLO. Students should be able to produce this table in their head: each extra nine divides downtime by ten.</aside>
+  <aside class="notes">Every row is computed in JavaScript from 1 − SLO. Students should be able to produce this table in their head: each extra nine divides downtime by ten. 99.9% is called three nines. Downtime allowed is simply (1 minus availability) times the length of the period.</aside>
 </section>
 
 <section>
@@ -127,18 +129,19 @@
       <p class="tiny muted">From the <i>Site Reliability Workbook</i>, "Alerting on SLOs". The short window makes the alert stop quickly after recovery.</p>
     </div>
   </div>
+  <aside class="notes">Burn rate: how many times faster than the sustainable pace you are using up the error budget. Burn rate 1 would use exactly the whole budget by the end of the window.</aside>
 </section>
 
 <section>
   <h2>A burn-rate alert, firing</h2>
   <div id="plot-burn"></div>
-  <aside class="notes">Synthetic data, generated in JS. The 5-minute window alone would have paged on the brief spike at hour 2. Requiring the 1-hour window too suppresses it. During the real incident at hour 6, both windows cross, and the page fires. The fire time in the caption is computed from the series.</aside>
+  <aside class="notes">Synthetic data, generated in JS. The 5-minute window alone would have paged on the brief spike at hour 2. Requiring the 1-hour window too suppresses it. During the real incident at hour 6, both windows cross, and the page fires. The fire time in the caption is computed from the series. An alert is an automatic notification when a measured signal crosses a threshold. To page someone is to notify them urgently, for example on their phone.</aside>
 </section>
 
 <section>
   <h2>Serial dependencies multiply</h2>
   <div id="graph-serial"></div>
-  <aside class="notes">Each frame multiplies in one more hard dependency. Adding a hard dependency can only lower availability. Then the redundancy frames: independent replicas help a lot, but correlated failures (same rack, same bad deploy) break the independence assumption.</aside>
+  <aside class="notes">Each frame multiplies in one more hard dependency. Adding a hard dependency can only lower availability. Then the redundancy frames: independent replicas help a lot, but correlated failures (same rack, same bad deploy) break the independence assumption. Serial means every request needs all of them at once. A replica is an identical running copy. Independent failures means one failing does not make the other more likely to fail.</aside>
 </section>
 
 <section>
@@ -152,6 +155,7 @@
     </div>
     <div id="plot-tail"></div>
   </div>
+  <aside class="notes">p99 means 99 of every 100 requests are faster than this value. The mean is the ordinary average. Tail latency means the slowest few percent of requests.</aside>
 </section>
 
 <!-- ============================================================ FAILURES -->
@@ -173,12 +177,13 @@
     <tr><td>Bad change</td><td>A deploy or config breaks things</td><td>Most incidents start here (Module 20)</td></tr>
   </table>
   <p class="smaller fragment">A crashed server is detected and removed in seconds. A slow one keeps accepting work and ties up resources everywhere upstream.</p>
+  <aside class="notes">A process is a running program (Module 10). Deadlock: two tasks each waiting for the other forever (Module 11). GC pause: the memory cleaner briefly freezes the program. A node is one machine in a cluster. Gray failure: working, but badly.</aside>
 </section>
 
 <section>
   <h2>Anatomy of a cascading failure</h2>
   <div id="graph-cascade"></div>
-  <aside class="notes">Walk this slowly. Each API server has 8 worker threads. Every checkout call parks a thread for 20 seconds waiting on payments. Within seconds every thread is parked, including the ones that would have served GET /events. Health checks time out, the load balancer pulls API-1, its traffic moves to API-2, which falls over faster. Users retry, doubling the load.</aside>
+  <aside class="notes">Walk this slowly. Each API server has 8 worker threads. Every checkout call parks a thread for 20 seconds waiting on payments. Within seconds every thread is parked, including the ones that would have served GET /events. Health checks time out, the load balancer pulls API-1, its traffic moves to API-2, which falls over faster. Users retry, doubling the load. Cascading: one failure causes others. Thread exhaustion means all the worker threads are busy or stuck. A deploy is releasing new code to production.</aside>
 </section>
 
 <!-- ============================================================ PATTERNS -->
@@ -203,13 +208,13 @@ resp = requests.post(PAYMENT_URL, json=payload,
     </div>
     <div id="term-timeout"></div>
   </div>
-  <aside class="notes">Real output. slow.py is a 7-line http.server on 127.0.0.1:9100 that sleeps 30 s per request. Without a timeout the client waited the full 30 seconds; with timeout=2.0 it gave up at 2.01 s. The server was stopped after the demo.</aside>
+  <aside class="notes">Real output. slow.py is a 7-line http.server on 127.0.0.1:9100 that sleeps 30 s per request. Without a timeout the client waited the full 30 seconds; with timeout=2.0 it gave up at 2.01 s. The server was stopped after the demo. A timeout is a limit on how long to wait for a reply before giving up. requests is a popular Python library for calling web services. (1.0, 3.0) means a 1 second connect limit and a 3 second read limit.</aside>
 </section>
 
 <section>
   <h2>Choosing the number: a latency budget</h2>
   <div id="seq-budget"></div>
-  <aside class="notes">The endpoint promises 1 s at p99. That budget is shared out among the calls it makes. A 5-second timeout on one call is meaningless if the whole request must finish in one. Pick each timeout a bit above the dependency's measured p99.9, and within your own remaining budget.</aside>
+  <aside class="notes">The endpoint promises 1 s at p99. That budget is shared out among the calls it makes. A 5-second timeout on one call is meaningless if the whole request must finish in one. Pick each timeout a bit above the dependency's measured p99.9, and within your own remaining budget. A latency budget is the total time your endpoint promises, which must be split among all the calls it makes.</aside>
 </section>
 
 <section>
@@ -237,6 +242,7 @@ def call_with_retries(fn, attempts=3, base=0.1, cap=2.0):
     </code></pre>
   </div>
   <div class="callout bad smaller">Never retry a 400 or 401. And a timeout on "charge card" doesn't tell you whether the charge happened, so a blind retry can charge twice.</div>
+  <aside class="notes">Transient errors are temporary ones that may succeed on a second try. 429 means too many requests; 503 means temporarily unavailable; 400 means your request is wrong; 401 means not logged in. Idempotent means safe to repeat (Module 16). Exponential backoff waits longer after each failure. Jitter adds randomness to the wait.</aside>
 </section>
 
 <section>
@@ -248,18 +254,19 @@ def call_with_retries(fn, attempts=3, base=0.1, cap=2.0):
 <section>
   <h2>Why jitter: 500 clients after a blip</h2>
   <div id="plot-herd"></div>
-  <aside class="notes">This is a simulation running in your browser right now (seeded). 500 clients all fail at t=0. The server can serve 40 requests per 50 ms bucket; the rest fail and retry. Without jitter, every retry lands in the same bucket and fails again: synchronized waves. With full jitter, retries spread out under capacity and the backlog drains. The drain times in the caption come from the simulation.</aside>
+  <aside class="notes">This is a simulation running in your browser right now (seeded). 500 clients all fail at t=0. The server can serve 40 requests per 50 ms bucket; the rest fail and retry. Without jitter, every retry lands in the same bucket and fails again: synchronized waves. With full jitter, retries spread out under capacity and the backlog drains. The drain times in the caption come from the simulation. A thundering herd is many clients retrying at the same instant, overloading a recovering service. Blip means a brief outage.</aside>
 </section>
 
 <section>
   <h2>Retry at one layer</h2>
   <div id="cells-amp"></div>
+  <aside class="notes">A gateway is the front door that routes requests to services. Retries multiply across layers: 3 retries at each of 4 layers is 81 calls.</aside>
 </section>
 
 <section>
   <h2>Circuit breaker</h2>
   <div id="cb"></div>
-  <aside class="notes">Generated by a real breaker implementation in the deck's JS: open after 3 consecutive failures, cool down for 3 ticks, then let one probe through. Watch the right-hand log: while open, calls fail fast without touching the dependency. That protects your threads and gives the dependency room to recover.</aside>
+  <aside class="notes">Generated by a real breaker implementation in the deck's JS: open after 3 consecutive failures, cool down for 3 ticks, then let one probe through. Watch the right-hand log: while open, calls fail fast without touching the dependency. That protects your threads and gives the dependency room to recover. Named after an electrical breaker: after repeated failures it opens and stops calls. Half-open lets a few test requests through to check recovery.</aside>
 </section>
 
 <section>
@@ -269,7 +276,7 @@ def call_with_retries(fn, attempts=3, base=0.1, cap=2.0):
     <div class="card smaller"><h4>In code</h4>A separate, bounded connection pool or semaphore per dependency: <code>httpx.Limits(max_connections=3)</code> for payments; a different client for everything else.</div>
     <div class="card smaller"><h4>When the compartment is full</h4>Don't queue without bound. Fail fast with a clear 503 for <i>checkout only</i>, and let the circuit breaker stop sending calls.</div>
   </div>
-  <aside class="notes">Same 8 threads as the cascading-failure slide. Without bulkheads, payments takes all 8. With a bounded pool of 3 for payments, the other 5 keep serving events and holds. The ship metaphor: watertight compartments.</aside>
+  <aside class="notes">Same 8 threads as the cascading-failure slide. Without bulkheads, payments takes all 8. With a bounded pool of 3 for payments, the other 5 keep serving events and holds. The ship metaphor: watertight compartments. Named after ship compartments that stop flooding from spreading. A connection pool is a fixed set of reusable connections to a service.</aside>
 </section>
 
 <section>
@@ -282,13 +289,13 @@ def call_with_retries(fn, attempts=3, base=0.1, cap=2.0):
       <p class="fragment"><b>Graceful degradation:</b> decide in advance what to turn off. Recommendations down? Show the event page without them.</p>
     </div>
   </div>
-  <aside class="notes">Real output from queue_demo.py: queue.Queue(maxsize=3) with put_nowait. AI code nearly always writes queue.Queue() with no maxsize.</aside>
+  <aside class="notes">Real output from queue_demo.py: queue.Queue(maxsize=3) with put_nowait. AI code nearly always writes queue.Queue() with no maxsize. Load is the amount of incoming work. Shedding means dropping some of it. A queue is a waiting line; bounded means it has a maximum length. Backpressure means pushing back on senders when full.</aside>
 </section>
 
 <section>
   <h2>Health checks: liveness vs. readiness</h2>
   <div id="graph-health"></div>
-  <aside class="notes">Liveness: is the process running? If not, restart it. Readiness: can I serve right now? If not, stop sending me traffic. The trap is a readiness probe that checks every dependency, including optional ones: one hiccup in recommendations takes the whole fleet out of rotation.</aside>
+  <aside class="notes">Liveness: is the process running? If not, restart it. Readiness: can I serve right now? If not, stop sending me traffic. The trap is a readiness probe that checks every dependency, including optional ones: one hiccup in recommendations takes the whole fleet out of rotation. Liveness asks is the process running; restart it if not. Readiness asks can it take traffic right now. A fleet is all running copies; rotation is the set currently receiving traffic.</aside>
 </section>
 
 <!-- ============================================================ ERROR HANDLING -->
@@ -317,6 +324,7 @@ def get_hold(hold_id):
                       # and returns 404. SLI looks great.
     </code></pre>
   </div>
+  <aside class="notes">An exception is Python's way of signaling an error. Propagate means pass the error upward to a handler that can deal with it. A stack trace is the list of function calls leading to an error.</aside>
 </section>
 
 <section>
@@ -340,12 +348,13 @@ def get_hold(hold_id):
     <tr><td><b>Traces</b></td><td>One request's path across services, as timed spans</td><td><i>Where</i> the time went</td><td>Moderate; usually sampled</td></tr>
   </table>
   <div class="callout smaller"><b>OpenTelemetry</b> is the vendor-neutral standard for emitting all three. Learn its concepts once; the dashboards change.</div>
+  <aside class="notes">A log is a timestamped written record of an event. A metric is a number recorded over time. A trace follows one request across services, as a tree of timed spans (one per step). Sampled means only a fraction are recorded. Monitoring tells you whether something is wrong; observability helps you ask why.</aside>
 </section>
 
 <section>
   <h2>Structured vs. unstructured logs</h2>
   <div id="frames-logs"></div>
-  <aside class="notes">The JSON line is the real output of the structured logger in our demo. The point is what you can ask afterwards: filter by request_id, aggregate by reason, compute p99 of duration_ms.</aside>
+  <aside class="notes">The JSON line is the real output of the structured logger in our demo. The point is what you can ask afterwards: filter by request_id, aggregate by reason, compute p99 of duration_ms. Structured means named key-value fields (usually JSON, a text format of named fields) that programs can search, rather than free-form sentences. A request ID is a unique label for one request, used to find every log line for it. Log levels (DEBUG, INFO, WARNING, ERROR) label severity.</aside>
 </section>
 
 <section>
@@ -363,12 +372,13 @@ http_request_duration_seconds_bucket{route,le}
     </code></pre></div>
     <div class="card"><h4>USE, for every resource</h4><ul class="smaller"><li><b>U</b>tilization: % busy</li><li><b>S</b>aturation: queue length, waiting threads</li><li><b>E</b>rrors: device or pool errors</li></ul><p class="smaller muted">For the cascade: payment pool saturation would have shown 8/8 threads waiting before any user noticed.</p></div>
   </div>
+  <aside class="notes">RED: Rate, Errors, Duration, for request-driven services. USE: Utilization, Saturation, Errors, for resources like CPU or disk. Saturation means how much work is waiting. A counter only goes up; a gauge goes up and down; a histogram counts values in ranges.</aside>
 </section>
 
 <section>
   <h2>A latency histogram, and its percentiles</h2>
   <div id="hist"></div>
-  <aside class="notes">2,000 synthetic latencies, generated with a seeded RNG in the deck: mostly around 45 ms, a slower 7% around 200 ms, and a 1% tail out to seconds. Every number on this slide (mean, p50, p95, p99) is computed in JS by nearest rank. Note the mean lands where almost no requests are.</aside>
+  <aside class="notes">2,000 synthetic latencies, generated with a seeded RNG in the deck: mostly around 45 ms, a slower 7% around 200 ms, and a 1% tail out to seconds. Every number on this slide (mean, p50, p95, p99) is computed in JS by nearest rank. Note the mean lands where almost no requests are. A histogram counts how many requests fell in each time range, from which percentiles can be computed.</aside>
 </section>
 
 <section>
@@ -380,12 +390,13 @@ http_request_duration_seconds_bucket{route,le}
 <section>
   <h2>Cardinality: label by template, never by raw value</h2>
   <div id="cells-card"></div>
+  <aside class="notes">Cardinality is the number of distinct label values; each creates its own time series. A label is a name tag on a metric, such as route. A route template is the path with a placeholder (/events/{id}) rather than the real ID.</aside>
 </section>
 
 <section>
   <h2>Tracing: where did the 3 seconds go?</h2>
   <div id="waterfall"></div>
-  <aside class="notes">Illustrative trace of one confirm request. The trace ID is created at the edge and propagated in the W3C traceparent header to every downstream call. Each service records spans. The waterfall answers in one glance what logs would take twenty minutes to piece together.</aside>
+  <aside class="notes">Illustrative trace of one confirm request. The trace ID is created at the edge and propagated in the W3C traceparent header to every downstream call. Each service records spans. The waterfall answers in one glance what logs would take twenty minutes to piece together. A span is one timed step inside a trace. Propagated means the trace ID is passed along in headers (labeled metadata lines on a request). OpenTelemetry is the vendor-neutral standard for emitting logs, metrics, and traces.</aside>
 </section>
 
 <section>
@@ -409,7 +420,7 @@ http_request_duration_seconds_bucket{route,le}
 <section>
   <h2>Symptoms page; causes go on dashboards</h2>
   <div id="cells-alerts"></div>
-  <aside class="notes">Different examples from the exercises on purpose. For each one, ask: if this fires at 3 a.m., is a user hurting, and is there something the on-call can do? Every page links a runbook: what it means, how to check impact, first mitigation steps.</aside>
+  <aside class="notes">Different examples from the exercises on purpose. For each one, ask: if this fires at 3 a.m., is a user hurting, and is there something the on-call can do? Every page links a runbook: what it means, how to check impact, first mitigation steps. A symptom is what users feel (errors, slowness); a cause is the underlying reason (high CPU). A dashboard is a screen of live graphs. A runbook is a step-by-step guide for responding to a specific alert. Alert fatigue: so many noisy alerts that people start ignoring them.</aside>
 </section>
 
 <!-- ============================================================ INCIDENTS -->
@@ -421,7 +432,7 @@ http_request_duration_seconds_bucket{route,le}
 <section>
   <h2>An incident, minute by minute</h2>
   <div id="timeline"></div>
-  <aside class="notes">Illustrative timeline. Point out the gaps: 4 minutes from bad deploy to symptom, 7 more to page (alert windows), and 17 from page to mitigation. The root cause took another hour, but users stopped hurting at 09:31 because the team rolled back first.</aside>
+  <aside class="notes">Illustrative timeline. Point out the gaps: 4 minutes from bad deploy to symptom, 7 more to page (alert windows), and 17 from page to mitigation. The root cause took another hour, but users stopped hurting at 09:31 because the team rolled back first. An incident is a live problem affecting users. Mitigate means stop the user impact first (for example roll back, meaning return to the previous version; or fail over, meaning switch to a backup) and diagnose afterwards.</aside>
 </section>
 
 <section>
@@ -444,6 +455,7 @@ http_request_duration_seconds_bucket{route,le}
     <div class="card fragment"><h4>5 · Action items</h4>Owner and due date; fix systems</div>
   </div>
   <div class="callout ok smaller fragment" style="margin-top:16px">"Blameless" doesn't mean nobody is responsible. It means assuming people acted reasonably with what they knew, and fixing the system that let a reasonable action cause an outage.</div>
+  <aside class="notes">A postmortem is a written review after an incident. Blameless means assuming people acted reasonably with what they knew and fixing the system instead. Five whys: ask why repeatedly to dig past the surface cause. An action item is a concrete follow-up task with an owner and date.</aside>
 </section>
 
 <section>
@@ -460,6 +472,7 @@ http_request_duration_seconds_bucket{route,le}
     <li><b>Large-scale chaos engineering platforms.</b> We do simple failure injection here and in P3.</li>
     <li><b>Detailed capacity planning.</b> Module 25 covers the back-of-envelope estimation an entry-level engineer needs.</li>
   </ul>
+  <aside class="notes">Chaos engineering means deliberately breaking things to test resilience. MTBF is mean time between failures. Capacity planning estimates how much hardware you need.</aside>
 </section>
 
 <section>
@@ -477,6 +490,7 @@ http_request_duration_seconds_bucket{route,le}
     <tr><td>Deep health checks</td><td>Readiness calls every dependency</td><td>Separate liveness and readiness</td></tr>
     <tr><td>Unbounded queues and pools</td><td><code>queue.Queue()</code>; a thread per request</td><td>Load test (Module 21); explicit bounds</td></tr>
   </table>
+  <aside class="notes">A retry loop that never pauses and ignores errors can hammer a failing service. Redaction means removing sensitive values from logs. A readiness probe is the health check asking can you take traffic.</aside>
 </section>
 
 <section>
@@ -535,6 +549,7 @@ def send_confirmation_email(booking):
     <div class="callout lab smaller"><b>19.3 SLOs and a mock incident</b><br>Define two SLOs and burn-rate alerts. Your partner secretly breaks your service; you get 20 minutes to detect, mitigate, and diagnose. Then write the postmortem.</div>
   </div>
   <p class="smaller muted">Bind every local tool port to <code>127.0.0.1</code> (e.g. <code>"127.0.0.1:9090:9090"</code> in Docker Compose).</p>
+  <aside class="notes">Prometheus stores metrics and Grafana draws dashboards from them; Docker Compose starts several containers (isolated environments, Module T6) from one file. curl is a terminal command that sends a web request. 127.0.0.1 means this computer only. A fake provider is a stand-in server you control, for testing.</aside>
 </section>
 
 <section>

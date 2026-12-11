@@ -4,16 +4,18 @@
 
 ## Context
 
-The service from P1 is now a web API (`GET /search?q=...`) shared by many users. Users can mark documents private; `search_index.query(q, user)` only returns documents the user may see. The API server runs with multiple worker threads. Search p99 latency is 900 ms, and the goal is under 100 ms for repeated queries.
+The service from P1 is now a web API (`GET /search?q=...`) shared by many users. Users can mark documents private; `search_index.query(q, user)` only returns documents the user may see. The API server runs with multiple worker threads (workers that execute at the same time inside one program; Module 11). Search p99 latency (the time within which 99% of requests finish; the slowest 1% take longer) is 900 ms, and the goal is under 100 ms for repeated queries.
 
 ## Description
 
-- Adds a thread-safe, O(1) LRU cache in front of `search_index.query`.
+- Adds a thread-safe, O(1) LRU cache (a cache stores recent answers for reuse; LRU, "least recently used", discards the entry unused for longest when full) in front of `search_index.query`.
 - Max 10,000 entries.
 - Results are sorted by score before returning.
 - Adds tests.
 
 ## Diff
+
+*Reading note: lines starting with `-` were removed, `+` were added, the rest are unchanged context.*
 
 ```diff
 diff --git a/app/cache.py b/app/cache.py

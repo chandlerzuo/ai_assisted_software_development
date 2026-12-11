@@ -3,6 +3,8 @@
 #   ./teammate.sh TARGET conflict   Bob edits the same docstring line Alice will edit, then pushes main
 #   ./teammate.sh TARGET branch     Bob adds a commit to origin/feature/minutes-only (push it as Alice first)
 #   ./teammate.sh TARGET clean      Bob pushes an unrelated change to main
+# Terms: "pull --rebase" downloads new commits and replays Bob's own on top; "push" uploads to origin;
+# "fetch" downloads without changing files; "sed" is a text-replace tool.
 . "$(dirname "$0")/_common.sh"
 unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 T="${1:-}"; MODE="${2:-}"

@@ -91,6 +91,7 @@
     <div class="card fragment"><h4>The 100× cliff</h4>A service is fast until its data stops fitting in memory, then throughput collapses.</div>
   </div>
   <p class="fragment smaller" style="margin-top:14px"><b>None of these bugs is visible in the source code.</b> AI assistants write at the "says" level and test with friendly values like <code>1.0</code> and <code>"hello"</code>.</p>
+  <aside class="notes">Terms for beginners: float = a number with a decimal point stored in binary; integer = a whole number; parse = read text and turn it into a value; JavaScript is the language that runs in web browsers; 'memory' means RAM, the computer's fast working storage; 'source code' is the text programmers write.</aside>
 </section>
 
 <section>
@@ -117,7 +118,7 @@
   <h2>Binary is place value with base 2</h2>
   <p class="smaller">Each bit is worth twice the one to its right. Toggle bits on and watch the value.</p>
   <div id="cells-binary" class="bitgrid"></div>
-  <aside class="notes">Same idea as decimal place value (ones, tens, hundreds), but with powers of two. 8 bits = 1 byte = 256 values (0 to 255).</aside>
+  <aside class="notes">Same idea as decimal place value (ones, tens, hundreds), but with powers of two. 8 bits = 1 byte = 256 values (0 to 255). Terms for beginners: a bit is one binary digit, 0 or 1 (a switch that is off or on); a byte is 8 bits. 'Base 2' means each place is worth a power of 2, as base 10 uses powers of 10.</aside>
 </section>
 
 <section>
@@ -137,6 +138,7 @@
       </table>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: hex (base 16) uses digits 0-9 and a-f; memory address = the numbered location of a spot in memory; hash = a fixed-size fingerprint of some data; UUID = a long random-looking unique ID; 'kilo/mega/giga' are thousand/million/billion.</aside>
 </section>
 
 <!-- ============================================================ INTEGERS -->
@@ -156,6 +158,7 @@
     <tr><td><code>int64</code></td><td>64</td><td>≈ ±9.2 × 10¹⁸</td><td>Java <code>long</code>, <code>BIGINT</code>, timestamps in ns</td></tr>
   </table>
   <div class="callout warn smaller fragment">Ask of every counter, ID, and column: <b>"What's the largest value in five years?"</b> 2³¹ milliseconds is only <b>24.9 days</b>.</div>
+  <aside class="notes">Terms for beginners: 'fixed width' = the number always uses exactly that many bits, so there is a largest and smallest value; signed = can be negative; unsigned = zero and up; BIGINT/INTEGER are database column types (a database stores organized records; Module 15); 'ns' = nanoseconds, billionths of a second.</aside>
 </section>
 
 <section>
@@ -175,12 +178,13 @@
       <div class="callout bad">In C/C++, signed overflow is <b>undefined behavior</b>: the compiler may assume it never happens and optimize your bounds check away.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: overflow = a result too big for the bits available; 'undefined behavior' = the language makes no promise about what happens; a compiler is the program that translates source code into machine instructions (slides 30-33).</aside>
 </section>
 
 <section>
   <h2>Demo: overflow across languages</h2>
   <div id="term-int"></div>
-  <aside class="notes">Real outputs. ctypes simulates C's fixed-width types from Python. The Node example is the classic: JSON.parse turns a 64-bit ID into a float and silently rounds it to a neighbouring even number.</aside>
+  <aside class="notes">Real outputs. ctypes simulates C's fixed-width types from Python. The Node example is the classic: JSON.parse turns a 64-bit ID into a float and silently rounds it to a neighbouring even number. Terms for beginners: ctypes = a Python module that gives C-style fixed-size numbers; Node is a program that runs JavaScript outside a browser; JSON is a text format for sending structured data between programs.</aside>
 </section>
 
 <section>
@@ -194,6 +198,7 @@
     <tr><td>SQL databases</td><td><code>INTEGER</code> is often 32-bit; too-large values error or truncate, depending on settings.</td></tr>
   </table>
   <div class="callout smaller fragment">Multi-language systems inherit the <b>weakest</b> link. Python back end + JavaScript front end = 53-bit IDs unless you <b>send large IDs as strings</b> (Twitter added <code>id_str</code> for exactly this reason).</div>
+  <aside class="notes">Terms for beginners: a back end is the server-side program; a front end is the part the user sees, here in the browser; 'send IDs as strings' means put them in quotes so they are treated as text, not numbers.</aside>
 </section>
 
 <!-- ============================================================ FLOATS -->
@@ -206,7 +211,7 @@
   <h2>Anatomy of a 64-bit float</h2>
   <p class="smaller">$\text{value} = (-1)^{\text{sign}} \times 1.\text{fraction}_2 \times 2^{\text{exponent} - 1023}$. These are the real bits of <code>0.1</code>:</p>
   <div id="cells-floatbits"></div>
-  <aside class="notes">Bits from struct.pack('>d', 0.1). Exponent 01111111011 = 1019, minus the bias 1023 = -4. Fraction is 1001 1001 1001 … repeating, rounded at the end (…1010). That rounding is why 0.1 isn't exactly 0.1. Python: (0.1).hex() = 0x1.999999999999ap-4.</aside>
+  <aside class="notes">Bits from struct.pack('>d', 0.1). Exponent 01111111011 = 1019, minus the bias 1023 = -4. Fraction is 1001 1001 1001 … repeating, rounded at the end (…1010). That rounding is why 0.1 isn't exactly 0.1. Python: (0.1).hex() = 0x1.999999999999ap-4. Terms for beginners: IEEE 754 is the standard that defines how nearly all computers store decimal-point numbers; sign, exponent, and fraction are the three parts, like scientific notation (1.5 x 10^3) in base 2; 'bias' is a fixed offset added to the exponent.</aside>
 </section>
 
 <section>
@@ -219,7 +224,7 @@
   <h2>The gaps between floats grow with size</h2>
   <p class="smaller">There are only 2⁵² floats between each pair of powers of two. The gap between neighbours (one "ulp") doubles every power of two.</p>
   <div id="plot-ulp"></div>
-  <aside class="notes">At 1e16 the gap between adjacent doubles is 2, so 1e16 + 1 rounds back to 1e16. That's also why integers above 2^53 aren't exact in JavaScript: the gap exceeds 1.</aside>
+  <aside class="notes">At 1e16 the gap between adjacent doubles is 2, so 1e16 + 1 rounds back to 1e16. That's also why integers above 2^53 aren't exact in JavaScript: the gap exceeds 1. Terms for beginners: ulp = 'unit in the last place', the gap between one float and the next; the gap grows as numbers get bigger, so large floats cannot represent every integer.</aside>
 </section>
 
 <section>
@@ -240,6 +245,7 @@
       <div class="callout ok">Floats are fine for <b>measurements</b>: statistics, graphics, ML, sensor data. Anywhere a small relative error is acceptable.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: minor units = the smallest currency unit (cents); Decimal / SQL NUMERIC store base-10 digits exactly; banker's rounding rounds an exact half to the nearest even digit; half-up rounds .5 up.</aside>
 </section>
 
 <section>
@@ -256,6 +262,7 @@
       <code>NaN != NaN</code> is <code>True</code>, so sorting, deduplication, set membership, and <code>==</code> checks all misbehave (Module 08 showed sorting returning garbage). JSON can't represent NaN or inf at all; many encoders emit invalid JSON.
     </div>
   </div>
+  <aside class="notes">Terms for beginners: NaN = 'not a number'; inf = infinity; deduplication = removing duplicates; a set is a collection that keeps no duplicates.</aside>
 </section>
 
 <!-- ============================================================ TEXT -->
@@ -268,13 +275,14 @@
   <h2>Code points → bytes</h2>
   <p class="smaller">Unicode gives every character a number (a <b>code point</b>). UTF-8 encodes it as 1–4 bytes. Real <code>.encode('utf-8')</code> output:</p>
   <div id="cells-utf8"></div>
+  <aside class="notes">Terms for beginners: Unicode is the list that gives every character a number (code point); UTF-8 is the rule that turns those numbers into 1-4 bytes for storage; ASCII is the old English-only subset.</aside>
 </section>
 
 <section>
   <h2>How UTF-8 packs a code point</h2>
   <p class="smaller">Prefix bits say how many bytes follow. Encoding <b>é</b> = U+00E9:</p>
   <div id="cells-utf8bits" class="bitgrid"></div>
-  <aside class="notes">ASCII stays 1 byte (0xxxxxxx), which is why plain English text is identical in ASCII and UTF-8. The continuation bytes always start with 10, which is why truncating in the middle produces an invalid sequence.</aside>
+  <aside class="notes">ASCII stays 1 byte (0xxxxxxx), which is why plain English text is identical in ASCII and UTF-8. The continuation bytes always start with 10, which is why truncating in the middle produces an invalid sequence. Terms for beginners: 'continuation byte' = a follow-on byte of a multi-byte character; 'invalid sequence' = bytes that do not decode to any character.</aside>
 </section>
 
 <section>
@@ -294,6 +302,7 @@
     <tr><td>Truncation</td><td>Cutting bytes mid-character → invalid UTF-8</td><td>Truncate characters, not bytes</td></tr>
     <tr><td>Lookalikes</td><td>Cyrillic "а" vs. Latin "a" in usernames</td><td>Security issue (Module 18)</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: normalization = converting equivalent spellings of the same text to one canonical form; casefold = a case-insensitive comparison done properly for all languages; grapheme cluster = what a user sees as one character; mojibake = garbled text from decoding with the wrong encoding; Latin-1 is an older single-byte encoding; homoglyph = lookalike character.</aside>
 </section>
 
 <!-- ============================================================ MEMORY HIERARCHY -->
@@ -306,13 +315,14 @@
   <h2>Latency numbers every engineer should know</h2>
   <p class="smaller">Log scale. Approximate orders of magnitude; real numbers vary by hardware. Right column: if 1 ns were 1 second.</p>
   <div id="lat-bars"></div>
-  <aside class="notes">Step through slowly. The jump from RAM to network is the one that matters most in day-to-day work: one cross-region call costs as much as roughly a million RAM accesses.</aside>
+  <aside class="notes">Step through slowly. The jump from RAM to network is the one that matters most in day-to-day work: one cross-region call costs as much as roughly a million RAM accesses. Terms for beginners: latency = how long one operation takes; register and cache = tiny, very fast memory inside or beside the CPU (the chip that runs instructions); RAM = main memory; SSD = solid-state drive, flash storage for files; NVMe = a fast SSD connection; 'data center' = a building full of servers; µs = millionth of a second, ms = thousandth.</aside>
 </section>
 
 <section>
   <h2>Caches load memory in lines</h2>
   <p class="smaller">The CPU fetches a whole <b>cache line</b> at a time (64 bytes on most x86 chips, 128 on Apple M-series). Neighbours come for free.</p>
   <div id="cells-cache"></div>
+  <aside class="notes">Terms for beginners: a cache line is the chunk of memory the CPU loads at one time; 'cache miss' means the data was not in the fast cache and had to be fetched from slower RAM; x86 and Apple M-series are two CPU families.</aside>
 </section>
 
 <section>
@@ -335,6 +345,7 @@
     <div class="card"><h4>The network is slowest</h4>Batch network calls. A database query inside a loop is the most common performance bug in AI-written code.</div>
   </div>
   <div id="plot-cliff"></div>
+  <aside class="notes">Terms for beginners: contiguous = stored side by side; pointer-chasing = following references scattered around memory; linked list and tree = data structures built from small objects that point to each other (Module 07); working set = the data a program is actively using; swapping = the OS moving memory to disk when RAM is full (Module 10).</aside>
 </section>
 
 <!-- ============================================================ EXECUTION -->
@@ -353,12 +364,13 @@
     <tr><td>Errors caught</td><td>Many at compile time</td><td>At runtime</td><td>Depends on the language</td></tr>
     <tr><td>Portability</td><td>Rebuild per platform (ARM vs. x86)</td><td>Runs wherever the VM runs</td><td>Runs wherever the VM runs</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: machine code = the binary instructions a CPU runs; AOT = compiled to machine code before running; VM (virtual machine) = a program that simulates a simple computer to run bytecode; bytecode = compact instructions for that VM; JIT = 'just in time', compiled while running; CPython is the standard Python; JVM runs Java; V8 runs JavaScript in Chrome; ARM and x86 are CPU families that need different machine code.</aside>
 </section>
 
 <section>
   <h2>Demo: the C pipeline, stage by stage</h2>
   <div id="frames-c" class="stage-out"></div>
-  <aside class="notes">Every output here is real: clang -E, clang -S at -O0, nm on the object file, and running the linked binary. Step through and point at what each stage adds.</aside>
+  <aside class="notes">Every output here is real: clang -E, clang -S at -O0, nm on the object file, and running the linked binary. Step through and point at what each stage adds. Terms for beginners: clang is a C compiler; the stages are: preprocessing (paste in #include files, expand macros), compiling to assembly (human-readable machine instructions), assembling into an object file (machine code for one source file, with gaps for outside references), and linking (joining object files and libraries into one runnable program). A symbol is a name of a function or variable inside an object file.</aside>
 </section>
 
 <section>
@@ -420,12 +432,14 @@ LBB0_2:
       <div class="callout smaller">The compiler recognized $\sum_{i=1}^{n} 3i$ and replaced the loop with a closed-form formula: <b>O(n) became O(1)</b>. ARM64 assembly; comments after <code>;</code> in the -O0 listing are ours, the instructions are real.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: assembly = readable text form of machine instructions; -O0 and -O2 are compiler flags meaning 'no optimization' and 'optimize'; registers (w8, w9, x8) are the CPU's tiny named storage slots; the stack here is the call stack (slide 43); 'closed-form formula' = a direct calculation replacing a loop.</aside>
 </section>
 
 <section>
   <h2>The linker connects the pieces</h2>
   <p class="smaller"><code>nm</code> shows each object file's symbols: <b>T</b> = defined here, <b>U</b> = undefined, needed from elsewhere.</p>
   <div id="graph-link"></div>
+  <aside class="notes">Terms for beginners: the linker joins object files and libraries into one program by matching each 'undefined' symbol to a place where it is defined; a library is a bundle of reusable code written by others.</aside>
 </section>
 
 <section>
@@ -437,7 +451,7 @@ LBB0_2:
 <section>
   <h2>Demo: the Python pipeline</h2>
   <div id="frames-py" class="stage-out"></div>
-  <aside class="notes">Real outputs from python3.12: python -m tokenize, ast.dump with indent=2, and dis.dis. CPython caches the bytecode in __pycache__/*.pyc files.</aside>
+  <aside class="notes">Real outputs from python3.12: python -m tokenize, ast.dump with indent=2, and dis.dis. CPython caches the bytecode in __pycache__/*.pyc files. Terms for beginners: tokenize = split source text into words and symbols; the parser builds a tree (AST, abstract syntax tree) showing how they nest; dis (disassembler) prints the bytecode; .pyc files are cached bytecode; __pycache__ is the folder where Python stores them.</aside>
 </section>
 
 <section>
@@ -450,7 +464,7 @@ LBB0_2:
   <h2>The interpreter is a stack machine</h2>
   <p class="smaller">Stepping through the real bytecode for <code>total += i * 3</code> with <code>total = 3</code>, <code>i = 2</code>. Each instruction pushes or pops the <b>value stack</b>.</p>
   <div id="trace-bytecode"></div>
-  <aside class="notes">Every one of these instructions goes through the interpreter's main loop: fetch the opcode, dispatch, check types at runtime, allocate result objects. That per-instruction overhead is why pure-Python loops are slow.</aside>
+  <aside class="notes">Every one of these instructions goes through the interpreter's main loop: fetch the opcode, dispatch, check types at runtime, allocate result objects. That per-instruction overhead is why pure-Python loops are slow. Terms for beginners: a 'stack machine' keeps a pile of values: instructions push values on and pop them off; this pile is the 'value stack', not the same as the call stack.</aside>
 </section>
 
 <section>
@@ -463,6 +477,7 @@ LBB0_2:
       <div class="callout ai">AI happily writes pure-Python loops over 10⁸ elements. Vectorize (NumPy), or move the work into the database.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: NumPy is a library of fast array math written in C; 'vectorize' = do the work on a whole array at once; allocation = reserving memory for a new object.</aside>
 </section>
 
 <section>
@@ -470,6 +485,7 @@ LBB0_2:
   <p class="smaller">JavaScript engines like V8 start interpreting, count how often code runs, and compile <b>hot</b> functions with optimizations based on the types they've seen.</p>
   <div id="graph-jit"></div>
   <div class="callout smaller">This is why benchmarks need <b>warm-up runs</b> (Module 06): the first thousand calls measure the interpreter, not the optimized code.</div>
+  <aside class="notes">Terms for beginners: 'hot' code runs very often; warm-up = the early period before the JIT has optimized; benchmark = a timing test.</aside>
 </section>
 
 <section>
@@ -493,6 +509,7 @@ total_cents([19.99, 5.00])
       <div class="callout ok smaller">For AI-generated code, a type checker is a <b>free, automatic reviewer</b>. Turn it on in CI (Module 20).</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: type = the kind of value (number, text, list); a type hint is an optional label like x: int; mypy and pyright are tools that read code and report type mismatches without running it; CI (continuous integration, Module 20) automatically runs checks on every change.</aside>
 </section>
 
 <!-- ============================================================ STACK & HEAP -->
@@ -505,7 +522,7 @@ total_cents([19.99, 5.00])
   <h2>Stack frames and heap objects</h2>
   <p class="smaller">In Python, variables are <b>names on the stack</b> bound to <b>references to objects on the heap</b>.</p>
   <div id="graph-stackheap"></div>
-  <aside class="notes">The stack is small (1–8 MB per thread), fast, and freed automatically when a function returns. The heap holds anything whose lifetime isn't tied to one call. Note how y = x copies the reference, not the list. That's aliasing (Module 07). Real Python output: after y.append(4), x is [1, 2, 3, 4].</aside>
+  <aside class="notes">The stack is small (1–8 MB per thread), fast, and freed automatically when a function returns. The heap holds anything whose lifetime isn't tied to one call. Note how y = x copies the reference, not the list. That's aliasing (Module 07). Real Python output: after y.append(4), x is [1, 2, 3, 4]. Terms for beginners: stack = fast memory for each running function call's local variables, freed automatically on return; heap = memory for longer-lived objects; reference = a pointer saying where an object lives; thread = an independent line of execution in a program (Module 11); alias = two names for the same object.</aside>
 </section>
 
 <section>
@@ -518,6 +535,7 @@ total_cents([19.99, 5.00])
     <tr><td>Ownership</td><td>Rust</td><td>The compiler proves when to free</td><td>Steeper learning curve</td></tr>
   </table>
   <p class="smaller fragment">Memory-safety bugs are a large share of serious security vulnerabilities, which is why governments and large companies now push for <b>memory-safe languages</b> in new code.</p>
+  <aside class="notes">Terms for beginners: malloc/free = ask for/give back memory in C; leak = memory never returned; use-after-free = using memory already given back; reference counting = each object tracks how many things point to it; 'roots' = global variables and the stack, where reachability starts; latency = delay.</aside>
 </section>
 
 <section>
@@ -551,6 +569,7 @@ def get_user(user_id):
     </div>
     <div id="plot-leak"></div>
   </div>
+  <aside class="notes">Terms for beginners: a listener/callback is a function registered to run when something happens; a closure is a function that remembers variables from where it was defined; a registry is a shared lookup table; 'cache' here means saved results, not CPU cache.</aside>
 </section>
 
 <!-- ============================================================ TIME -->
@@ -570,6 +589,7 @@ def get_user(user_id):
     </ul>
     <div id="term-2038"></div>
   </div>
+  <aside class="notes">Terms for beginners: UTC = the world reference time zone; Unix time = seconds since 1970-01-01 UTC; 'naive' datetime = has no time zone attached; 'aware' = has one; IANA database = the shared list of every time zone's rules.</aside>
 </section>
 
 <section>
@@ -582,12 +602,14 @@ def get_user(user_id):
       <div class="callout ai">Ask an AI for "hours between two local times" and you'll usually get the 2-hour answer. Test across a DST boundary.</div>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: DST = daylight saving time; tzinfo = the time zone attached to a Python datetime; 'wall clock time' = the time shown on a clock on the wall.</aside>
 </section>
 
 <section>
   <h2>Wall clock vs. monotonic clock (illustrative)</h2>
   <p class="smaller">NTP correction pulls the wall clock back 2 seconds mid-request. A timeout measured with <code>time.time()</code> is now wrong; <code>time.monotonic()</code> only moves forward.</p>
   <div id="plot-clock"></div>
+  <aside class="notes">Terms for beginners: NTP = network time protocol, how a computer corrects its clock over the network; wall clock = the adjustable system time; monotonic clock = a counter that only moves forward, for measuring durations.</aside>
 </section>
 
 <section>
@@ -595,6 +617,7 @@ def get_user(user_id):
   <p class="smaller">Server B's clock runs 40 ms behind. Ordering events by timestamp puts the reply <b>before</b> the request.</p>
   <div id="seq-clock"></div>
   <div class="callout smaller">Don't order events across machines by wall-clock timestamp alone. Use sequence numbers, a single source of order, or logical clocks (Module 24).</div>
+  <aside class="notes">Terms for beginners: 'logical clock' = a counter used to order events without trusting real time.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -624,6 +647,7 @@ def get_user(user_id):
     <tr><td>Python speed = C speed</td><td>Pure-Python loops over 10⁸ items</td><td>Vectorize or push to the database</td></tr>
     <tr><td>Friendly test values only</td><td>Tests with 1.0, 2.0, "hello"</td><td>Demand adversarial values in test specs</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: ORM, JSON, and similar terms appear later; INT primary key = a database column of 32-bit whole numbers that uniquely identifies each row.</aside>
 </section>
 
 <section>

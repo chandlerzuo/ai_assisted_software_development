@@ -107,6 +107,7 @@
       <div class="callout smaller">Animations: <b>▶</b> play, <b>▶|</b> step. Keyboard: <code>]</code> step, <code>[</code> back, <code>\</code> play/pause.</div>
     </div>
   </div>
+  <aside class="notes">Define up front: code review means someone other than the author reads a proposed change and decides whether to accept it. A diff lists exactly which lines were removed and added. A PR (pull request) is a proposal to merge a set of changes into the main code, with a description and comments. To merge is to accept the changes into the main code. A commit is one saved, labeled batch of changes (Module T1). An agent is an AI program that takes actions on its own.</aside>
 </section>
 
 <section>
@@ -118,6 +119,7 @@
     <div class="card fragment"><h4>Bugs hide in what's missing</h4>A skipped error path, an absent lock, a test that asserts nothing. You can't see what isn't there unless you look for it.</div>
   </div>
   <div class="callout warn fragment smaller">"The AI wrote it" is never an excuse. <b>You own what you approve.</b></div>
+  <aside class="notes">A lock is a mechanism that makes simultaneous operations take turns (Module 11). Asserting means checking that something is true. A test that asserts nothing passes whether or not the code works.</aside>
 </section>
 
 <section>
@@ -153,13 +155,14 @@
       <p><b>Review is bad at:</b> anything that needs the code to <i>run</i>, like behavior under load, rare races, and failures across services.</p>
     </div>
   </div>
+  <aside class="notes">Edge case: an unusual input such as empty, huge, or zero. Integration bug: two parts that work alone fail together. Test coverage: how much of the code the tests run. Observability means being able to see what a running system is doing (Module 19). Rare races: bugs that only occur when two operations happen at nearly the same moment.</aside>
 </section>
 
 <section>
   <h2>Which safety net catches which bug?</h2>
   <p class="smaller">Review is one layer. Step through to see where each kind of defect is actually caught.</p>
   <div id="cells-nets"></div>
-  <aside class="notes">The point: review isn't a substitute for testing, and testing isn't a substitute for review. They catch different things. Missing behavior is review's specialty, because tests only check what someone thought to write.</aside>
+  <aside class="notes">The point: review isn't a substitute for testing, and testing isn't a substitute for review. They catch different things. Missing behavior is review's specialty, because tests only check what someone thought to write. Load testing means sending heavy simulated traffic. A staged rollout releases a change to a few users first. These catch what reading code cannot.</aside>
 </section>
 
 <!-- ============================================================ SIZE -->
@@ -172,7 +175,7 @@
   <h2>Bigger diffs, fewer defects found</h2>
   <div id="plot-size"></div>
   <p class="tiny muted">Shape based on the SmartBear/Cisco study of ~2,500 reviews (Cohen, <i>Best Kept Secrets of Peer Code Review</i>, 2006): effectiveness drops sharply past roughly 200–400 lines per sitting and above ~500 lines/hour. The curve here is illustrative and the numbers are approximate.</p>
-  <aside class="notes">Don't over-read the exact numbers; the direction is what matters and it's been reproduced informally many times. Beyond a few hundred lines, people start skimming.</aside>
+  <aside class="notes">Don't over-read the exact numbers; the direction is what matters and it's been reproduced informally many times. Beyond a few hundred lines, people start skimming. Defect means bug. Effectiveness here is the share of bugs a reviewer finds.</aside>
 </section>
 
 <section>
@@ -193,12 +196,14 @@
       </ul>
     </div>
   </div>
+  <aside class="notes">Mechanical changes (renames, moves, formatting) change the layout but not the behavior, so they can be skimmed in their own PR.</aside>
 </section>
 
 <section>
   <h2>Send oversized AI diffs back to be split</h2>
   <div id="graph-split"></div>
   <div class="callout ai smaller">The right response to a 2,000-line agent diff is usually <i>not</i> to review 2,000 lines. Prompt: <i>"Split this into a series of commits: (1) schema migration only, (2) repository functions with tests, (3) endpoint with tests. Each must pass tests on its own."</i></div>
+  <aside class="notes">Schema migration: a scripted change to the database's structure (Module 15). Repository functions: the code that reads and writes the database. Endpoint: one URL the API answers.</aside>
 </section>
 
 <!-- ============================================================ READING A DIFF -->
@@ -210,13 +215,14 @@
 <section>
   <h2>Anatomy of a unified diff</h2>
   <div id="diff-anatomy"></div>
-  <aside class="notes">This is real output of git diff from a scratch repo. Step through: file header, the old and new file markers, the hunk header with line ranges, then context, removed, and added lines.</aside>
+  <aside class="notes">This is real output of git diff from a scratch repo. Step through: file header, the old and new file markers, the hunk header with line ranges, then context, removed, and added lines. In a unified diff, lines starting with - were removed, lines starting with + were added, and unmarked lines are unchanged context. The @@ line (the hunk header) says which line numbers the following chunk covers.</aside>
 </section>
 
 <section>
   <h2>Pass 1 starts with the shape of the diff</h2>
   <p class="smaller">Before reading any code, read the file list. Which files changed, and do any of them surprise you?</p>
   <div id="cells-shape"></div>
+  <aside class="notes">A lockfile records the exact version of every library the project uses. CI config holds settings for the automatic build-and-test server. A migration changes the database structure.</aside>
 </section>
 
 <!-- ============================================================ PROCESS -->
@@ -245,6 +251,7 @@
       <p class="fragment"><b>Ask why</b> the workflow and lockfile changed. Unrelated file changes are the first smell, and a CI config change in a "typo fix" is a security question.</p>
     </div>
   </div>
+  <aside class="notes">A workflow file (.github/workflows/deploy.yml) tells the CI server how to build and release the software, so changing it can change what runs with your credentials. A README is the project's introductory text file.</aside>
 </section>
 
 <section>
@@ -255,6 +262,7 @@
     <div class="card"><h4>Contracts</h4>Does it change an API, schema, event format, or config? Is the change backward compatible (Module 16)?</div>
   </div>
   <div class="callout warn smaller" style="margin-top:18px">A design comment is the most valuable comment you can write, and the cheapest one to act on <i>before</i> anyone polishes the code.</div>
+  <aside class="notes">Coupling means how tightly one part of the code depends on another (Module 13). A contract is any promise between parts: an API, a database schema, an event format, or a config file. Backward compatible means existing users are unaffected.</aside>
 </section>
 
 <section>
@@ -267,7 +275,7 @@
   <h2>Pass 3 · Ask "what did the author <i>not</i> write?"</h2>
   <p class="smaller">The diff checks <code>remaining &gt;= qty</code>, then updates. Each line looks fine on its own. Now imagine two requests.</p>
   <div id="seq-oversell"></div>
-  <aside class="notes">This is the check-then-act race from Module 11, appearing in a review. No single line is wrong; what's missing is atomicity. The fix is a single conditional UPDATE and a row-count check, or a lock.</aside>
+  <aside class="notes">This is the check-then-act race from Module 11, appearing in a review. No single line is wrong; what's missing is atomicity. The fix is a single conditional UPDATE and a row-count check, or a lock. Atomic means all-or-nothing, never half done. Oversell means selling more seats than exist. Row-count check: after a database UPDATE, see how many rows it changed to know whether the condition held.</aside>
 </section>
 
 <section>
@@ -280,6 +288,7 @@
     </div>
     <div id="term-mutate"></div>
   </div>
+  <aside class="notes">Mutate means make a small deliberate change to the code (here, a wrong constant) to see whether the tests notice. A scratch repo is a throwaway project made just for the demo.</aside>
 </section>
 
 <section>
@@ -303,6 +312,7 @@
     </div>
   </div>
   <div class="callout ok smaller"><b>Run the code</b> when it matters. Check out the branch, run the tests, try the edge case you're unsure about. Reading is not verifying.</div>
+  <aside class="notes">Operability: how easy it is to run and debug in production, the live system real users use. A formatter rewrites code into one consistent layout; a linter flags suspicious or badly styled code automatically. A timeout is a limit on how long to wait for a reply.</aside>
 </section>
 
 <!-- ============================================================ PRIORITIES -->
@@ -332,6 +342,7 @@
     <tr><td><span class="tag blue">P2</span></td><td>Design</td><td>Duplicated code? New coupling? Abstractions justified?</td></tr>
     <tr><td><span class="tag">P3</span></td><td>Readability</td><td>Names, structure, why-comments?</td></tr>
   </table>
+  <aside class="notes">Terms in the table: parameterized queries send the SQL command and user values separately (Module 18); constraints are database rules such as uniqueness; check-then-act means checking a condition then acting on it while something else may change it in between; N+1 queries means one database query per item in a loop instead of one for all; indexes are lookup structures that speed up searches; a hot loop is code that runs very many times; idempotent means safe to repeat.</aside>
 </section>
 
 <!-- ============================================================ WALKTHROUGH -->
@@ -360,6 +371,7 @@
       <p class="fragment">Now read the diff and check each one.</p>
     </div>
   </div>
+  <aside class="notes">A coupon is a discount code. order_total is the function that computes what a customer owes. Claims are the statements the description makes about what the change does.</aside>
 </section>
 
 <section>
@@ -405,12 +417,13 @@
       <div class="callout review">Does it run? Is the dependency version pinned, and is the call in <i>that</i> version's docs?</div>
     </div>
   </div>
-  <aside class="notes">Real Python 3.12 output. timespec='millis' is a very natural guess; the real value is 'milliseconds'.</aside>
+  <aside class="notes">Real Python 3.12 output. timespec='millis' is a very natural guess; the real value is 'milliseconds'. Here API means the functions and options a library offers. A hallucination is an AI inventing something that does not exist. Pinned means fixed to an exact version.</aside>
 </section>
 
 <section>
   <h2>Smell: swallowed exceptions</h2>
   <div id="trace-swallow"></div>
+  <aside class="notes">An exception is Python's way of signaling an error. Swallowing one means catching it and doing nothing, so the failure becomes invisible.</aside>
 </section>
 
 <section>
@@ -431,12 +444,14 @@ def test_book_seats():
     </div>
   </div>
   <div class="callout q smaller fragment">Name one bug in <code>book()</code> this test would catch. <span class="fragment"><b>Essentially none:</b> only an exception or a literal <code>None</code> return.</span></div>
+  <aside class="notes">A mock (MagicMock) is a fake stand-in object that accepts any call. A side effect is a change the code makes beyond its return value, such as saving data or charging a card.</aside>
 </section>
 
 <section>
   <h2>Smell: tests weakened to make CI green</h2>
   <p class="smaller">Asked to "fix the failing test", an agent changed the test instead of the code. Step through the test-file diff.</p>
   <div id="diff-weaken"></div>
+  <aside class="notes">CI (continuous integration) is the server that runs all tests on every change; green means they all pass. Skip and xfail are pytest markers meaning do not run this test and this test is expected to fail.</aside>
 </section>
 
 <section>
@@ -461,6 +476,7 @@ def test_book_seats():
       </ul>
     </div>
   </div>
+  <aside class="notes">A helper is a small reusable function. A parameter is an input a function accepts. The lock file bump means a library's version was changed without being asked.</aside>
 </section>
 
 <!-- ============================================================ REVIEWING TESTS -->
@@ -473,7 +489,7 @@ def test_book_seats():
   <h2>Mutation thinking: which tests notice?</h2>
   <p class="smaller">Apply small mutations to <code>order_total</code>. A mutant is <span class="tag green">killed</span> if some test fails, and <span class="tag red">survives</span> if every test still passes.</p>
   <div id="cells-mutants"></div>
-  <aside class="notes">This is what mutmut or Stryker automate (Module 05). Each surviving mutant is a behavior nobody is checking.</aside>
+  <aside class="notes">This is what mutmut or Stryker automate (Module 05). Each surviving mutant is a behavior nobody is checking. A mutant is a copy of the code with one small deliberate change. Killed means at least one test failed on it; survived means all tests still passed, so no test checks that behavior.</aside>
 </section>
 
 <section>
@@ -486,6 +502,7 @@ def test_book_seats():
     <li><b>Does its name say what behavior</b> is being verified?</li>
   </ol>
   <div class="callout ai smaller">A common AI pattern: <code>expected = price * (1 - discount)</code>, which is the <i>same formula</i> as the code. If the formula is wrong, both are wrong together and the test passes.</div>
+  <aside class="notes">Deterministic means gives the same result every run, with no dependence on the real clock, randomness, or network. Persisted state means data saved to the database. Emitted events are messages the code sends out.</aside>
 </section>
 
 <!-- ============================================================ COMMENTS -->
@@ -506,6 +523,7 @@ def test_book_seats():
     </table>
     <div class="callout smaller">Labels are from the <a href="https://conventionalcomments.org/">Conventional Comments</a> scheme. They tell the author (human or agent) what must change and what's optional, and they stop a nit from being mistaken for a blocker, or the reverse.</div>
   </div>
+  <aside class="notes">Merge means accept into the main code. Blocker means a problem that must be fixed before that happens.</aside>
 </section>
 
 <section>
@@ -518,6 +536,7 @@ def test_book_seats():
   <h2>Triage: sort findings by severity</h2>
   <p class="smaller">Eight findings from one review. Step through to sort each into a bucket.</p>
   <div id="triage"></div>
+  <aside class="notes">Triage means sorting problems by how urgent they are.</aside>
 </section>
 
 <section>
@@ -553,13 +572,14 @@ def test_book_seats():
     </div>
   </div>
   <div class="callout ai smaller">AI reviewers produce <b>confident false positives</b>, miss context outside the diff, and share the blind spots of the model that wrote the code. Never let the same session review its own code. <b>Verify every claim</b> by reading the code or writing a failing test.</div>
+  <aside class="notes">A prompt is the text instruction you give a model. False positive: a reported problem that is not real. Context outside the diff: other files and facts the reviewer cannot see in the change itself.</aside>
 </section>
 
 <section>
   <h2>Scoring a review: precision and recall</h2>
   <p class="smaller">Lab 17.1–17.2: a PR has seeded defects. Score your review (or a model's) against them.</p>
   <div id="pr-score"></div>
-  <aside class="notes">This uses a made-up review, not the lab answer key. Recall asks "of the real bugs, how many did I find?" Precision asks "of my comments, how many were real issues?" Small models often have decent recall with targeted prompts but poor precision.</aside>
+  <aside class="notes">This uses a made-up review, not the lab answer key. Recall asks "of the real bugs, how many did I find?" Precision asks "of my comments, how many were real issues?" Small models often have decent recall with targeted prompts but poor precision. Seeded defects are bugs planted on purpose. Recall: of the real bugs, what fraction you found. Precision: of the issues you reported, what fraction were real.</aside>
 </section>
 
 <!-- ============================================================ AUTHOR -->
@@ -571,6 +591,7 @@ def test_book_seats():
 <section>
   <h2>The PR workflow</h2>
   <div id="seq-workflow"></div>
+  <aside class="notes">Branch: your own line of changes, separate from the main code (Module T1). Push: upload your commits. Review thread: the back-and-forth of comments on a PR.</aside>
 </section>
 
 <section>
@@ -601,6 +622,7 @@ Transaction boundaries in create_booking (bookings.py:60–110).
       <li>Respond to every comment: fix it, or explain why not</li>
     </ul>
   </div>
+  <aside class="notes">This is written in Markdown, a simple text format where ## makes a heading and - makes a bullet. POST /v1/events/{id}/bookings names an API endpoint. Idempotency keys are covered in Module 16.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

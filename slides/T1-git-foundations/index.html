@@ -65,7 +65,7 @@
   <h1>Git Foundations</h1>
   <p class="subtitle">Snapshots in a graph, plus a few movable labels</p>
   <p class="meta">AI-Assisted Software Development · 90-minute workshop</p>
-  <aside class="notes">Module 04 gave students the commands. Today is about the model underneath, so they can reason about situations they've never seen and safely review whatever an AI agent did to their repo.</aside>
+  <aside class="notes">Module 04 gave students the commands. Today is about the model underneath, so they can reason about situations they've never seen and safely review whatever an AI agent did to their repo. Define up front: terminal/shell (a text window where you type commands; the shell runs them), repository (a project folder plus its full saved history, kept in a hidden .git folder), commit (one saved snapshot with author, date, message), working tree (the files you edit), staging area (a waiting area where you assemble the next commit), diff (the lines that differ between two versions), branch (a movable name for a line of work), HEAD (git's you-are-here marker), remote (a copy of the repo stored elsewhere, e.g. GitHub; T2), flag (an option such as -p or --staged that changes a command's behavior).</aside>
 </section>
 
 <section>
@@ -140,7 +140,8 @@
     <tr><td><b>commit</b></td><td>One tree + parent(s) + author + date + message</td><td>A dated logbook entry</td><td>Immutable</td></tr>
     <tr><td><b>ref</b></td><td>A name pointing at a commit: <code>main</code>, <code>v0.1</code>, <code>HEAD</code></td><td>A sticky note</td><td><b>Moves</b> (except tags)</td></tr>
   </table>
-  <div class="callout smaller fragment">Objects are named by the <b>SHA hash of their contents</b>. Same content gives the same name. Different content gives a different name, always.</div>
+  <div class="callout smaller fragment">Objects are named by the <b>SHA hash of their contents</b> (a hash is a fixed-length code computed from data). Same content gives the same name. Different content gives a different name, always.</div>
+  <aside class="notes">Plain terms: immutable means can never be edited, only replaced by a new object. A ref is just a name stored in a tiny file. A directory is a folder. Hashes are long codes like 4d859fb; seven characters are usually enough to name one.</aside>
 </section>
 
 <section>
@@ -183,6 +184,7 @@
 <section>
   <h2>Where your changes live</h2>
   <div id="v-areas"></div>
+  <p class="smaller">Working tree = files you edit · index = draft of the next commit · repository = saved history</p>
   <aside class="notes">Step slowly. After each command ask: which area changed? The key moment is editing again after git add. The index still holds the old version, so commit would record that one. git diff vs git diff --staged makes this visible.</aside>
 </section>
 
@@ -296,6 +298,7 @@ Refs: #42
 
 <section>
   <h2><code>.gitignore</code>: keep junk and secrets out</h2>
+  <aside class="notes">A secret is a password-like string such as an API key, which lets a program use a paid service. .venv is a private folder of installed Python libraries; __pycache__ and .pyc are cache files Python generates; dist is build output (generated files). * matches any characters; a trailing / means a folder. Rotating a key means creating a new one and revoking the old.</aside>
   <div class="cols w60">
     <div id="t-ignore"></div>
     <div class="smaller">
@@ -347,6 +350,7 @@ dist/
 
 <section>
   <h2>Detached HEAD</h2>
+  <aside class="notes">Detached means HEAD points straight at a commit instead of at a branch name. Commits made there are not on any branch and are easy to lose, so create a branch (git switch -c rescue) first. Tests are programs that automatically check the code still works; a merge combines another branch's work into the current one; the merge base is the newest commit both branches descend from.</aside>
   <p class="smaller"><code>git switch --detach &lt;commit&gt;</code> points HEAD at a commit, not a branch. Fine for looking around, but dangerous for committing.</p>
   <div id="g-detached"></div>
 </section>

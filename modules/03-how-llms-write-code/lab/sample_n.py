@@ -1,6 +1,7 @@
 """Send the same prompt to a local Ollama model N times and compare the outputs.
 
-Standard library only. Examples:
+Standard library only (no packages to install). Examples (a backslash at the end
+of a line means the command continues on the next line):
 
     python3 sample_n.py --model qwen2.5-coder:7b --n 5 --temperature 0.8 \
         --prompt "Write a Python function that reverses a string."
@@ -9,7 +10,8 @@ Standard library only. Examples:
         --prompt-file prompt.txt --out-dir runs --extract-code
 
 Each response is saved to <out-dir>/response_<k>.txt (and response_<k>.py if
---extract-code finds a ```python block). A summary of how many distinct
+--extract-code finds a ```python block, meaning code fenced by triple
+backticks in the reply). A summary of how many distinct
 responses came back is printed at the end.
 """
 import argparse
@@ -20,10 +22,13 @@ import sys
 import urllib.error
 import urllib.request
 
+# A regular expression (a compact text-matching pattern) that finds the code block.
 CODE_BLOCK = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.DOTALL)
 
 
 def generate(base_url, model, prompt, temperature, seed, num_ctx):
+    # Sends one request to Ollama's local web API and returns the reply text.
+    # JSON is a plain-text format for structured data; here it carries the request.
     options = {"temperature": temperature}
     if seed is not None:
         options["seed"] = seed

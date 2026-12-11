@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Convert a compact human-written duration such as `1h30m` into a whole number of seconds. Used by a command-line timer (`timer 1h30m`).
+Convert a compact human-written duration such as `1h30m` into a whole number of seconds. Used by a command-line timer (a program run from the terminal, `timer 1h30m`).
 
 ## Interface
 
@@ -11,7 +11,7 @@ def parse_duration(text: str) -> int:
     """Return the duration described by `text`, in seconds."""
 ```
 
-Put the function in a file named `duration.py`.
+Put the function in a file named `duration.py`. (`text: str` means the input is text, and `-> int` means the function returns a whole number.)
 
 ## Rules
 
@@ -21,7 +21,7 @@ Put the function in a file named `duration.py`.
 4. There is no upper limit on a component's value: `90m` is valid and means 5400 seconds.
 5. Leading zeros are allowed: `05m` is 300 seconds. `0s` is valid and returns 0.
 6. No other characters are allowed anywhere, including spaces, signs (`+`, `-`), decimal points, and unit names longer than one letter.
-7. If `text` doesn't satisfy rules 1–6, raise `ValueError` with a message that includes the original `text`.
+7. If `text` doesn't satisfy rules 1–6, raise `ValueError` (Python's built-in error for "right kind of value, but unacceptable") with a message that includes the original `text`.
 
 ## Examples
 

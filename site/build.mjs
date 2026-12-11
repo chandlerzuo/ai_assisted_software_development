@@ -58,9 +58,9 @@ const UNITS = [
 ];
 const UNITS_ZH = ['单元 0 · 导览', '单元 1 · 基础', '单元 2 · 数据结构与算法', '单元 3 · 计算机系统', '单元 4 · 软件设计', '单元 5 · 生产工程', '单元 6 · 系统设计'];
 const UI = {
-  en: { lang: 'en', site: 'AI-Assisted Software Development', syllabus: 'Syllabus', slides: 'Slides', openSlides: '▶ Open the slides', source: 'View source on GitHub',
+  en: { lang: 'en', site: 'AI-Assisted Software Development', syllabus: 'Syllabus', slides: 'Slides', openSlides: '▶ Open the slides', source: 'View source on GitHub', rights: '© 2026 Chandler Zuo. All rights reserved.', licenseLabel: 'License',
         course: 'Course', home: 'Home', philosophy: 'Philosophy', setup: 'Setup', allSlides: 'All slides', toolkit: 'Toolkit track', projects: 'Projects', resources: 'Resources', overview: 'Overview', switchTo: '中文' },
-  zh: { lang: 'zh-CN', site: 'AI 辅助软件开发', syllabus: '教学大纲', slides: '幻灯片', openSlides: '▶ 打开幻灯片', source: '在 GitHub 上查看源文件',
+  zh: { lang: 'zh-CN', site: 'AI 辅助软件开发', syllabus: '教学大纲', slides: '幻灯片', openSlides: '▶ 打开幻灯片', source: '在 GitHub 上查看源文件', rights: '© 2026 Chandler Zuo。保留所有权利。', licenseLabel: '许可',
         course: '课程', home: '首页', philosophy: '课程理念', setup: '环境准备', allSlides: '全部幻灯片', toolkit: '工具箱', projects: '项目', resources: '资源', overview: '概览', switchTo: 'English' },
 };
 // Build the navigation tree for a language. Chinese nav uses translated titles when they exist.
@@ -181,6 +181,7 @@ function layout({ title, body, outRel, slidesHref, sourceRel, hasMermaid, lang =
     ${body}
     <footer class="page-foot">
       <a href="${REPO}/blob/${BRANCH}/${sourceRel}">${ui.source}</a>
+      · <span>${ui.rights}</span> <a href="${REPO}/blob/${BRANCH}/LICENSE">${ui.licenseLabel}</a>
     </footer>
   </main>
 </div>

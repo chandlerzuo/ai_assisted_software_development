@@ -92,4 +92,4 @@ resources/           checklists, prompt patterns, glossary, rubrics
 
 ## 许可
 
-课程内容旨在被分享和改编。复用之前请先添加许可证(许可证是规定复用条件的法律条款;例如文本使用 CC BY-SA 4.0,代码使用 MIT)。
+© 2026 Chandler Zuo。保留所有权利。本课程材料可免费阅读和学习,但未经书面许可,**不得复制、再分发、修改、翻译或再利用**(包括用于教学、商业用途或训练机器学习模型)。完整条款见 [LICENSE](LICENSE)。随附的第三方软件(reveal.js、KaTeX)沿用其各自的 MIT 许可证。

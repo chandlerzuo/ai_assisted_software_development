@@ -92,4 +92,4 @@ resources/           checklists, prompt patterns, glossary, rubrics
 
 ## License
 
-Course content is intended to be shared and adapted. Add a license (licenses are the legal terms for reuse; e.g., CC BY-SA 4.0 for text, MIT for code) before reuse.
+© 2026 Chandler Zuo. All rights reserved. The materials are free to read and study, but **may not be copied, redistributed, modified, translated, or reused** (including for teaching, commercial purposes, or training machine-learning models) without written permission. See [LICENSE](LICENSE) for the full terms. Bundled third-party software (reveal.js, KaTeX) keeps its own MIT licenses.

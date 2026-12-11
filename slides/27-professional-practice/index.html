@@ -62,7 +62,7 @@
   <h1>Professional Practice</h1>
   <p class="subtitle">How you work: delivery, communication, on-call, ethics, and growing as an engineer.</p>
   <p class="meta">AI-Assisted Software Development · Semester 2, Week 14</p>
-  <aside class="notes">The last module. Everything until now was about what to build and how to check it. This one is about how you work, which is what decides whether people trust you with bigger problems. The lab slot this week is capstone demos and postmortems.</aside>
+  <aside class="notes">The last module. Everything until now was about what to build and how to check it. This one is about how you work, which is what decides whether people trust you with bigger problems. The lab slot this week is capstone demos and postmortems. <b>Terms:</b> new-grad = entry-level; on-call = being the engineer who answers urgent alerts (pages) during your shift; postmortem = a written review of an incident; P3 = the course's third project.</aside>
 </section>
 
 <section>
@@ -132,7 +132,7 @@
 <section>
   <h2>Scope grows outward</h2>
   <div id="rings"></div>
-  <aside class="notes">Leveling guides differ, but they converge on this shape. Growth is mostly a widening of scope and a reduction in how much guidance you need. Step through the dimensions.</aside>
+  <aside class="notes">Leveling guides differ, but they converge on this shape. Growth is mostly a widening of scope and a reduction in how much guidance you need. Step through the dimensions. <b>Terms:</b> leveling guide = a company's written description of what each seniority level is expected to do; scope = how large and ambiguous a task you own.</aside>
 </section>
 
 <section>
@@ -180,7 +180,7 @@
 <section>
   <h2>The cycle</h2>
   <div id="graph-cycle"></div>
-  <aside class="notes">Follow one ticket, "add a waitlist", around the loop. Point out the two steps students skip: verify in production, and retro.</aside>
+  <aside class="notes">Follow one ticket, "add a waitlist", around the loop. Point out the two steps students skip: verify in production, and retro. <b>Terms:</b> ticket = a written work item; CI = a server that automatically tests each change; deploy = release code to run for real; retrospective = a team meeting about what to change.</aside>
 </section>
 
 <section>
@@ -204,13 +204,13 @@
   <h2>The cone of uncertainty</h2>
   <p class="smaller">How far off an estimate can be at each stage (estimate ÷ actual effort, after McConnell).</p>
   <div id="plot-cone"></div>
-  <aside class="notes">Classic range from Steve McConnell's Software Estimation: at the initial concept, estimates range from 0.25x to 4x; after detailed design, about plus or minus 10 to 25 percent. The cone only narrows if you do the work that removes uncertainty: requirements, design, spikes. The dots are an illustrative team estimate converging.</aside>
+  <aside class="notes">Classic range from Steve McConnell's Software Estimation: at the initial concept, estimates range from 0.25x to 4x; after detailed design, about plus or minus 10 to 25 percent. The cone only narrows if you do the work that removes uncertainty: requirements, design, spikes. The dots are an illustrative team estimate converging. <b>Terms:</b> cone of uncertainty = early estimates are far off and narrow as you learn more; x = times, so 0.25x to 4x means a quarter to four times the true effort.</aside>
 </section>
 
 <section>
   <h2>Break it down: "add a waitlist"</h2>
   <div id="cells-bd" class="bd"></div>
-  <aside class="notes">Numbers are days: optimistic, most likely, pessimistic. Totals are computed on the page. The second half of the animation adds the work people forget: tests, review rounds, rollout, docs. That's over 40% of the most-likely total.</aside>
+  <aside class="notes">Numbers are days: optimistic, most likely, pessimistic. Totals are computed on the page. The second half of the animation adds the work people forget: tests, review rounds, rollout, docs. That's over 40% of the most-likely total. <b>Terms:</b> optimistic/most likely/pessimistic = best-case, typical, and worst-case estimates; spike = a short, timeboxed experiment to learn something.</aside>
 </section>
 
 <section>
@@ -234,7 +234,7 @@
 <section>
   <h2>AI speeds work up unevenly</h2>
   <div id="calib" class="calib"></div>
-  <aside class="notes">This is the shape of Lab 27.2: compare your P3 kickoff estimates against actuals from commit history and your AI log. Illustrative data; ratios computed on the page. Boilerplate goes faster than you think; integration, debugging, and review go slower.</aside>
+  <aside class="notes">This is the shape of Lab 27.2: compare your P3 kickoff estimates against actuals from commit history and your AI log. Illustrative data; ratios computed on the page. Boilerplate goes faster than you think; integration, debugging, and review go slower. <b>Terms:</b> commit history = git's record of every saved change; AI log = your notes of what you asked the AI and what it produced.</aside>
 </section>
 
 <section>
@@ -252,7 +252,7 @@
 <section>
   <h2>Status updates: bad vs. good</h2>
   <div id="frames-status" class="vfr"></div>
-  <aside class="notes">This is Exercise 1 from the README worked through. Every vague phrase gets replaced by something checkable: a fact, a date, a number, a named risk.</aside>
+  <aside class="notes">This is Exercise 1 from the README worked through. Every vague phrase gets replaced by something checkable: a fact, a date, a number, a named risk. <b>Terms:</b> status update = a short report of progress, blockers, and risks.</aside>
 </section>
 
 <section>
@@ -277,6 +277,7 @@ and rewritten (generated version used read-then-write).
       <li>AI-generated vs. verified, where team norms ask for it</li>
     </ul>
   </div>
+  <aside class="notes"><b>Terms:</b> pull request = a proposed code change submitted for review; rollout = releasing gradually; rollback = undoing a release.</aside>
 </section>
 
 <section>
@@ -322,13 +323,13 @@ and rewritten (generated version used read-then-write).
 <section>
   <h2>The page, minute by minute</h2>
   <div id="seq-incident"></div>
-  <aside class="notes">This is Exercise 4: checkout errors at 40% at 2 a.m., deploy at 1:45. The order matters: acknowledge, assess, communicate, check what changed, mitigate by rolling back. Root cause comes after service is restored.</aside>
+  <aside class="notes">This is Exercise 4: checkout errors at 40% at 2 a.m., deploy at 1:45. The order matters: acknowledge, assess, communicate, check what changed, mitigate by rolling back. Root cause comes after service is restored. <b>Terms:</b> page = an urgent alert; acknowledge = tell others you're handling it; severity = how serious the incident is; mitigate = reduce the harm now, before finding the root cause; deploy = a release.</aside>
 </section>
 
 <section>
   <h2>"What changed?" Real commands</h2>
   <div id="term-incident"></div>
-  <aside class="notes">Real output, run in a scratch repo built to mirror the scenario (commit times set to match). The diff makes the bug obvious in hindsight: 3000 ms became 30 ms. But note the order: we revert first because the deploy correlates with the incident, and understand later.</aside>
+  <aside class="notes">Real output, run in a scratch repo built to mirror the scenario (commit times set to match). The diff makes the bug obvious in hindsight: 3000 ms became 30 ms. But note the order: we revert first because the deploy correlates with the incident, and understand later. <b>Terms:</b> git log lists recent changes; git diff shows exactly which lines changed; a scratch repo is a throwaway practice repository; commit = one saved set of changes.</aside>
 </section>
 
 <section>
@@ -352,18 +353,19 @@ and rewritten (generated version used read-then-write).
       <div class="callout ai smaller">AI can summarize logs and suggest hypotheses. It also suggests <code>DROP TABLE</code> and <code>git push --force</code> as "fixes". Never let an agent run mitigations against production unsupervised; verify every hypothesis against data.</div>
     </div>
   </div>
+  <aside class="notes"><b>Terms:</b> dashboard = a screen of live charts of system health; error rate = share of requests failing.</aside>
 </section>
 
 <section>
   <h2>Five whys, with branches</h2>
   <div id="graph-whys"></div>
-  <aside class="notes">Five whys rarely forms a single chain. Real incidents have several contributing factors, and each one gets an action item with an owner and a date. Notice that none of the whys ends at a person.</aside>
+  <aside class="notes">Five whys rarely forms a single chain. Real incidents have several contributing factors, and each one gets an action item with an owner and a date. Notice that none of the whys ends at a person. <b>Terms:</b> five whys = asking 'why?' repeatedly to move from symptom to underlying cause; contributing factor = a condition that made the failure possible; action item = a follow-up task with an owner and date.</aside>
 </section>
 
 <section>
   <h2>Blameless: about the system, not the person</h2>
   <div id="frames-blame" class="vfr"></div>
-  <aside class="notes">Exercise 3 from the README. People hide mistakes when they're blamed, and hidden mistakes recur. Ask: what made this mistake easy to make and hard to catch?</aside>
+  <aside class="notes">Exercise 3 from the README. People hide mistakes when they're blamed, and hidden mistakes recur. Ask: what made this mistake easy to make and hard to catch? <b>Terms:</b> blameless = analyzing the system and process rather than blaming a person; migration script = a program that changes the database structure; staging = a rehearsal copy of the live system; production = the live system.</aside>
 </section>
 
 <section>
@@ -379,6 +381,7 @@ and rewritten (generated version used read-then-write).
     </ol>
     <div class="callout warn smaller"><b>Using AI to draft one?</b> Check every timeline line against the raw logs. Models invent plausible timestamps, and drafts drift into blame: "the engineer failed to test properly."</div>
   </div>
+  <aside class="notes"><b>Terms:</b> timeline = ordered list of what happened when; impact = who was affected and how badly.</aside>
 </section>
 
 <!-- ============================================================ 6 ETHICS -->
@@ -402,14 +405,14 @@ and rewritten (generated version used read-then-write).
 <section>
   <h2>Case studies</h2>
   <div id="frames-cases"></div>
-  <aside class="notes">Three cases, the first of which is Exercise 6. For each one: who could be harmed, what you'd raise, and how. The how matters: specific, constructive, with an alternative, through the right channel.</aside>
+  <aside class="notes">Three cases, the first of which is Exercise 6. For each one: who could be harmed, what you'd raise, and how. The how matters: specific, constructive, with an alternative, through the right channel. <b>Terms:</b> dark pattern = interface design that tricks users, such as a fake urgency countdown.</aside>
 </section>
 
 <section>
   <h2>Checking fairness: selection rates</h2>
   <p class="smaller">An LLM screens volunteer applications for a ticketing company's events program (illustrative numbers). Compare outcomes by group; rates computed on the page.</p>
   <div id="cells-fair" class="fair"></div>
-  <aside class="notes">The four-fifths rule comes from US employment guidance: a selection rate for one group below 80% of the highest group's rate is treated as evidence of adverse impact worth investigating. It's a screening heuristic, not proof of discrimination, and not the only test, but it's a concrete first check students can run.</aside>
+  <aside class="notes">The four-fifths rule comes from US employment guidance: a selection rate for one group below 80% of the highest group's rate is treated as evidence of adverse impact worth investigating. It's a screening heuristic, not proof of discrimination, and not the only test, but it's a concrete first check students can run. <b>Terms:</b> selection rate = share of applicants in a group who are chosen; four-fifths rule = a rough check that no group's rate falls below 80% of the highest group's rate.</aside>
 </section>
 
 <section>
@@ -444,18 +447,19 @@ and rewritten (generated version used read-then-write).
     <tr><td><span class="tag purple">model licenses</span></td><td>Open-weight models</td><td>Read them</td><td>Limits on commercial use or scale</td></tr>
   </table>
   <p class="smaller">Adding a dependency means accepting its license. Check it.</p>
+  <aside class="notes"><b>Terms:</b> GPL, MIT, Apache = open-source licenses; permissive = few conditions beyond keeping notices; copyleft = derived code must be shared under the same license; AGPL = copyleft that also applies when software is served over a network.</aside>
 </section>
 
 <section>
   <h2>Code in, data out: a decision flow</h2>
   <div id="graph-license"></div>
-  <aside class="notes">Three cases go through the flow: an AI-generated block with a GPL header (Exercise 5), a new MIT dependency, and pasting customer logs into an unapproved external chatbot.</aside>
+  <aside class="notes">Three cases go through the flow: an AI-generated block with a GPL header (Exercise 5), a new MIT dependency, and pasting customer logs into an unapproved external chatbot. <b>Terms:</b> verbatim = copied word for word; PII = personally identifiable information (names, emails, card numbers); dependency = an outside library your code uses.</aside>
 </section>
 
 <section>
   <h2>Demo: scanning for license headers</h2>
   <div id="term-license"></div>
-  <aside class="notes">Real output on a small scratch tree. A grep is a first pass, not a scanner: in Lab 27.3 use pip-licenses or license-checker for dependencies, and gitleaks for secrets in git history. Regurgitated code doesn't always keep its header, so also search distinctive lines on public code search.</aside>
+  <aside class="notes">Real output on a small scratch tree. A grep is a first pass, not a scanner: in Lab 27.3 use pip-licenses or license-checker for dependencies, and gitleaks for secrets in git history. Regurgitated code doesn't always keep its header, so also search distinctive lines on public code search. <b>Terms:</b> grep = a command that searches files for lines matching a pattern; license header = a comment at the top of a file naming its license; scanner = a tool that checks automatically; pip-licenses and license-checker list the licenses of Python and Node libraries.</aside>
 </section>
 
 <section>
@@ -477,7 +481,7 @@ and rewritten (generated version used read-then-write).
 <section>
   <h2>The loop</h2>
   <div id="graph-loop"></div>
-  <aside class="notes">Each node names the module that taught it. The reflect step is what turns individual mistakes into team knowledge: update your prompts, checklists, and the repo's agent instructions file.</aside>
+  <aside class="notes">Each node names the module that taught it. The reflect step is what turns individual mistakes into team knowledge: update your prompts, checklists, and the repo's agent instructions file. <b>Terms:</b> diff = the lines changed by a proposed edit; staged deployment = releasing in steps; guidance file = a text file telling AI agents the project's conventions.</aside>
 </section>
 
 <section>
@@ -501,7 +505,7 @@ and rewritten (generated version used read-then-write).
 <section>
   <h2>Career feedback loops</h2>
   <div id="graph-career"></div>
-  <aside class="notes">Two loops. The virtuous one: ship, make the impact visible, record it, get specific feedback, get more scope. The vicious one starts with going silent when stuck. Both compound over a year.</aside>
+  <aside class="notes">Two loops. The virtuous one: ship, make the impact visible, record it, get specific feedback, get more scope. The vicious one starts with going silent when stuck. Both compound over a year. <b>Terms:</b> feedback loop = a cycle where results feed back into the next round; impact = measurable effect of your work.</aside>
 </section>
 
 <section>
@@ -532,6 +536,7 @@ and rewritten (generated version used read-then-write).
       <div class="callout smaller">Ask your manager directly: "What would it take for me to operate at the next level?"</div>
     </div>
   </div>
+  <aside class="notes"><b>Terms:</b> brag document = a private running log of what you shipped and its impact, used for reviews and promotion.</aside>
 </section>
 
 <section>
@@ -557,6 +562,7 @@ and rewritten (generated version used read-then-write).
 <section>
   <h2>A behavioral story, from your P3 postmortem</h2>
   <div id="frames-star" class="vfr"></div>
+  <aside class="notes"><b>Terms:</b> behavioral interview = questions about how you handled past situations; situation-task-action-result = a story structure: context, your job, what you did, the outcome.</aside>
 </section>
 
 <!-- ============================================================ RECAP -->

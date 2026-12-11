@@ -3,9 +3,10 @@
 Specification:
 
 shipping_cost(weight_kg, country, express=False) -> int
-    Return the shipping cost in integer US cents.
+    Return the shipping cost in integer US cents (500 means $5.00; whole
+    numbers avoid rounding problems with decimals).
 
-    1. weight_kg must satisfy 0 < weight_kg <= 30, otherwise raise ValueError.
+    1. weight_kg must satisfy 0 < weight_kg <= 30, otherwise raise ValueError (Python's error signal for an invalid value).
     2. country must be a two-letter uppercase code such as "US" or "DE",
        otherwise raise ValueError.
     3. Base cost by weight:

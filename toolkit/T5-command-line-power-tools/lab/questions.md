@@ -6,6 +6,8 @@ Generate the log, then answer each question **with command-line tools only**: `r
 python3 make_logs.py                 # writes app.log.jsonl (12,000 lines, synthetic)
 ```
 
+(Terms: *JSON* is a text format of named fields; *seed* is a number that makes random generation repeatable; `ts` is a timestamp; *status* is the HTTP result code, e.g. 503 = service unavailable, 429 = too many requests; *latency* is how long a request took, in milliseconds; *p50/median* is the middle value. See the README's Key terms.)
+
 Each line is one JSON object:
 
 ```json

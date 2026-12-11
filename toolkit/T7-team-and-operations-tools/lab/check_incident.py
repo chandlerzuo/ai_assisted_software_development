@@ -6,6 +6,9 @@
     python3 check_incident.py facts incident/ - --show      # print the answer key (instructors)
     python3 check_incident.py scan ticket.md status_updates.md summary.md
 
+(`python3 file.py facts ...`: the word after the file name picks the mode.
+`jq`-style JSON lines and `HH:MM` UTC times are explained in TASKS.md.)
+
 `facts` recomputes each fact from incident/ (logs, metrics, alert) and compares
 it to your `key: value` lines. `scan` flags things that must never go into a
 ticket, a status page, or an AI prompt: bearer tokens, API keys, emails.

@@ -75,13 +75,13 @@
   <h1>Containers &amp; Dev Environments</h1>
   <p class="subtitle">Write the environment down, so "works on my machine" works on every machine.</p>
   <p class="meta">AI-Assisted Software Development · 90-minute workshop</p>
-  <aside class="notes">Docker was not available on the machine that built this deck, so every docker command output here is labelled illustrative: realistic, but not captured. Outputs from the lab's checkers, the app itself, and lsof are real, captured in a scratch directory with the app bound to 127.0.0.1.</aside>
+  <aside class="notes">Docker was not available on the machine that built this deck, so every docker command output here is labelled illustrative: realistic, but not captured. Outputs from the lab's checkers, the app itself, and lsof are real, captured in a scratch directory with the app bound to 127.0.0.1. Plain-language glossary for zero-background students, say these aloud as terms arise: operating system = the base software that runs a computer; kernel = its core, which controls hardware and shares CPU, memory, files and network among programs; process = one running program; image = a read-only snapshot of an app and the files it needs; container = a running, isolated process started from an image; Docker = the tool that builds and runs them, via a background program called the Docker daemon (a daemon runs continuously in the background); registry = a server that stores images; YAML = indented key: value text used for settings; CI = a robot that builds and tests every change.</aside>
 </section>
 
 <section>
   <h2>"It works on my machine"</h2>
   <div id="cells-env"></div>
-  <aside class="notes">Four environments, four slightly different setups. Every one of these bugs is an undocumented environment assumption. The image is the fix: one artifact, built from a reviewed text file, run everywhere.</aside>
+  <aside class="notes">Four environments, four slightly different setups. Every one of these bugs is an undocumented environment assumption. The image is the fix: one artifact, built from a reviewed text file, run everywhere. An environment is everything around your code: OS, language version, installed libraries, settings. CI is an automated machine that builds and tests each change; production is the live system real users use; an environment variable is a named setting passed to a program when it starts.</aside>
 </section>
 
 <section>
@@ -135,7 +135,7 @@ CMD python app/app.py
 <section>
   <h2>Containers vs virtual machines</h2>
   <div id="custom-vm"></div>
-  <aside class="notes">The key line: containers share the host kernel. That's why they're fast and small, and also why they're weaker isolation than a VM. On a Mac or Windows laptop, Docker Desktop runs one small Linux VM and all your containers live inside it. Startup and size numbers are typical orders of magnitude, not measurements.</aside>
+  <aside class="notes">The key line: containers share the host kernel. That's why they're fast and small, and also why they're weaker isolation than a VM. On a Mac or Windows laptop, Docker Desktop runs one small Linux VM and all your containers live inside it. Startup and size numbers are typical orders of magnitude, not measurements. VM = a whole simulated computer with its own operating system. Namespaces and cgroups are kernel features: namespaces give a process its own private view of files, processes and network; cgroups cap its CPU and memory. Root is the administrator account that can change anything.</aside>
 </section>
 
 <section>
@@ -159,7 +159,7 @@ CMD python app/app.py
 <section>
   <h2>Image vs container</h2>
   <div id="graph-image"></div>
-  <aside class="notes">Class and objects. The image is read-only and shared; each container gets a thin writable layer. Anything written there is lost when the container is removed. That's why databases need volumes, which we'll see later.</aside>
+  <aside class="notes">Class and objects. The image is read-only and shared; each container gets a thin writable layer. Anything written there is lost when the container is removed. That's why databases need volumes, which we'll see later. A layer is one saved set of file changes; the image is a stack of layers. A tag (like 3.12-slim) is a label for a version; a digest (sha256:...) is a fingerprint of exact contents.</aside>
 </section>
 
 <!-- ============================================================ 2. DOCKERFILE -->
@@ -171,13 +171,13 @@ CMD python app/app.py
 <section>
   <h2>The fixed Dockerfile, one instruction at a time</h2>
   <div id="trace-docker"></div>
-  <aside class="notes">Step through it. Sizes are approximate for python:3.12-slim and would differ by platform. Point out that WORKDIR, USER, EXPOSE and CMD only change metadata; RUN and COPY create filesystem layers. Comments must be on their own lines in a Dockerfile.</aside>
+  <aside class="notes">Step through it. Sizes are approximate for python:3.12-slim and would differ by platform. Point out that WORKDIR, USER, EXPOSE and CMD only change metadata; RUN and COPY create filesystem layers. Comments must be on their own lines in a Dockerfile. Define each keyword as you reach it: FROM picks the starting image, RUN executes a command at build time, WORKDIR is cd, COPY brings files in, USER picks the account, EXPOSE only documents a port, CMD is the command run at start. pip is Python's package installer; a dependency is a library your program needs.</aside>
 </section>
 
 <section>
   <h2>Building an image: one layer per step</h2>
   <div id="ly-good"></div>
-  <aside class="notes">First build: every step runs. Then we edit app.py and rebuild. Everything up to the first changed input is a cache hit; from there on, every step reruns. In the good order, the only step after COPY app/ is cheap metadata. Timings illustrative.</aside>
+  <aside class="notes">First build: every step runs. Then we edit app.py and rebuild. Everything up to the first changed input is a cache hit; from there on, every step reruns. In the good order, the only step after COPY app/ is cheap metadata. Timings illustrative. Cache = Docker remembering the result of a step so it can skip it when its inputs have not changed.</aside>
 </section>
 
 <section>
@@ -233,13 +233,13 @@ CMD python app/app.py
 <section>
   <h2>Why <code>CMD python app.py</code> takes 10 seconds to stop</h2>
   <div id="seq-sigterm"></div>
-  <aside class="notes">Shell form wraps the command in /bin/sh -c. sh is PID 1 and doesn't forward SIGTERM to its child, so docker waits for the 10 s timeout and then SIGKILLs everything. In-flight requests are cut off. Exec form makes python PID 1, so it receives SIGTERM directly and can shut down cleanly.</aside>
+  <aside class="notes">Shell form wraps the command in /bin/sh -c. sh is PID 1 and doesn't forward SIGTERM to its child, so docker waits for the 10 s timeout and then SIGKILLs everything. In-flight requests are cut off. Exec form makes python PID 1, so it receives SIGTERM directly and can shut down cleanly. SIGTERM is the polite 'please shut down' signal the OS sends a process; SIGKILL is the forced kill that cannot be handled. PID 1 is the first process in a container. Shell form = command written as plain text, run through /bin/sh; exec form = a list in brackets that runs the program directly.</aside>
 </section>
 
 <section>
   <h2><code>.dockerignore</code>: what the build can see</h2>
   <div id="cells-ctx"></div>
-  <aside class="notes">The build context is every file in the directory you pass to docker build, sent to the builder before the first step runs. Without .dockerignore, COPY . . puts your .env and your whole Git history into the image.</aside>
+  <aside class="notes">The build context is every file in the directory you pass to docker build, sent to the builder before the first step runs. Without .dockerignore, COPY . . puts your .env and your whole Git history into the image. (Git history = the saved record of every past version of the project.)</aside>
 </section>
 
 <section>
@@ -251,7 +251,7 @@ CMD python app/app.py
 <section>
   <h2>Let a checker do the first pass</h2>
   <div id="term-check"></div>
-  <aside class="notes">Real output from the lab's check_dockerfile.py, run on the two files. It's a static heuristic checker written for the course, not a full Dockerfile parser; hadolint is the industry tool. Passing it is necessary, not sufficient.</aside>
+  <aside class="notes">Real output from the lab's check_dockerfile.py, run on the two files. It's a static heuristic checker written for the course, not a full Dockerfile parser; hadolint is the industry tool. Passing it is necessary, not sufficient. Static check = reading the file's text without running anything.</aside>
 </section>
 
 <section>
@@ -299,7 +299,7 @@ CMD ["python", "app/app.py"]
 <section>
   <h2>build · run · ps · logs · exec · stop · rm</h2>
   <div id="term-run"></div>
-  <aside class="notes">Illustrative output. Note -p 127.0.0.1:8080:8080 even on a one-off docker run, and --env-file .env so the secret arrives at run time. --rm deletes the container when it stops.</aside>
+  <aside class="notes">Illustrative output. Note -p 127.0.0.1:8080:8080 even on a one-off docker run, and --env-file .env so the secret arrives at run time. --rm deletes the container when it stops. Flags: run creates and starts a container; -d runs it in the background; --name names it; -p host-address:host-port:container-port publishes a port; --env-file loads environment variables from a file. docker ps lists running containers; logs shows the program's printed output; exec runs a command inside; stop asks it to shut down.</aside>
 </section>
 
 <section>
@@ -317,13 +317,13 @@ CMD ["python", "app/app.py"]
 <section>
   <h2>Inside the container vs on your machine</h2>
   <div id="graph-inside"></div>
-  <aside class="notes">Two different 0.0.0.0s. Inside the container's own network namespace, the app must listen on 0.0.0.0 so the forwarded traffic can reach it. On the host, the publish spec decides who can reach the forwarder. That's why our app defaults APP_HOST to 0.0.0.0 inside a container, and why compose binds the published port to 127.0.0.1.</aside>
+  <aside class="notes">Two different 0.0.0.0s. Inside the container's own network namespace, the app must listen on 0.0.0.0 so the forwarded traffic can reach it. On the host, the publish spec decides who can reach the forwarder. That's why our app defaults APP_HOST to 0.0.0.0 inside a container, and why compose binds the published port to 127.0.0.1. A port is a numbered door on a machine that one program listens on. 127.0.0.1 (localhost) reaches only the same machine; 0.0.0.0 means every network interface, including ones other machines can reach. Publishing a port forwards a host port to a container port.</aside>
 </section>
 
 <section>
   <h2><code>127.0.0.1:8080:8080</code> vs <code>8080:8080</code></h2>
   <div id="graph-publish"></div>
-  <aside class="notes">Illustrative network. Shorthand "8080:8080" means 0.0.0.0:8080:8080, every interface. On café Wi-Fi or a cloud VM with a public IP, that's everyone. On Linux, Docker writes its own iptables rules, so the published port can bypass ufw. The database case is the scary one: AI-generated compose files routinely publish 5432 with password "postgres".</aside>
+  <aside class="notes">Illustrative network. Shorthand "8080:8080" means 0.0.0.0:8080:8080, every interface. On café Wi-Fi or a cloud VM with a public IP, that's everyone. On Linux, Docker writes its own iptables rules, so the published port can bypass ufw. The database case is the scary one: AI-generated compose files routinely publish 5432 with password "postgres". A firewall blocks unwanted network traffic; ufw and iptables are Linux firewall tools. A cloud VM is a rented remote computer.</aside>
 </section>
 
 <section>
@@ -351,7 +351,7 @@ CMD ["python", "app/app.py"]
 <section>
   <h2>Named volumes outlive containers</h2>
   <div id="graph-volume"></div>
-  <aside class="notes">The container's writable layer dies with the container. A named volume is managed by Docker separately and is reattached by name. docker compose down keeps it; down -v deletes it. Know which one you're typing.</aside>
+  <aside class="notes">The container's writable layer dies with the container. A named volume is managed by Docker separately and is reattached by name. docker compose down keeps it; down -v deletes it. Know which one you're typing. A volume is Docker-managed storage that outlives containers; a bind mount attaches a folder from your own machine.</aside>
 </section>
 
 <section>
@@ -400,7 +400,7 @@ POSTGRES_PASSWORD=change-me-too
       <div class="callout smaller"><code>${VAR:?message}</code> makes compose refuse to start when the variable is missing, instead of silently using an empty password.</div>
     </div>
   </div>
-  <aside class="notes">Twelve-factor config: anything that differs between environments comes from the environment. Env vars are still visible via docker inspect; production uses a secrets manager or mounted secret files. The rule doesn't change: never in the image.</aside>
+  <aside class="notes">Twelve-factor config: anything that differs between environments comes from the environment. Env vars are still visible via docker inspect; production uses a secrets manager or mounted secret files. The rule doesn't change: never in the image. A secret is a private value such as a password or API key.</aside>
 </section>
 
 <!-- ============================================================ 7. COMPOSE -->
@@ -450,7 +450,7 @@ volumes:
 <section>
   <h2>Who can talk to whom</h2>
   <div id="graph-compose"></div>
-  <aside class="notes">The last frame is the most common bug in student and AI compose files: DB_HOST=localhost. Inside the app container, localhost is the app container itself.</aside>
+  <aside class="notes">The last frame is the most common bug in student and AI compose files: DB_HOST=localhost. Inside the app container, localhost is the app container itself. Compose = one YAML file that starts several containers (services) together on a private network where they find each other by service name. Postgres is a database (permanent storage); Redis is an in-memory cache.</aside>
 </section>
 
 <section>
@@ -462,7 +462,7 @@ volumes:
 <section>
   <h2>With healthchecks: startup gated on readiness</h2>
   <div id="seq-health"></div>
-  <aside class="notes">Illustrative timings. Compose runs each healthcheck on its interval; a service becomes healthy after its first passing check. Only then does compose start app. The app should still retry its connections, because in production dependencies restart at any time.</aside>
+  <aside class="notes">Illustrative timings. Compose runs each healthcheck on its interval; a service becomes healthy after its first passing check. Only then does compose start app. The app should still retry its connections, because in production dependencies restart at any time. A healthcheck is a small command Docker runs repeatedly to ask a service whether it is really ready; pg_isready and redis-cli ping are the ones Postgres and Redis provide.</aside>
 </section>
 
 <section>
@@ -504,7 +504,7 @@ volumes:
       <div class="callout ai tiny">A dev container is also a good <b>sandbox for an AI agent</b>: its shell commands run in a disposable container, not directly on your laptop.</div>
     </div>
   </div>
-  <aside class="notes">Supported by VS Code, GitHub Codespaces, JetBrains, and the open devcontainer CLI. Same rules apply: pinned image tag, no secrets in the file; each developer has their own .env.</aside>
+  <aside class="notes">Supported by VS Code, GitHub Codespaces, JetBrains, and the open devcontainer CLI. Same rules apply: pinned image tag, no secrets in the file; each developer has their own .env. A dev container is a container used as your development environment; devcontainer.json (JSON = nested key/value text) lists the image, editor extensions, ports and setup command. Codespaces is a cloud-hosted version.</aside>
 </section>
 
 <section>

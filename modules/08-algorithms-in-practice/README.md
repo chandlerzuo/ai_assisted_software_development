@@ -38,13 +38,15 @@ This is mathematical induction applied to code:
 - **Maintenance (inductive step):** if it holds before an iteration, it holds after.
 - **Termination:** when the loop exits, invariant + exit condition ⇒ the goal.
 
-Plus a **variant**: a quantity that strictly decreases each iteration and can't decrease forever (e.g., `hi − lo`). That proves the loop ends.
+Plus a **variant**: a quantity that strictly decreases each iteration and can't decrease forever (e.g., `hi − lo`, the number of candidates still left to check). That proves the loop ends.
+
+A few words used below: a **loop** repeats a block of code; an **iteration** is one pass through it; **mathematical induction** is the proof style "show it for the first case, then show that each case implies the next."
 
 You won't write formal proofs in this course. You *will* write one-line invariants in code review, because they're the fastest way to find bugs.
 
 ### 2. Binary search: the canonical off-by-one trap
 
-Find the first index where `a[i] >= target` in a sorted list (a "lower bound").
+Find the first index where `a[i] >= target` in a sorted list (a "lower bound"). (`a[i]` means "the item at position `i` of list `a`"; positions start at 0. Binary search works by repeatedly checking the middle of the remaining range and discarding the half that can't contain the answer.)
 
 ```python
 def lower_bound(a, target):
@@ -67,7 +69,7 @@ Common bugs, all of which AI produces regularly:
 - Returning `-1` vs. an insertion point inconsistently.
 - Not handling an empty list, or a target beyond all elements.
 
-In Python, use `bisect.bisect_left`/`bisect_right`. Know the invariant so you can review hand-rolled versions, which appear constantly (e.g., searching timestamps in logs, or "binary search on the answer" for capacity planning).
+In Python, use `bisect.bisect_left`/`bisect_right` (from the **standard library**, the set of modules that ship with Python itself). Know the invariant so you can review hand-rolled versions, which appear constantly (e.g., searching timestamps in logs, or "binary search on the answer" for capacity planning).
 
 **Binary search on the answer.** If a yes/no question is monotonic (if capacity C works, any C' > C works too), you can binary search for the smallest working value. Example: "minimum number of servers to process the queue in under an hour."
 
@@ -83,13 +85,15 @@ You'll rarely implement a sort. You'll constantly *use* sorting and need to know
 | Counting/radix sort are O(n + k) for small integer key ranges | Occasionally worth it (e.g., sort by age 0–150) |
 | Sorting needs a consistent total order | Comparators that aren't transitive produce garbage or crash |
 
-**Stability:** equal elements keep their original relative order. To sort employees by department, then by name within each department: sort by name, then (stably) by department. Or use a composite key: `sorted(emps, key=lambda e: (e.dept, e.name))`.
+(A **comparison sort** orders items only by asking "is a before b?". A **comparator** is the function that answers that question, and a **total order** means every pair of items can be ranked consistently.)
 
-**Pitfalls:** sorting mixed types (`None` with numbers raises `TypeError` in Python 3), locale-sensitive string sorting ("Zebra" sorts before "apple" in plain byte order), and sorting floats containing `NaN`, which breaks ordering.
+**Stability:** equal elements keep their original relative order. To sort employees by department, then by name within each department: sort by name, then (stably) by department. Or use a composite key: `sorted(emps, key=lambda e: (e.dept, e.name))` (`lambda e: ...` is a tiny unnamed function that takes `e` and returns the sort key).
+
+**Pitfalls:** sorting mixed types (`None` with numbers raises `TypeError` in Python 3), locale-sensitive string sorting ("Zebra" sorts before "apple" in plain byte order), and sorting floats containing `NaN` ("not a number", a special floating-point value that is not equal to anything, even itself; Module 09), which breaks ordering. "Plain byte order" means strings are compared by the numeric codes of their characters, and capital letters have smaller codes than lowercase.
 
 ### 4. Patterns on arrays and strings
 
-- **Hash-map counting:** "Does any pair sum to k?" → for each x, check whether `k − x` has been seen. O(n) instead of O(n²).
+- **Hash-map counting:** (a hash map, or dict, is a lookup table that finds a value by key in about one step; Module 07) "Does any pair sum to k?" → for each x, check whether `k − x` has been seen. O(n) instead of O(n²).
 - **Two pointers:** on sorted data, move pointers inward or forward. Examples: merge two sorted lists, dedupe sorted data, pair sums.
 - **Sliding window:** maintain a window [i, j) with a running aggregate. Examples: "longest substring without repeating characters", "requests in the last 60 seconds", "moving average".
 - **Prefix sums:** precompute `P[i] = a[0] + … + a[i−1]`; then any range sum is `P[j] − P[i]` in O(1). Used for analytics over time ranges.
@@ -103,11 +107,11 @@ Cost = number of calls × work per call. Draw the **recursion tree**:
 - `fib(n) = fib(n−1) + fib(n−2)`: the tree branches twice per level and goes n levels deep, so roughly φⁿ ≈ 1.6ⁿ calls. Exponential.
 - Merge sort: two halves per level, log₂ n levels, O(n) work per level → O(n log n).
 
-Risks: Python's recursion limit (about 1,000 frames) makes recursion over deep structures, like a 10,000-node linked chain or a deeply nested JSON document, crash with `RecursionError`. Iterative versions with an explicit stack avoid this.
+Risks: every call that hasn't finished yet occupies a **frame** (a bookkeeping record of that call's variables, kept on the call stack; Module 09). Python's recursion limit (about 1,000 frames) makes recursion over deep structures, like a 10,000-node linked chain or a deeply nested JSON document (JSON is a common text format for structured data), crash with `RecursionError`. Iterative versions with an explicit stack (a list you push to and pop from yourself) avoid this.
 
 ### 6. Graph algorithms
 
-Graphs (Module 07) show up everywhere. Learn these five:
+Graphs (Module 07: nodes, called **vertices**, joined by **edges**) show up everywhere. In the cost column, **V** is the number of vertices and **E** the number of edges. A **DAG** is a directed acyclic graph: edges have a direction and no path leads back to its starting point (no cycles). Learn these five:
 
 | Algorithm | Answers | Cost | Notes |
 |---|---|---|---|
@@ -116,6 +120,8 @@ Graphs (Module 07) show up everywhere. Learn these five:
 | **Topological sort** | An order respecting dependencies in a DAG | O(V + E) | Build systems, schedulers, migrations. Must detect cycles. |
 | **Dijkstra** (heap) | Shortest weighted path, **non-negative** weights | O((V + E) log V) | Wrong with negative weights |
 | **Union-Find** | Are these two items connected? (dynamic) | ~O(1) amortized per op | Grouping, Kruskal's MST |
+
+"Amortized" means averaged over many operations (an occasional slow one is paid for by many fast ones). A **heap** (priority queue; Module 07) quickly hands back the smallest remaining item. **MST** is a minimum spanning tree: the cheapest set of edges that connects every vertex, and Kruskal's is the algorithm that builds it.
 
 BFS skeleton (read it; don't memorize it):
 
@@ -138,11 +144,11 @@ def shortest_hops(graph, start, goal):
 
 Key review points: is there a **visited** set (otherwise cycles loop forever)? Is it a `deque`, not `list.pop(0)`? Is the unreachable case handled?
 
-**Topological sort (Kahn's algorithm):** repeatedly output a node with no remaining incoming edges. If nodes remain but none has in-degree 0, there's a cycle, and the code **must report it** rather than silently returning a partial order.
+**Topological sort (Kahn's algorithm):** repeatedly output a node with no remaining incoming edges (its **in-degree** is 0, so nothing it depends on is left). If nodes remain but none has in-degree 0, there's a cycle, and the code **must report it** rather than silently returning a partial order.
 
 ### 7. Greedy algorithms
 
-A greedy algorithm makes the locally best choice at each step and never reconsiders. Sometimes this is optimal: scheduling the most non-overlapping meetings by choosing the earliest finish time, Dijkstra, Huffman coding. Often it isn't.
+A greedy algorithm makes the locally best choice at each step and never reconsiders. Sometimes this is optimal: scheduling the most non-overlapping meetings by choosing the earliest finish time, Dijkstra, Huffman coding (a compression scheme). Often it isn't.
 
 **Counterexample habit:** coin change with coins {1, 3, 4} for amount 6. Greedy takes 4 + 1 + 1 (3 coins). Optimal is 3 + 3 (2 coins). When an AI proposes a greedy solution, **try to break it with a small counterexample**, or test it against brute force (section 9).
 
@@ -177,7 +183,7 @@ Real uses: diff tools (longest common subsequence), spell-check suggestions (edi
 
 Example-based tests (Module 05) check the cases you thought of. Algorithms need more.
 
-**Property-based testing** generates hundreds of random inputs and checks *properties* that must always hold. Python's [Hypothesis](https://hypothesis.readthedocs.io/) library:
+**Property-based testing** generates hundreds of random inputs and checks *properties* that must always hold. Python's [Hypothesis](https://hypothesis.readthedocs.io/) library (a third-party package you install, not part of Python itself; `@given(...)` is a **decorator**, a line placed above a function that wraps it with extra behavior, here "run this test on many generated inputs"):
 
 ```python
 from hypothesis import given, strategies as st
@@ -203,14 +209,14 @@ Useful kinds of property:
 | **Idempotence** | `dedupe(dedupe(x)) == dedupe(x)` |
 | **Metamorphic** | Adding an edge never makes a shortest path longer |
 
-**Differential testing against brute force** is the single most powerful technique for AI-written algorithms: ask the AI for an obviously-correct O(n³) or exponential version, too, check it by reading, and compare the two on thousands of small random inputs. Hypothesis also **shrinks** failures to a minimal counterexample, which makes debugging much easier.
+**Differential testing against brute force** is the single most powerful technique for AI-written algorithms: ask the AI for an obviously-correct O(n³) or exponential version (the "brute-force" one that tries everything), too, check it by reading, and compare the two on thousands of small random inputs. Hypothesis also **shrinks** failures to a minimal counterexample, which makes debugging much easier.
 
 **Exhaustive small-input testing:** for many problems, *all* inputs up to size 6 or so can be enumerated. That catches nearly every boundary bug.
 
 ## What we skip (and why)
 
 - **Formal correctness proofs and recurrence solving (Master Theorem).** We use invariants informally and measure complexity empirically.
-- **Network flow, NP-completeness reductions, approximation algorithms, string-matching internals (KMP, suffix arrays).** Important but specialized. You should know that some problems (scheduling with constraints, the traveling salesperson problem) are **NP-hard**, meaning no known efficient exact algorithm exists, so reach for heuristics, solvers, or approximations instead of asking an AI for a "fast exact" one.
+- **Network flow, NP-completeness reductions, approximation algorithms, string-matching internals (KMP, suffix arrays).** Important but specialized. You should know that some problems (scheduling with constraints, the traveling salesperson problem) are **NP-hard** (informally: no known algorithm solves every case exactly in reasonable time as inputs grow), so reach for heuristics, solvers, or approximations instead of asking an AI for a "fast exact" one.
 - **Competitive-programming tricks.** They optimize for puzzles, not maintainable software.
 - **Implementing every sort.** Know the properties; read one implementation (merge sort) for understanding.
 
@@ -233,24 +239,24 @@ Useful kinds of property:
 ### Lab 8.1: Invariants and the binary search gauntlet
 
 - **Goal:** Use invariants and property-based tests to find off-by-one bugs.
-- **Setup:** Small model (1.5B–7B) via chat; Python with `pytest` and `hypothesis` (`uv add pytest hypothesis`).
+- **Setup:** Small model (1.5B–7B, meaning 1.5 to 7 billion parameters; Module 03) via chat; Python with `pytest` (a test runner) and `hypothesis`, installed with `uv add pytest hypothesis` (`uv` is a Python package manager; the command adds those libraries to your project; Module 04 covers the command line).
 - **Steps:**
   1. Ask the model five times, in fresh sessions: `"Write a Python function first_at_least(a, target) that returns the index of the first element >= target in sorted list a, or len(a) if none. Do not use the bisect module."`
   2. For each response, **before testing**, write the invariant the code seems to maintain and predict whether it's correct.
   3. Run all five against the Hypothesis test from section 9.
   4. For each failure, record the shrunk counterexample Hypothesis produced, and explain which line is wrong.
-- **What to look for:** Mixed half-open/closed intervals, infinite loops (add a timeout with `pytest-timeout`), and wrong results for an empty list or a target beyond the end.
+- **What to look for:** Mixed half-open/closed intervals, infinite loops (add a timeout with `pytest-timeout`, a plugin that fails any test running too long), and wrong results for an empty list or a target beyond the end.
 - **Deliverable:** For each of the five versions: predicted correct?, actually correct?, counterexample, and root cause.
 
 ### Lab 8.2: Differential testing against brute force
 
 - **Goal:** Trust a fast algorithm by comparing it with an obviously-correct slow one.
-- **Setup:** Aider with your largest model, in a new git repo.
+- **Setup:** Aider (a command-line AI coding assistant that edits files in your project) with your largest model, in a new git repo (a folder whose history is tracked by git; Module 04).
 - **Steps:**
   1. Problem: *"Given meeting intervals [start, end), return the minimum number of rooms needed."*
-  2. Ask for a brute-force solution: `"Write min_rooms_brute(intervals) that checks, at every start time, how many intervals overlap it. Prioritize obvious correctness over speed."` Review it carefully. It's your oracle.
+  2. Ask for a brute-force solution: `"Write min_rooms_brute(intervals) that checks, at every start time, how many intervals overlap it. Prioritize obvious correctness over speed."` Review it carefully. It's your **oracle**: a trusted reference whose answers you compare against.
   3. Ask for an efficient solution: `"Write min_rooms(intervals) in O(n log n)."`
-  4. Write a Hypothesis test comparing the two on random lists of up to 8 intervals. Include intervals that touch (`[1,3)` and `[3,5)`), which should **not** overlap.
+  4. Write a Hypothesis test comparing the two on random lists of up to 8 intervals. Include intervals that touch (`[1,3)` and `[3,5)`; the square bracket includes the start, the round bracket excludes the end), which should **not** overlap.
   5. If they disagree, decide which one is wrong (it can be the brute force). Fix it with the AI, giving it the counterexample.
 - **What to look for:** Touching-interval handling (`<` vs. `<=`) is the classic bug. Also check zero-length intervals.
 - **Deliverable:** Both implementations, the property test, counterexamples found, and fixes.

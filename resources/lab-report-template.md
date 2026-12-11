@@ -11,8 +11,8 @@ Lab reports are graded on the quality of your **verification and judgment**, not
 - **Module / lab:** e.g., 05 Testing fundamentals, Lab 2
 - **Name:**
 - **Date:**
-- **Model(s) and tools:** e.g., a 7B coder model at 4-bit quantization via Ollama; Aider
-- **Hardware:** e.g., 16 GB laptop, no GPU
+- **Model(s) and tools:** e.g., a 7B coder model (7 billion trained numbers, a small AI model) at 4-bit quantization (stored at reduced precision to save memory) via Ollama (a program that runs models locally); Aider (an AI coding tool)
+- **Hardware:** e.g., 16 GB laptop, no GPU (graphics processor, which speeds up AI models)
 
 ## 1. Goal
 
@@ -28,7 +28,7 @@ One entry per significant interaction. Summaries are fine; full transcripts aren
 
 | # | Prompt (summary or key excerpt) | What the AI produced | How I verified it | Verdict |
 |---|---|---|---|---|
-| 1 | "Write tests for `parse_date` covering edge cases." | 6 tests, all passing | Ran mutmut: 4 of 11 mutants survived; tests never checked Feb 29 or invalid months | **Partly wrong**: tests too weak |
+| 1 | "Write tests for `parse_date` covering edge cases." | 6 tests, all passing | Ran mutmut (a tool that plants small bugs, called mutants, to check tests): 4 of 11 mutants survived (went unnoticed by the tests); tests never checked Feb 29 or invalid months | **Partly wrong**: tests too weak |
 | 2 | … | … | … | Correct / Partly wrong / Wrong / Unverified |
 
 Verdicts: **Correct** (verified), **Partly wrong**, **Wrong**, or **Unverified** (say why you couldn't verify).
@@ -41,11 +41,11 @@ For each problem you found in AI output:
 - **How you found it:** test, reading, measurement, run, reference docs?
 - **Severity:** would this have caused a bug, a security issue, a performance problem, or a maintenance problem?
 - **Fix:** what you changed, or how you re-prompted.
-- **Failure mode:** which entry in the [AI failure modes catalog](ai-failure-modes.md) does it match?
+- **Failure mode** (the general kind of mistake): which entry in the [AI failure modes catalog](ai-failure-modes.md) does it match?
 
 ## 5. Results
 
-The required lab outputs: tables, plots, test results, answers to the lab's questions. Include the commands you ran so someone else could reproduce them.
+The required lab outputs: tables, plots, test results, answers to the lab's questions. Include the commands you ran (what you typed in the terminal, the text window for commands) so someone else could reproduce them.
 
 ## 6. Reflection
 

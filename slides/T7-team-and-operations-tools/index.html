@@ -94,7 +94,7 @@
   <h1>Team &amp; Operations Tools</h1>
   <p class="subtitle">Tickets, docs, CI, dashboards, pages, and incident channels: where a team actually communicates.</p>
   <p class="meta">AI-Assisted Software Development · 90-minute workshop</p>
-  <aside class="notes">All incident data in this deck comes from the lab's generator (make_incident.py, seed 2026): synthetic logs, metrics, traces, alert and chat. Numbers shown are computed from it, and the terminal outputs are real runs of jq and the lab checker. People in the chat are fictional.</aside>
+  <aside class="notes">All incident data in this deck comes from the lab's generator (make_incident.py, seed 2026): synthetic logs, metrics, traces, alert and chat. Numbers shown are computed from it, and the terminal outputs are real runs of jq and the lab checker. People in the chat are fictional. Plain terms for day one: production is the live system customers use; a deploy copies a new version onto the live servers; a service is a program that runs continuously and answers requests from other programs; a pod is one running copy of a service; a log is a file with one line per event; a metric is a number measured over time; a trace is one request's journey through the program's steps; an incident is an unplanned production problem that needs a coordinated response; an on-call person is the one responsible for responding this week; CI (continuous integration) is a robot that builds and tests every change, CD (continuous delivery) ships passing changes; a pull request is a proposal to merge code changes after teammates review them; jq is the JSON-filtering command from T5.</aside>
 </section>
 
 <section>
@@ -141,13 +141,13 @@
 <section>
   <h2>A ticket's life</h2>
   <div id="graph-ticket"></div>
-  <aside class="notes">GitHub Issues, GitLab, Jira, Linear all have this shape, with different names for the states. The key habits: triage sets severity, priority, owner; the PR links the issue with "Fixes #N" so merging closes it; reopen instead of filing duplicates.</aside>
+  <aside class="notes">GitHub Issues, GitLab, Jira, Linear all have this shape, with different names for the states. The key habits: triage sets severity, priority, owner; the PR links the issue with "Fixes #N" so merging closes it; reopen instead of filing duplicates. A ticket (issue) is a shared, trackable record of one bug or task. Triage means sorting incoming reports by importance. A merge combines a PR's changes into the main code.</aside>
 </section>
 
 <section>
   <h2>Bad vs good bug report</h2>
   <div id="custom-bug"></div>
-  <aside class="notes">Step through the five sections. The bad report isn't wrong, it's just unusable: the reader has to come back and ask you five questions. The good one uses numbers from the lab data (182 failed confirms in 31 minutes, all on v2.31.0).</aside>
+  <aside class="notes">Step through the five sections. The bad report isn't wrong, it's just unusable: the reader has to come back and ask you five questions. The good one uses numbers from the lab data (182 failed confirms in 31 minutes, all on v2.31.0). Repro = reproduce: the steps that make the problem happen again. A 504 is the HTTP status a server sends when it timed out waiting on something else; 'v2.31.0' is a version number. A deploy is shipping that version to live servers.</aside>
 </section>
 
 <section>
@@ -179,7 +179,7 @@
 <section>
   <h2>Link everything</h2>
   <div id="graph-links"></div>
-  <aside class="notes">Six months from now, someone runs git blame on the confirm query and wants to know why it's written this way. Links let them walk from the line of code to the commit, the PR, the issue, the incident and the ADR. Fixes #1490 in the PR description closes the issue automatically on merge (GitHub, GitLab).</aside>
+  <aside class="notes">Six months from now, someone runs git blame on the confirm query and wants to know why it's written this way. Links let them walk from the line of code to the commit, the PR, the issue, the incident and the ADR. Fixes #1490 in the PR description closes the issue automatically on merge (GitHub, GitLab). Git blame (T1) shows who last changed each line and in which commit; an ADR is a short note recording one design decision.</aside>
 </section>
 
 <!-- ============================================================ 2. DOCS -->
@@ -204,7 +204,7 @@
 <section>
   <h2>A runbook, used for real</h2>
   <div id="custom-runbook"></div>
-  <aside class="notes">The lab's runbook (lab/runbook.md), walked through against the lab's incident. Left: what the runbook says. Right: what the responder actually did and saw. The commands and outputs on the right are real runs against the generated data. Note step 4's table: "started within 30 min of a deploy, errors on the new version: roll back".</aside>
+  <aside class="notes">The lab's runbook (lab/runbook.md), walked through against the lab's incident. Left: what the runbook says. Right: what the responder actually did and saw. The commands and outputs on the right are real runs against the generated data. Note step 4's table: "started within 30 min of a deploy, errors on the new version: roll back". A runbook is a step-by-step guide for responding to one alert. Rollback means re-deploying the previous version. An IC (incident commander) is the single coordinator of the response.</aside>
 </section>
 
 <section>
@@ -248,7 +248,7 @@ Keep the transaction short: one query for all seats.
 <section>
   <h2>Reading a failed run</h2>
   <div id="custom-ci"></div>
-  <aside class="notes">Illustrative CI log, shaped like GitHub Actions output. Order: which job failed first, scroll to the first error, is it my change. The last lines of a failed job are almost always "Process completed with exit code 1", which tells you nothing.</aside>
+  <aside class="notes">Illustrative CI log, shaped like GitHub Actions output. Order: which job failed first, scroll to the first error, is it my change. The last lines of a failed job are almost always "Process completed with exit code 1", which tells you nothing. A CI run is one execution of the automated build/test steps; it is split into jobs, each on a fresh machine. An exit code of 0 means success, anything else means failure.</aside>
 </section>
 
 <section>
@@ -277,13 +277,13 @@ Keep the transaction short: one query for all seats.
     <tr><td><b>Traces</b></td><td>Where did the time go?</td><td>Jaeger, Tempo, Zipkin (via OpenTelemetry)</td><td class="tiny">search by service, operation, min duration; open by trace ID</td></tr>
   </table>
   <p class="smaller">Metrics tell you <b>that</b> something is wrong and <b>when</b>. Logs tell you <b>what</b>. Traces tell you <b>where</b>.</p>
-  <aside class="notes">Module 19 covers the concepts. Here we practice reading the UIs. The lab gives you the raw data (metrics.csv, app.log.jsonl, traces/*.json) plus a static dashboard, so jq stands in for the query language.</aside>
+  <aside class="notes">Module 19 covers the concepts. Here we practice reading the UIs. The lab gives you the raw data (metrics.csv, app.log.jsonl, traces/*.json) plus a static dashboard, so jq stands in for the query language. Observability = being able to tell what a running system is doing from its outputs (metrics, logs, traces). Prometheus/Loki/Jaeger/Grafana are programs that store and display them. PromQL and LogQL are their query languages.</aside>
 </section>
 
 <section>
   <h2>Reading a latency graph</h2>
   <div id="plot-latency"></div>
-  <aside class="notes">Real per-minute values from the lab data. Read the title, units, axis and time range first. Then: p50 roughly tripled (everyone is slower), p95 hits a flat ceiling at exactly 3000 ms (that's the timeout, not a measurement). The deploy marker lines up with the bend. The rollback marker lines up with recovery.</aside>
+  <aside class="notes">Real per-minute values from the lab data. Read the title, units, axis and time range first. Then: p50 roughly tripled (everyone is slower), p95 hits a flat ceiling at exactly 3000 ms (that's the timeout, not a measurement). The deploy marker lines up with the bend. The rollback marker lines up with recovery. p50 is the median latency; p95/p99 are the latencies that 95%/99% of requests beat. Latency is how long a request takes. A timeout is the limit at which the caller gives up.</aside>
 </section>
 
 <section>
@@ -296,7 +296,7 @@ Keep the transaction short: one query for all seats.
       <div class="callout tiny">Before trusting any graph: title, units, y-axis range (auto-scaled axes make noise look like a spike), time range, time zone.</div>
     </div>
   </div>
-  <aside class="notes">Real per-minute 5xx rate from the lab metrics. Background noise of 0 to 2 percent is the "invalid seat id" 500s; the incident peaks at 15.1 percent at 14:22.</aside>
+  <aside class="notes">Real per-minute 5xx rate from the lab metrics. Background noise of 0 to 2 percent is the "invalid seat id" 500s; the incident peaks at 15.1 percent at 14:22. 5xx are HTTP status codes meaning the server failed; error rate is failures divided by total requests.</aside>
 </section>
 
 <section>
@@ -308,19 +308,19 @@ Keep the transaction short: one query for all seats.
 <section>
   <h2>Log search: narrow, don't scroll</h2>
   <div id="cells-logs"></div>
-  <aside class="notes">Real counts from the lab log. Each step is one added filter, and every step is a query you can paste into the ticket. The baseline check matters: 19 "invalid seat id" 500s in the 32 minutes before the deploy, 16 in the 31 minutes during. That's noise, not this incident.</aside>
+  <aside class="notes">Real counts from the lab log. Each step is one added filter, and every step is a query you can paste into the ticket. The baseline check matters: 19 "invalid seat id" 500s in the 32 minutes before the deploy, 16 in the 31 minutes during. That's noise, not this incident. A status code is the number a server returns with each reply (2xx success, 4xx caller error, 5xx server error). A version is the release number of the code a pod runs.</aside>
 </section>
 
 <section>
   <h2>The same search, as commands</h2>
   <div id="term-logs"></div>
-  <aside class="notes">Real output, run in a scratch copy of the generated incident pack. In Grafana/Loki or Kibana you'd click these filters; the logic is the same.</aside>
+  <aside class="notes">Real output, run in a scratch copy of the generated incident pack. In Grafana/Loki or Kibana you'd click these filters; the logic is the same. jq reads JSON lines; select() keeps matching ones; sort | uniq -c counts identical lines (T5). ts is the timestamp field.</aside>
 </section>
 
 <section>
   <h2>A trace waterfall</h2>
   <div id="custom-trace"></div>
-  <aside class="notes">Real spans from the lab's traces/slow.json and traces/fast.json, trace IDs matching log lines. Look for the widest bar, the gaps, and the staircase. The staircase of pool.acquire then SELECT, once per seat, is the N+1 pattern: one query per item instead of one query for all items, made far worse because every query waits for a pool connection.</aside>
+  <aside class="notes">Real spans from the lab's traces/slow.json and traces/fast.json, trace IDs matching log lines. Look for the widest bar, the gaps, and the staircase. The staircase of pool.acquire then SELECT, once per seat, is the N+1 pattern: one query per item instead of one query for all items, made far worse because every query waits for a pool connection. A span is one unit of work inside a trace; the waterfall draws spans as bars by start time and duration. A connection pool is a fixed set of open database connections lent to requests; if all are busy, requests wait.</aside>
 </section>
 
 <!-- ============================================================ 5. ALERTS -->
@@ -332,13 +332,13 @@ Keep the transaction short: one query for all seats.
 <section>
   <h2>Alert → page → ack → channel → mitigation → status</h2>
   <div id="seq-incident"></div>
-  <aside class="notes">Times from the lab's alert.json and chat.md. Note the 6 minutes between the alert and the acknowledgment: the primary's phone was on silent, and the page escalated to the secondary after 5 minutes. That's a postmortem finding about the on-call setup, not about the person.</aside>
+  <aside class="notes">Times from the lab's alert.json and chat.md. Note the 6 minutes between the alert and the acknowledgment: the primary's phone was on silent, and the page escalated to the secondary after 5 minutes. That's a postmortem finding about the on-call setup, not about the person. An alert is a rule on a metric; a page is the alert delivered to a person's phone; to acknowledge (ack) is to tell the tool a human owns it. UTC is the world-wide time zone used for timestamps.</aside>
 </section>
 
 <section>
   <h2>Escalation policies</h2>
   <div id="graph-escalate"></div>
-  <aside class="notes">Typical policy in PagerDuty, Opsgenie or Grafana OnCall. Acknowledging stops the escalation and tells everyone a human is on it. Acknowledging doesn't mean you know the fix; it means you own the response.</aside>
+  <aside class="notes">Typical policy in PagerDuty, Opsgenie or Grafana OnCall. Acknowledging stops the escalation and tells everyone a human is on it. Acknowledging doesn't mean you know the fix; it means you own the response. Escalation means passing an unacknowledged page to the next person in a chain.</aside>
 </section>
 
 <section>
@@ -388,13 +388,13 @@ Keep the transaction short: one query for all seats.
 <section>
   <h2>The channel, replayed</h2>
   <div id="frames-chat"></div>
-  <aside class="notes">Excerpts from the lab's chat.md. Point out the good moves (explicit roles, decision with a reason, separating the security issue), the risky one (pasting a token and an email), and the red herring that a summarizer will happily repeat.</aside>
+  <aside class="notes">Excerpts from the lab's chat.md. Point out the good moves (explicit roles, decision with a reason, separating the security issue), the risky one (pasting a token and an email), and the red herring that a summarizer will happily repeat. A bearer token is a secret string that proves identity; anyone holding it can act as that user. Redact means replace sensitive text before sharing.</aside>
 </section>
 
 <section>
   <h2>Status updates customers can read</h2>
   <div id="frames-status"></div>
-  <aside class="notes">Rules: plain language, confirmed facts only, no internal names (pods, PRs, people), no blame, and a next-update time in every non-final post. The bad version guesses publicly at the cause, and the guess is wrong.</aside>
+  <aside class="notes">Rules: plain language, confirmed facts only, no internal names (pods, PRs, people), no blame, and a next-update time in every non-final post. The bad version guesses publicly at the cause, and the guess is wrong. A status page is a public web page where customers read outage updates. Mitigate means reduce customer harm before the root cause is known.</aside>
 </section>
 
 <section>

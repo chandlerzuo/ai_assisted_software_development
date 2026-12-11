@@ -5,11 +5,25 @@
 > **Time:** 90-minute workshop (Semester 1, week 8) + 2–3 hours of practice
 > **Prerequisites:** [04 Tools of the trade](../../modules/04-tools-of-the-trade/) (shell basics, pipes, quoting, reading AI-proposed commands)
 
+## Key terms (plain language)
+
+- **Terminal / shell:** the terminal is the text window; the **shell** (usually `bash` or `zsh`) is the program inside it that reads the commands you type and runs them.
+- **Command and flag:** a command is a program you run by name (`sort`); a **flag** (or option) such as `-n` changes how it behaves; an **argument** is what it works on (a file name).
+- **Program / process:** a program is a file of instructions; a **process** is one running copy of it. Each process has an **exit code**, a number it reports when it finishes: `0` means success, anything else means failure (`$?` holds the last one).
+- **stdin / stdout:** every process reads input from *standard input* and writes results to *standard output* (by default your keyboard and screen). The **pipe** `|` feeds one command's output into the next command's input; `>` sends output into a file; `/dev/null` is a special file that discards everything written to it.
+- **Regular expression (regex):** a compact pattern language for text, e.g. `5\d\d` means "5 followed by two digits".
+- **JSON:** a plain-text format for structured data: `{"status":503,"path":"/v1/holds"}` is an *object* of named fields. JSON Lines (`.jsonl`) puts one object per line.
+- **HTTP / API / server:** a **server** is a program that waits for requests; **HTTP** is the standard format for those requests and replies over a network; an **API** is a server's menu of things you can ask it to do. An HTTP **status code** says how it went (200 OK, 404 not found, 503 service unavailable); **methods** (GET reads, POST sends data) say what you want.
+- **Environment variable:** a named setting every process inherits from the shell, e.g. `$TOKEN` or `$PATH`. **`PATH`** is the list of folders the shell searches when you type a command name.
+- **Remote machine / SSH:** another computer you control over the network; **SSH** (secure shell) is the encrypted way to open a shell on it.
+- **Filesystem paths:** `/` is the root (top) of the filesystem, `.` is the current folder, `~` is your home folder. A **glob** is a wildcard pattern like `*.py`. **Hidden files** have names starting with `.`.
+- **Git, briefly:** git records snapshots of a project; a **repository** is a project folder tracked by git, and `.gitignore` lists files git should skip. Details in [T1](../T1-git-foundations/).
+
 ## Why this matters
 
-At 2 a.m. during an incident, nobody opens a spreadsheet. Someone types `rg '"status":503' app.log | jq -r .service | sort | uniq -c` and has the answer in two seconds. A working engineer answers dozens of small questions a day from the terminal: *Where is this function used? Which requests failed? What does this API actually return? Is that server up?* Every one of those questions is a few keystrokes for someone fluent and twenty minutes for someone who isn't.
+At 2 a.m. during an incident, nobody opens a spreadsheet. Someone types `rg '"status":503' app.log | jq -r .service | sort | uniq -c` and has the answer in two seconds. (In order: search the log for 503 errors, pull out the service name, sort, and count each name.) A working engineer answers dozens of small questions a day from the terminal: *Where is this function used? Which requests failed? What does this API actually return? Is that server up?* Every one of those questions is a few keystrokes for someone fluent and twenty minutes for someone who isn't.
 
-AI makes this skill more important, not less. Agents propose shell commands constantly, and you have to approve them. A pipeline you can't read is one you can't check, and a command you can't check is one you shouldn't run. Module 04 taught you to rank commands by risk. This module teaches you to **read and write the pipelines yourself**, so you can tell when an AI's one-liner is subtly wrong. A common case: `grep 503` also matches user `u0503` and a latency of `1503`.
+AI makes this skill more important, not less. Agents propose shell commands constantly, and you have to approve them. (A *pipeline* is several commands chained with `|`.) A pipeline you can't read is one you can't check, and a command you can't check is one you shouldn't run. Module 04 taught you to rank commands by risk. This module teaches you to **read and write the pipelines yourself**, so you can tell when an AI's one-liner is subtly wrong. A common case: `grep 503` also matches user `u0503` and a latency of `1503`.
 
 ## Learning objectives
 
@@ -31,15 +45,15 @@ After this module, students can:
 | Command | Best for |
 |---|---|
 | `cmd --help` or `cmd -h` | Quick flag reference. Almost every tool has it. |
-| `man cmd` | The full manual. Search inside with `/word`, `n` for next, `q` to quit. |
+| `man cmd` | The full manual (*man* = manual page). Search inside with `/word`, `n` for next, `q` to quit. |
 | `tldr cmd` | Community examples of the five most common uses (install `tldr` or `tealdeer`) |
-| `type cmd`, `which cmd` | Is it a builtin, an alias, or a program, and where does it live? |
+| `type cmd`, `which cmd` | Is it a builtin (part of the shell itself), an alias (a nickname you defined), or a separate program, and where does it live (searched via `PATH`)? |
 
-When an AI explains a flag, check it in `--help`. Models confidently invent flags that don't exist, or mix up GNU and BSD/macOS variants (`sed -i ''` on macOS vs `sed -i` on Linux).
+When an AI explains a flag, check it in `--help`. Models confidently invent flags that don't exist, or mix up GNU and BSD/macOS variants (`sed -i ''` on macOS vs `sed -i` on Linux). *GNU* is the toolset on Linux; *BSD* is the older variant macOS uses; they differ in small ways.
 
 ### 2. Searching: `rg` (ripgrep) and `find`
 
-`rg` searches file contents recursively, fast, and by default **respects `.gitignore`** and skips hidden and binary files.
+`rg` searches file contents recursively, fast, and by default **respects `.gitignore`** and skips hidden and binary (non-text) files. The flags below: `-n` shows line numbers, `-C2` shows 2 lines of context around each match, `-t py` limits to a file type, `-l` lists only file names, `-g` filters by glob (`!` excludes), `-F` treats the pattern as plain text instead of a regex, `-uu` turns off ignore rules, `-c` counts matching lines.
 
 ```bash
 rg TODO                       # every line containing TODO, with file:line
@@ -53,9 +67,9 @@ rg -c ERROR app.log           # count matching lines
 
 **Ignore files change your answer.** In the lab project, `rg TODO` finds 3 files but `rg -uu TODO` finds 5, because `node_modules/` is git-ignored and a sample hook in `.git/` contains "TODO". That's usually what you want, until you're searching for something that only exists in an ignored directory.
 
-**Gotcha: `rg` with no path in a script may read standard input.** When stdin isn't a terminal (as in CI or an agent's shell), `rg pattern` can wait for input forever. Always pass a path: `rg pattern .`.
+**Gotcha: `rg` with no path in a script may read standard input** (stdin, defined above). When stdin isn't a terminal (as in CI or an agent's shell), `rg pattern` can wait for input forever. Always pass a path: `rg pattern .`.
 
-`find` searches by file *metadata* (name, type, size, age):
+`find` searches by file *metadata* (name, type, size, age). Flags: `-name` matches a glob, `-not -path` excludes a folder, `-type f` means regular files, `-size +10M` means over 10 megabytes, `-mtime +7` means last modified over 7 days ago, `-delete` removes matches:
 
 ```bash
 find . -name '*.py' -not -path './node_modules/*'
@@ -66,7 +80,7 @@ find . -name '*.pyc' -delete       # DANGER: preview without -delete first
 
 ### 3. Text pipelines
 
-Each tool does one thing; the pipe `|` connects them. **Read a pipeline left to right and say what each stage outputs.**
+Each tool does one thing; the pipe `|` connects them. (In the example, a trailing `\` just continues the command on the next line, and `#` starts a comment the shell ignores. `\d` in a regex means "a digit"; `[^"]*` means "any characters except a quote".) **Read a pipeline left to right and say what each stage outputs.**
 
 ```bash
 rg '"status":5\d\d' app.log.jsonl \      # 294 lines: every 5xx response
@@ -84,14 +98,14 @@ rg '"status":5\d\d' app.log.jsonl \      # 294 lines: every 5xx response
 |---|---|---|
 | `sort` | Sorts lines; `-n` numeric, `-r` reverse, `-k2,2` by field 2, `-u` unique | Without `-n`, `992` sorts after `7231` |
 | `uniq -c` | Counts **adjacent** duplicate lines | Without `sort` first, it counts runs, not totals (244 "unique" lines instead of 7) |
-| `cut -d, -f2` | Extracts a field by delimiter | Breaks on quoted CSV containing commas |
-| `wc -l` | Counts lines | A last line without a newline isn't counted |
-| `head -n`, `tail -n`, `tail -f` | Start, end, or follow a growing file | `tail -f` never exits; stop it with Ctrl-C |
+| `cut -d, -f2` | Extracts a field by delimiter (`-d,` = split on commas, `-f2` = take field 2) | Breaks on quoted CSV containing commas |
+| `wc -l` | Counts lines (*word count*, `-l` = lines) | A last line without a newline isn't counted |
+| `head -n`, `tail -n`, `tail -f` | First or last *n* lines, or follow a growing file | `tail -f` never exits; stop it with Ctrl-C |
 | `awk '{print $3}'` | Field processing and small calculations | Fields are split on whitespace unless you set `-F` |
 | `sed 's/a/b/g'` | Stream substitution | `-i` edits in place with no undo, and its syntax differs on macOS |
-| `xargs` | Turns lines of input into arguments | File names with spaces break it; use `-0` with `find -print0` or `rg -0` |
+| `xargs` | Turns lines of input into arguments for another command | File names with spaces break it; use `-0` with `find -print0` or `rg -0` (separate names with a null byte instead of a newline) |
 
-**awk in two lines.** `awk` runs a little program for every line, with fields in `$1`, `$2`, …, and the line count in `NR`. Average latency per service:
+**awk in two lines.** (Here `$1`, `$2` are awk's own fields, not shell variables. Braces `{ }` hold the code run per line, `END` runs once after the last line, and `s[$1]` is a dictionary keyed by service name.) `awk` runs a little program for every line, with fields in `$1`, `$2`, …, and the line count in `NR`. Average latency per service:
 
 ```bash
 jq -r '"\(.service) \(.latency_ms)"' app.log.jsonl \
@@ -111,13 +125,13 @@ jq -r 'select(.path=="/v1/holds/{id}/confirm") | .latency_ms' app.log.jsonl | so
 
 ### 4. `jq`: a query language for JSON
 
-Most logs, APIs, and config files are JSON. `jq` takes a **filter** and applies it to each JSON value in the input.
+Most logs, APIs, and config files are JSON (defined in Key terms above). A *filter* is a small expression describing which part of the data you want; `.` means "the current value", `.name` its field `name`, `|` chains filters, and `.[]` walks through every item of an array (list). `jq` takes a **filter** and applies it to each JSON value in the input.
 
 | Filter | Meaning | On the log |
 |---|---|---|
 | `.` | The whole value, pretty-printed | Readable records |
 | `.status` | One field | `200`, `429`, … |
-| `-r .path` | Raw strings (no quotes), for piping into other tools | `/v1/holds` |
+| `-r .path` (`-r` = raw output) | Raw strings (no quotes), for piping into other tools | `/v1/holds` |
 | `select(.status >= 400)` | Keep values where the condition is true | Only failures |
 | `{path, status, ms: .latency_ms}` | Build a new object | Slim records |
 | `-c` | One line per result | Good for further piping |
@@ -128,6 +142,8 @@ Most logs, APIs, and config files are JSON. `jq` takes a **filter** and applies 
 **Missing fields are `null`, not errors.** `select(.a > 0)` silently drops records without `.a`, which can make an AI's filter look correct on a sample while undercounting on real data.
 
 ### 5. `curl`: HTTP from the terminal
+
+`curl` sends a request to a URL (web address) and prints the reply. Flags: `-s` silent (no progress meter), `-i` show response *headers* (metadata lines such as content type), `-v` verbose (`>` lines sent, `<` received), `-o file` save the body to a file, `-X POST` choose the method, `-H` add a header, `-d` send a body, `-w` print chosen timing facts afterward, `-f` fail on HTTP errors. `127.0.0.1` means "this same computer"; `8055` is the *port* (which program on it to talk to). A *bearer token* is a secret string that proves who you are.
 
 ```bash
 curl -s http://127.0.0.1:8055/v1/events                    # GET, body only
@@ -151,7 +167,7 @@ Never paste real tokens into commands that end up in shell history or AI chats. 
 
 ### 6. Remote machines: `ssh`, keys, `rsync`, `tmux`
 
-**Keys.** `ssh-keygen -t ed25519 -C "you@laptop"` creates a **private key** (`~/.ssh/id_ed25519`, permissions `-rw-------`) and a **public key** (`.pub`). You put the public key on servers. The private key never leaves your machine: never paste it into a chat, an AI tool, a ticket, or a repository. When you log in, the server challenges you to prove you hold the private key without the key ever being sent.
+**Keys.** A *key pair* is two linked files used instead of a password. `ssh-keygen -t ed25519 -C "you@laptop"` creates a **private key** (`~/.ssh/id_ed25519`; `ed25519` is the cryptographic algorithm, and permissions `-rw-------` mean only you may read or write it) and a **public key** (`.pub`). You put the public key on servers. The private key never leaves your machine: never paste it into a chat, an AI tool, a ticket, or a repository. When you log in, the server challenges you to prove you hold the private key without the key ever being sent.
 
 **`~/.ssh/config`** saves typing and mistakes:
 
@@ -164,11 +180,13 @@ Host lab
 
 Then `ssh lab`, `scp report.txt lab:~/`, and `rsync -avn src/ lab:app/src/`. With `rsync`, `-n` means dry run: always preview first. A trailing slash on the source changes what gets copied.
 
-**`tmux`** keeps terminal sessions alive on the server when your connection drops. `tmux new -s work` starts a session; `Ctrl-b d` detaches; `tmux ls` lists sessions; `tmux attach -t work` reconnects later, with your long-running command still running. Inside a session, `Ctrl-b c` creates a window and `Ctrl-b %` splits a pane.
+`scp` copies files over SSH; `rsync` copies only what changed (flags: `-a` preserve file details, `-v` verbose). `Host`/`HostName`/`User` below are labels for the address and login name.
+
+**`tmux`** (a *terminal multiplexer*: a program that holds shell sessions open) keeps terminal sessions alive on the server when your connection drops. `tmux new -s work` starts a session; `Ctrl-b d` detaches; `tmux ls` lists sessions; `tmux attach -t work` reconnects later, with your long-running command still running. Inside a session, `Ctrl-b c` creates a window and `Ctrl-b %` splits a pane.
 
 ### 7. Task runners: `make` (or `just`)
 
-When you type the same three commands every day, put them in a `Makefile`. It documents how the project is built, tested, and run, for teammates, for CI, and for AI agents ("run `make check` before you commit").
+When you type the same three commands every day, put them in a `Makefile` (a text file of named *targets*, each with the commands to run, used by the `make` program). It documents how the project is built, tested, and run, for teammates, for CI, and for AI agents ("run `make check` before you commit").
 
 ```make
 test:
@@ -182,20 +200,20 @@ check: lint test        # `make check` runs lint, then test
 .PHONY: test lint check
 ```
 
-Recipe lines must start with a **tab**. `make -n check` prints what would run without running it.
+(`pytest` runs the project's tests; `ruff` checks style problems; `.PHONY` says the names are tasks, not files.) Recipe lines must start with a **tab**. `make -n check` prints what would run without running it.
 
 ### 8. Safe shell scripts
 
-Bash's defaults are dangerous: errors are ignored, unset variables expand to empty strings, and failures inside pipelines vanish.
+*Bash* is the most common shell. A *shell script* is a file of commands that runs top to bottom. Bash's defaults are dangerous: errors are ignored, unset variables expand to empty strings, and failures inside pipelines vanish.
 
 ```bash
-#!/bin/bash
+#!/bin/bash                               # first line: which program runs this file
 set -euo pipefail                         # -e exit on error, -u unset vars are errors, pipefail
 BUILD_DIR="${1:?usage: clean.sh BUILD_DIR}"   # required argument with a clear message
 rm -rf -- "$BUILD_DIR/out"                # quoted; -- stops option parsing
 ```
 
-Without these protections, running `clean.sh` with no argument expands `$BUILD_DIR/out` to `/out`, the root of the filesystem. Without `pipefail`, `false | true` reports success. Unquoted `ls $f` with `f="my notes.txt"` looks for two files. Run [ShellCheck](https://www.shellcheck.net/) (`shellcheck script.sh`) on every script, especially AI-written ones; it catches all of these.
+(`"${1:?msg}"` is the first argument, or stop with `msg` if missing; `rm -rf` deletes folders recursively with no confirmation; *quoting* with `"..."` keeps a value with spaces as one piece.) Without these protections, running `clean.sh` with no argument expands `$BUILD_DIR/out` to `/out`, the root of the filesystem. Without `pipefail`, `false | true` reports success. Unquoted `ls $f` with `f="my notes.txt"` looks for two files. Run [ShellCheck](https://www.shellcheck.net/) (`shellcheck script.sh`) on every script, especially AI-written ones; it catches all of these.
 
 **When to stop writing shell:** once a script needs data structures, real error handling, or more than about 50 lines, switch to Python.
 
@@ -217,7 +235,7 @@ Without these protections, running `clean.sh` with no argument expands `$BUILD_D
 | **Silent failures** | `curl URL > out.json` "succeeds" on a 500 | `curl -f`, `set -euo pipefail` |
 | **GNU vs BSD flags** | `sed -i 's/a/b/' f` fails on macOS; `date -d` doesn't exist on macOS | Check `--help` on *your* machine |
 | **Invented flags** | `rg --json-path` (doesn't exist) | Run `--help`; never trust a flag you haven't seen documented |
-| **`curl \| sh` installs** | "Install with `curl https://… \| sudo bash`" | Download, read, then run, or use a package manager |
+| **`curl \| sh` installs** (runs a downloaded script blindly; `sudo` = run with administrator rights) | "Install with `curl https://… \| sudo bash`" | Download, read, then run, or use a package manager |
 | **Destructive "cleanup"** | `find . -name '*.log' -delete` from the wrong directory | Run it without `-delete` first; check `pwd` |
 | **Hanging commands** | `rg pattern` with no path waiting on stdin in an agent shell; `tail -f` in a script | Always pass a path; avoid follow modes in automation |
 

@@ -70,6 +70,7 @@ rg '"status":503' app.log.jsonl | jq -r .service | sort | uniq -c
     </div>
     <div class="callout ai">Agents propose shell commands all day, and you approve them. <b>A pipeline you can't read is one you can't check.</b> This workshop is about reading and writing them yourself.</div>
   </div>
+  <aside class="notes">Define for newcomers: the <b>terminal</b> is a text window and the <b>shell</b> (bash/zsh) is the program inside it that runs what you type. A <b>pipeline</b> chains commands with <code>|</code>, feeding each command's output (stdout) into the next one's input (stdin). Here: search the log for 503 (rg), extract the service name from each JSON line (jq), sort, count repeats (uniq -c). A <b>process</b> is one running program; it reports an <b>exit code</b> (0 = success). <b>JSON</b> is a text format of named fields; <b>JSON Lines</b> has one object per line.</aside>
 </section>
 
 <section>
@@ -186,6 +187,7 @@ find . -name '*.pyc' -delete        # …then delete
 <section class="section-slide">
   <h2>3 · Text pipelines</h2>
   <p>Small tools, connected by <code>|</code></p>
+  <aside class="notes">Define: <b>stdout</b> is where a command writes its results, <b>stdin</b> where it reads input; the pipe connects one's stdout to the next's stdin. <b>regex</b> (regular expression) is a pattern language for text, e.g. <code>5\d\d</code> = 5 then two digits. <b>Flags</b> like <code>-n</code> change a command's behavior.</aside>
 </section>
 
 <section>
@@ -347,6 +349,7 @@ $ printf '{"a":1}\n{"b":2}\n' | jq 'select(.a > 0)'
 <section>
   <h2>Anatomy of <code>curl -v</code></h2>
   <p class="smaller">Real output against a small local API on <code>127.0.0.1:8055</code>. Lines starting with <code>&gt;</code> were <b>sent</b>; <code>&lt;</code> were <b>received</b>; <code>*</code> is curl talking to you.</p>
+  <aside class="notes">Define: <b>HTTP</b> is the standard text format for requests and replies between a program and a <b>server</b> (a program waiting for requests). An <b>API</b> is the list of requests a server accepts. <b>127.0.0.1</b> means this same computer; <b>8055</b> is the port, i.e. which program on it. <b>Headers</b> are metadata lines (e.g. content type). Status codes: 200 OK, 404 not found, 429 too many requests, 503 service unavailable. GET reads; POST sends data.</aside>
   <div id="seq-curl"></div>
 </section>
 
@@ -369,6 +372,7 @@ $ printf '{"a":1}\n{"b":2}\n' | jq 'select(.a > 0)'
 <section class="section-slide">
   <h2>6 · Remote machines</h2>
   <p><code>ssh</code>, keys, <code>rsync</code>, <code>tmux</code></p>
+  <aside class="notes">Define: a <b>remote machine</b> is another computer reached over the network; <b>SSH</b> is the encrypted way to get a shell on it. A <b>key pair</b> is a private file you keep and a public file you give the server, used instead of a password. <b>rsync/scp</b> copy files over SSH; <b>tmux</b> keeps a session running if your connection drops.</aside>
 </section>
 
 <section>
@@ -469,6 +473,7 @@ check: lint test
 <section class="section-slide">
   <h2>8 · Safe shell scripts</h2>
   <p>Bash's defaults fail silently</p>
+  <aside class="notes">Define: a <b>shell script</b> is a file of commands run top to bottom; <b>bash</b> is the shell. An <b>environment variable</b> (like <code>$PATH</code>, the folders searched for commands) is a named setting inherited by programs. <b>Quoting</b> (&quot;...&quot;) keeps a value containing spaces as one piece. The <b>root</b> of the filesystem is <code>/</code>, the top folder holding everything.</aside>
 </section>
 
 <section>

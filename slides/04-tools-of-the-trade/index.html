@@ -70,7 +70,7 @@
   <h2>Why this matters</h2>
   <p>AI coding agents work in a terminal. They run commands, install packages, and commit. One space changes everything:</p>
   <div id="cells-space"></div>
-  <aside class="notes">Step through. The first command deletes one folder. The second deletes the entire current directory (".") and then tries "/build". The third is what an empty variable does. This is why we read every command.</aside>
+  <aside class="notes">Step through. The first command deletes one folder. The second deletes the entire current directory (".") and then tries "/build". The third is what an empty variable does. This is why we read every command. Define on first use: a terminal is a text window where you type commands instead of clicking; a shell is the program inside it that reads each command and runs it; a package is a bundle of code written by someone else that you install; a commit is a saved snapshot of your project (git is introduced in section 4).</aside>
 </section>
 
 <section>
@@ -96,13 +96,13 @@
   <h2>Anatomy of a command</h2>
   <p class="smaller">The shell splits the line into words. The first word is the program; the rest are handed to it as a list of arguments.</p>
   <div id="cells-anatomy"></div>
-  <aside class="notes">Emphasize: the program never sees the raw line. It sees a list of strings after the shell has split, expanded wildcards, and removed quotes. Most shell bugs come from not knowing what that list will be.</aside>
+  <aside class="notes">Emphasize: the program never sees the raw line. It sees a list of strings after the shell has split, expanded wildcards, and removed quotes. Most shell bugs come from not knowing what that list will be. Plain terms: a program is a file of instructions the computer can run. Options (flags) such as -l change its behavior; arguments such as src/ say what to act on.</aside>
 </section>
 
 <section>
   <h2>The file system is a tree</h2>
   <div id="graph-fs"></div>
-  <aside class="notes">The current working directory (cwd) is just "where relative paths start". cd changes it; pwd prints it. An absolute path starts with / and means the same thing from anywhere.</aside>
+  <aside class="notes">The current working directory (cwd) is just "where relative paths start". cd changes it; pwd prints it. An absolute path starts with / and means the same thing from anywhere. Plain terms: a directory is a folder; a path is the written address of a file in the tree; the root (/) is the top folder that holds everything; the home directory (~) is your personal folder.</aside>
 </section>
 
 <section>
@@ -123,25 +123,27 @@
     <tr><td><code>wc</code>, <code>which</code></td><td>Count lines; where a command lives</td><td><code>wc -l *.py</code></td></tr>
     <tr><td><code>man</code>, <code>--help</code></td><td>Documentation</td><td><code>git commit --help</code></td></tr>
   </table>
+  <aside class="notes">Hidden files are those whose names start with a dot, such as .git. The grep -rn flags mean search recursively (inside subfolders) and show line numbers. A wildcard like *.py means every file name ending in .py.</aside>
 </section>
 
 <section>
   <h2>Demo: looking around</h2>
   <div id="term-nav"></div>
-  <aside class="notes">Real session in a scratch directory with a small web access log. Read-only commands: nothing here changes anything.</aside>
+  <aside class="notes">Real session in a scratch directory with a small web access log. Read-only commands: nothing here changes anything. A log is a text file where a program records what happened. access.log lists every request a web server received.</aside>
 </section>
 
 <section>
   <h2>Pipes: small programs, chained</h2>
   <p class="smaller">"Which POST requests happen most often?" <code>cat access.log | grep POST | sort | uniq -c | sort -rn</code>. Each <code>|</code> feeds one program's output into the next. Step through to see the data at every stage (real output).</p>
   <div id="graph-pipe"></div>
-  <aside class="notes">uniq only collapses ADJACENT duplicates, which is why sort comes first. That's a classic AI mistake: "uniq -c" without the sort.</aside>
+  <aside class="notes">uniq only collapses ADJACENT duplicates, which is why sort comes first. That's a classic AI mistake: "uniq -c" without the sort. sort orders lines; uniq -c collapses identical neighbors and counts them; sort -rn orders numerically, largest first. A POST request is a web request that sends data to a server (Module 12).</aside>
 </section>
 
 <section>
   <h2>Three streams and redirection</h2>
   <p class="smaller">Every program has <b>stdin</b> (0), <b>stdout</b> (1), and <b>stderr</b> (2). By default they're your keyboard and terminal. Redirection rewires them.</p>
   <div id="graph-streams"></div>
+  <aside class="notes">stdin is where a program reads input, stdout is where it writes normal results, stderr is where it writes error messages. The > symbol sends stdout to a file (overwriting it); >> appends; 2>&1 sends stderr to the same place as stdout.</aside>
 </section>
 
 <section>
@@ -154,6 +156,7 @@
       <div class="callout">CI systems (Module 20) decide pass or fail <b>only</b> from exit codes. A test script that prints "FAILED" but exits 0 is a green build.</div>
     </div>
   </div>
+  <aside class="notes">Plain terms: CI (continuous integration) is a server that automatically runs your checks, such as tests, on every change; Module 20 covers it. A build is the process of assembling a program from its source code.</aside>
 </section>
 
 <section>
@@ -166,7 +169,7 @@
   <h2>Environment variables and <code>PATH</code></h2>
   <p class="smaller">Programs inherit named settings from the shell. <code>PATH</code> is the list of directories searched, in order, for a command name.</p>
   <div id="graph-path"></div>
-  <aside class="notes">Real lookups with PATH set to /usr/local/bin:/usr/bin:/bin. The venv frame shows the key insight for later: activating a virtual environment just puts its bin directory first in PATH.</aside>
+  <aside class="notes">Real lookups with PATH set to /usr/local/bin:/usr/bin:/bin. The venv frame shows the key insight for later: activating a virtual environment just puts its bin directory first in PATH. An environment variable is a named setting (like HOME=/home/maya) that the shell hands to every program it starts. A virtual environment is a project-specific folder with its own Python and packages (section 6).</aside>
 </section>
 
 <section>
@@ -179,7 +182,7 @@
   <h2>Quoting and word splitting</h2>
   <p class="smaller">The shell splits on spaces and expands <code>*</code> <b>before</b> the program runs. Unquoted variables get split too.</p>
   <div id="cells-quote"></div>
-  <aside class="notes">The rm error output is real: rm received two arguments, "my" and "file.txt", neither of which exists. Rule: always quote variables, "$DIR". Better still, use ${DIR:?} which aborts if DIR is empty.</aside>
+  <aside class="notes">The rm error output is real: rm received two arguments, "my" and "file.txt", neither of which exists. Rule: always quote variables, "$DIR". Better still, use ${DIR:?} which aborts if DIR is empty. Plain terms: rm -rf means remove recursively (including everything inside folders) and without asking; with an empty variable, $DIR/ becomes / , the root of the whole disk. Quotes tell the shell to treat the text as one word.</aside>
 </section>
 
 <!-- ============================================================ COMMAND RISK -->
@@ -199,6 +202,7 @@
     <tr><td class="risk-3"><b>Remote</b></td><td><code>git push --force</code>, deploys, <code>curl -X POST</code>, publishing</td><td>Affects other people; may be impossible to take back</td></tr>
     <tr><td class="risk-3"><b>Arbitrary code</b></td><td><code>curl … | sh</code>, unknown packages, downloaded scripts</td><td>Runs code you haven't read</td></tr>
   </table>
+  <aside class="notes">Glossary for the table: sudo runs a command with administrator powers; chmod changes who may read or write a file (777 means everyone can do everything); curl downloads from or sends data to a web address; piping curl into sh runs whatever was downloaded immediately; deploy means publish software to the live servers real users use; ~/.zshrc is the file that configures your shell at startup; tracked files are those git is recording.</aside>
 </section>
 
 <section>
@@ -243,6 +247,7 @@
     <tr><td>CSV <code>.csv</code></td><td>Tabular data</td><td>Commas inside values, quoting, encodings</td></tr>
     <tr><td><code>.env</code></td><td>Local secrets and settings</td><td>Must never be committed</td></tr>
   </table>
+  <aside class="notes">Plain terms: JSON stores structured data as nested name: value pairs; an API is the agreed way programs request things from each other; YAML and TOML are human-friendly config formats; Kubernetes is software that runs many programs across many machines; a boolean is a true/false value; CSV is a table as plain text with commas between columns; secrets are passwords and API keys, so .env files must never be committed.</aside>
 </section>
 
 <section>
@@ -255,6 +260,7 @@
   <h2>Text is bytes: encodings and line endings</h2>
   <p class="smaller">Real bytes from <code>xxd</code>. Use <b>UTF-8</b> everywhere. Windows line endings add an extra byte that makes noisy diffs.</p>
   <div id="cells-bytes"></div>
+  <aside class="notes">A byte is a number from 0 to 255; an encoding is the table that maps characters to bytes. xxd shows a file as raw bytes in hexadecimal (base 16). A line ending is the invisible character marking the end of a line: one byte (\n) on macOS/Linux, two (\r\n) on Windows.</aside>
 </section>
 
 <!-- ============================================================ GIT -->
@@ -280,6 +286,7 @@
     </ul>
   </div>
   <div class="callout smaller">The demos that follow use one real scratch repo: a tiny <code>tax.py</code>. Hashes on these slides are the real ones from that repo.</div>
+  <aside class="notes">Plain terms: git records snapshots of a project over time so you can compare, share, and undo. A hash is a short fingerprint computed from content, so the same content always gives the same ID. Push uploads commits to the remote; pull downloads them. Clone means make a full local copy of a repository.</aside>
 </section>
 
 <section>
@@ -315,19 +322,19 @@ index 117e089..cff9b9b 100644
       <div class="callout">Reviewing diffs is the single most frequent thing you'll do with AI output. Read the whole diff, including files you didn't expect to change.</div>
     </div>
   </div>
-  <aside class="notes">Real git diff output from the scratch repo. Step through the highlighted lines.</aside>
+  <aside class="notes">Real git diff output from the scratch repo. Step through the highlighted lines. A diff is a listing of what changed between two versions of a file. A hunk is one contiguous block of changes.</aside>
 </section>
 
 <section>
   <h2>Commits, branches, and a merge</h2>
   <div id="graph-branch"></div>
-  <aside class="notes">A branch is just a name pointing at a commit. Committing moves the branch HEAD is on. A merge commit has two parents.</aside>
+  <aside class="notes">A branch is just a name pointing at a commit. Committing moves the branch HEAD is on. A merge commit has two parents. A merge combines one branch's commits into another. A merge commit is the new commit that joins the two lines of history.</aside>
 </section>
 
 <section>
   <h2>Demo: the merge hits a conflict</h2>
   <div id="term-conflict"></div>
-  <aside class="notes">Real output. Both branches changed line 1: main renamed the constant, update-tax changed the rate.</aside>
+  <aside class="notes">Real output. Both branches changed line 1: main renamed the constant, update-tax changed the rate. A conflict means git cannot decide automatically because both branches edited the same lines; a human must choose the result.</aside>
 </section>
 
 <section>
@@ -344,7 +351,7 @@ index 117e089..cff9b9b 100644
 <section>
   <h2>Rebase: replay your commits on a new base</h2>
   <div id="graph-rebase"></div>
-  <aside class="notes">The hashes really change (bb8308a became 2357361) because the parent changed. That's why you never rebase commits other people already have.</aside>
+  <aside class="notes">The hashes really change (bb8308a became 2357361) because the parent changed. That's why you never rebase commits other people already have. Plain terms: rebase re-applies your commits on top of a newer starting point, creating new commits with new hashes. Do not worry about the mechanics; the take-away is the rule that you never do it to commits other people already have.</aside>
 </section>
 
 <section>
@@ -379,6 +386,7 @@ index 117e089..cff9b9b 100644
     <tr><td>Rewrite shared history</td><td><code>git push --force</code></td><td class="risk-3">Dangerous for teammates</td></tr>
     <tr><td>Recover "lost" commits</td><td><code>git reflog</code></td><td class="risk-0">Lifesaver</td></tr>
   </table>
+  <aside class="notes">Plain terms: staged means marked for the next commit; revert makes a new commit that cancels an old one (history is kept); reset --hard moves a branch back and discards uncommitted work; force-push overwrites the remote's history, which breaks teammates' copies; reflog is git's private log of where HEAD has been, so it can recover commits that no branch points to.</aside>
 </section>
 
 <section>
@@ -413,6 +421,7 @@ build/
       <p>Small commits make review, <code>revert</code>, and <code>git bisect</code> (Module 22) far easier.</p>
     </div>
   </div>
+  <aside class="notes">.gitignore is a text file naming files git must not record. To rotate a secret means to generate a new password or key and disable the old one. __pycache__ holds Python's automatically generated cached files; build output is files generated from your source.</aside>
 </section>
 
 <!-- ============================================================ GIT + AI -->
@@ -424,7 +433,7 @@ build/
 <section>
   <h2>Branch per task</h2>
   <div id="graph-ai"></div>
-  <aside class="notes">Aider commits each change it makes by default, which is exactly what we want: each step is a separate, reviewable, revertible commit.</aside>
+  <aside class="notes">Aider commits each change it makes by default, which is exactly what we want: each step is a separate, reviewable, revertible commit. Aider is a terminal AI coding assistant that edits files and commits for you. An agent is an AI that takes actions (edits files, runs commands) rather than only answering.</aside>
 </section>
 
 <section>
@@ -452,6 +461,7 @@ build/
   <h2>Why environments?</h2>
   <p class="smaller">Two projects need different versions of the same package. One global install can't satisfy both.</p>
   <div id="graph-envs"></div>
+  <aside class="notes">Plain terms: a package (library) is reusable code written by others; PyPI is the public catalog of Python packages and npm the JavaScript equivalent; pip and uv are tools that download and install them; a dependency is a package your project needs; global means installed for the whole machine.</aside>
 </section>
 
 <section>
@@ -464,6 +474,7 @@ build/
   <h2>Semantic versioning</h2>
   <div id="cells-semver"></div>
   <div class="callout warn smaller fragment">SemVer is a promise authors try to keep, not a guarantee. Minor releases sometimes break things. That's why we also lock.</div>
+  <aside class="notes">API in this context means the functions and settings your code calls; "breaking change" means code that worked before may stop working.</aside>
 </section>
 
 <section>
@@ -475,7 +486,7 @@ build/
 <section>
   <h2>Lockfiles: same versions on every machine</h2>
   <div id="graph-lock"></div>
-  <aside class="notes">The constraint on urllib3 shown here matches requests' published range. Without a lockfile, "pip install" in January and in June resolves the same file to different versions. Commit the lockfile for applications.</aside>
+  <aside class="notes">The constraint on urllib3 shown here matches requests' published range. Without a lockfile, "pip install" in January and in June resolves the same file to different versions. Commit the lockfile for applications. A transitive dependency is a dependency of your dependency. The lockfile records every exact version, so everyone gets identical packages.</aside>
 </section>
 
 <section>
@@ -502,6 +513,7 @@ build/
       <br><br>Models also write against old APIs: <code>np.float_</code> was removed in NumPy 2.0 (Lab 4.3).
     </div>
   </div>
+  <aside class="notes">Standard library means the tools that ship with Python itself. Slopsquatting means registering a package name that an AI tends to invent, hoping someone installs it. An API removed in a newer version, like np.float_, breaks old code; NumPy is a numeric-computing package.</aside>
 </section>
 
 <!-- ============================================================ QUALITY TOOLS -->
@@ -522,6 +534,7 @@ build/
   <div class="pipeline" style="margin-top:18px">
     <div><b>AI edit</b></div><div class="on"><b>format</b><small>style</small></div><div class="on"><b>lint</b><small>suspicious code</small></div><div class="on"><b>type check</b><small>wrong types, None</small></div><div><b>tests</b><small>behavior</small></div><div><b>you</b><small>logic &amp; design</small></div>
   </div>
+  <aside class="notes">Plain terms: a formatter rewrites code into one consistent layout; a linter scans code for likely mistakes without running it; a type checker verifies that values are the kind of thing the code expects (text, number, ...); a pre-commit hook is a script git runs automatically before each commit; a mutable default is a list or dict used as a function's default value that is shared across calls; a bare except is an error handler that swallows every error; None is Python's "no value".</aside>
 </section>
 
 <section>
@@ -554,6 +567,7 @@ print(average(["90", "85"]) + 1)
   <h2>A debugger is a trace table that fills itself in</h2>
   <p class="smaller">Set a breakpoint (click left of a line number in VS Code, or add <code>breakpoint()</code>), then step and watch the variables.</p>
   <div id="trace-debug"></div>
+  <aside class="notes">A breakpoint is a line where the program pauses so you can inspect its variables (named storage slots). VS Code is a popular code editor; pdb is Python's built-in terminal debugger.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

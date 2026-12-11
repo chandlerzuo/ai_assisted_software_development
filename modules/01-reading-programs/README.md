@@ -7,9 +7,9 @@
 
 ## Why this matters
 
-You can't review what you can't read. If an AI hands you twenty lines of code and you can't predict what they do on a given input, you can only run them and hope your test happens to hit the bug. Most bugs hide in places that a few happy-path runs never reach: a loop that runs one time too few, a list two names share by accident, a function that returns `None` on one branch.
+You can't review what you can't read. If an AI hands you twenty lines of code and you can't predict what they do on a given input, you can only run them and hope your test happens to hit the bug. Most bugs hide in places that a few happy-path runs (runs where everything goes as expected) never reach: a loop that runs one time too few, a list two names share by accident, a function that returns `None` (Python's "no value") on one **branch** (one of the alternative paths a program can take at a decision point).
 
-Traditional intro courses spend a semester teaching students to *write* programs. Writing mostly exercises recall: what's the syntax, which function do I call. Reading exercises a different skill: building an accurate model of what the computer will do. That model is what lets you spot a bug in someone else's code, and that's the skill this course needs.
+Traditional intro courses spend a semester teaching students to *write* programs. Writing mostly exercises recall: what's the **syntax** (the exact spelling and punctuation rules of the language), which function do I call. Reading exercises a different skill: building an accurate model of what the computer will do. That model is what lets you spot a bug in someone else's code, and that's the skill this course needs.
 
 This module teaches the core of Python, the language we read most in this course. The concepts (values, variables, conditions, loops, functions, collections) exist in almost every language, so once you can read Python, JavaScript or Java look like a different accent rather than a new language.
 
@@ -29,10 +29,10 @@ After this module, students can:
 
 ### 1. Running Python
 
-Python code runs two ways:
+Python code runs two ways. Both start in the **terminal** (the text window where you type commands, set up in Module 00; toolkit T5 covers it fully):
 
 - **Interactively**, in the REPL ("read, evaluate, print loop"). Type `python3`, then expressions at the `>>>` prompt. Great for quick experiments.
-- **As a script**: save code in `something.py` and run `python3 something.py`.
+- **As a script**: save code in a text file such as `something.py` and run `python3 something.py`. The terminal command `python3` starts the Python interpreter, and the word after it says which file to run.
 
 ```python
 >>> 2 + 3
@@ -55,7 +55,7 @@ Every piece of data is a **value**, and every value has a **type** that decides 
 | `bool` | `True`, `False` | Results of comparisons. |
 | `None` | `None` | "No value." What a function returns if it doesn't return anything. |
 
-An **expression** combines values with operators and produces a value:
+An **expression** combines values with **operators** (symbols such as `+` and `*` that perform an operation) and produces a value. Everything after a `#` is a comment:
 
 ```python
 7 / 2      # 3.5   true division, always a float
@@ -69,7 +69,7 @@ An **expression** combines values with operators and produces a value:
 
 **Comparisons and logic.** `==` tests equality (a single `=` is assignment). `and`, `or`, and `not` combine booleans. `and` and `or` *short-circuit*: in `x != 0 and 10 / x > 1`, the division never runs when `x` is 0.
 
-**Precedence** follows math: `**`, then `* / // %`, then `+ -`, then comparisons, then `not`, `and`, `or`. When in doubt, the code should use parentheses; when reviewing, treat a lack of parentheses in a complicated condition as a smell.
+**Precedence** follows math: `**`, then `* / // %`, then `+ -`, then comparisons, then `not`, `and`, `or`. When in doubt, the code should use parentheses; when reviewing, treat a lack of parentheses in a complicated condition as a **code smell** (a sign that trouble may be hiding there).
 
 ### 3. Variables are names
 
@@ -93,7 +93,7 @@ Trace tables seem slow. They're the most reliable way to find a bug in a loop by
 
 ### 4. Control flow: decisions and loops
 
-Python uses **indentation** to show which lines belong to which block. Indentation is part of the meaning, not decoration.
+A **condition** is a question whose answer is `True` or `False`. A **block** is a group of lines that run together. Python uses **indentation** (spaces at the start of a line) to show which lines belong to which block. Indentation is part of the meaning, not decoration.
 
 ```python
 if temperature > 30:
@@ -104,7 +104,7 @@ else:
     advice = "bring a jacket"
 ```
 
-Order matters: `elif` branches are checked top to bottom, and only the **first** true one runs. Reviewers look for branches that can never run, such as `elif temperature > 25` placed after `> 20`.
+Order matters: `elif` branches are checked top to bottom, and only the **first** true one runs. Each `if`, `elif`, or `else` is a branch. Reviewers look for branches that can never run, such as `elif temperature > 25` placed after `> 20`.
 
 **Loops** repeat a block.
 
@@ -123,7 +123,7 @@ while n > 0:               # repeat while the condition is True
 
 ### 5. Functions
 
-A **function** packages a computation with a name, **parameters** (inputs), and a **return value** (output).
+A **function** packages a computation with a name, **parameters** (the named inputs it expects), and a **return value** (output). Using a function is called **calling** it, and the code that calls it is the **caller**; the values you pass in are **arguments**.
 
 ```python
 def area(width, height=1):
@@ -147,7 +147,7 @@ def factorial(n):
     return n * factorial(n - 1)   # progress: n gets smaller
 ```
 
-**Type hints** document what a function expects and returns. Python doesn't enforce them at run time, but tools can check them, and they make code much easier to read:
+**Type hints** document what a function expects and returns. Python doesn't enforce them at **run time** (while the program is running), but tools can check them, and they make code much easier to read:
 
 ```python
 def average(scores: list[float]) -> float | None:
@@ -155,6 +155,8 @@ def average(scores: list[float]) -> float | None:
 ```
 
 ### 6. Collections
+
+A **collection** holds many values in one. In the table, "ordered" means items keep a fixed position, "changeable" means you can modify it after creating it, and "lookup by" is how you retrieve an item.
 
 | Type | Example | Ordered? | Changeable? | Lookup by |
 |---|---|---|---|---|
@@ -166,7 +168,7 @@ def average(scores: list[float]) -> float | None:
 
 **Indexing and slicing.** Positions start at **0**. Negative indexes count from the end (`xs[-1]` is the last item). A slice `xs[a:b]` takes positions `a` up to but not including `b`. Indexing past the end raises `IndexError`; slicing past the end quietly returns fewer items. That asymmetry hides bugs.
 
-**Dictionaries** map keys to values. `d[key]` raises `KeyError` if the key is missing; `d.get(key, default)` returns `default` instead. The common counting idiom:
+**Dictionaries** map keys to values. `d[key]` raises `KeyError` if the key is missing; `d.get(key, default)` returns `default` instead. The common counting **idiom** (a standard way of writing a familiar task):
 
 ```python
 counts = {}
@@ -188,7 +190,7 @@ Read a comprehension right to left: "for each `n` in `range(5)`, produce `n * n`
 
 This is the single most important idea in the module for catching real bugs.
 
-Some values can be **changed in place** (they're *mutable*): lists, dicts, sets. Others can't (they're *immutable*): ints, floats, strings, tuples. When two names refer to the same mutable object, a change through one name is visible through the other.
+An **object** is a value stored in the computer's memory; names refer to objects. A **method** is a function attached to a value and called with a dot, as in `b.append(4)` ("add 4 to the end of `b`"). Some objects can be **changed in place** (they're *mutable*): lists, dicts, sets. Others can't (they're *immutable*): ints, floats, strings, tuples. When two names refer to the same mutable object, a change through one name is visible through the other.
 
 ```python
 a = [1, 2, 3]
@@ -216,7 +218,7 @@ Also watch for operations that change in place and return `None` (`list.sort()`,
 
 ### 8. Errors and tracebacks
 
-When something goes wrong, Python raises an **exception** and prints a **traceback**:
+When something goes wrong, Python raises an **exception** (an error that stops the program unless the code handles it) and prints a **traceback** (a report of the chain of function calls that led to the error):
 
 ```
 Traceback (most recent call last):
@@ -231,7 +233,7 @@ Read tracebacks **from the bottom up**. The last line names the exception type a
 
 Common types: `TypeError` (wrong type, e.g. `3 + "4"`), `ValueError` (right type, bad value, e.g. `int("abc")`), `KeyError`, `IndexError`, `AttributeError` (no such method, e.g. calling `.append` on a string), `ZeroDivisionError`, `NameError` (typo in a variable name).
 
-Code can **catch** exceptions:
+Code can **catch** exceptions, meaning it handles the error instead of stopping:
 
 ```python
 try:
@@ -256,26 +258,26 @@ Most mainstream languages share these concepts. A quick JavaScript comparison:
 | Nothing | `None` | `null` and `undefined` |
 | Equality | `==` | `===` (avoid `==`, which converts types) |
 
-You'll read JavaScript and TypeScript from Unit 4 onward; the concepts transfer directly.
+You'll read JavaScript (the language of web pages) and TypeScript (JavaScript plus type hints) from Unit 4 onward; the concepts transfer directly.
 
 ### 10. A strategy for reading unfamiliar code
 
 When an AI hands you a file, or you open one in a codebase:
 
-1. **Find the entry point.** For a script, look for `if __name__ == "__main__":`. For a library, read the public functions.
+1. **Find the entry point** (where execution begins). For a script, look for `if __name__ == "__main__":`, which means "only do this when the file is run directly". For a **library** (code written to be reused by other programs), read the public functions (the ones meant to be called from outside).
 2. **Read names and docstrings first.** They tell you what the author *intended*. Then check whether the code does that.
 3. **Identify the data.** What goes in, what comes out, what's stored? What are the types?
 4. **Follow one concrete input** through the code with a trace table.
 5. **Hunt the edges:** empty inputs, zero, the first and last loop iteration, every `if` branch, and every place that can raise an exception.
-6. **Check effects:** what does this code change besides its return value? Files, global variables, arguments passed in?
+6. **Check effects:** what does this code change besides its return value? Files, global variables (names visible everywhere in the program), arguments passed in?
 
 ## What we skip (and why)
 
 - **Writing programs from a blank page as the main activity.** You'll write small edits and tests by hand; AI drafts the bulk.
-- **Memorizing the standard library.** Look things up and verify; that's what you'll do in practice.
-- **Advanced Python features** (decorators, generators, metaclasses, async). You'll meet some later as reading material when they matter (async in Module 11).
+- **Memorizing the standard library** (the tools that come built in with Python). Look things up and verify; that's what you'll do in practice.
+- **Advanced Python features** (decorators, generators, metaclasses, async; you can ignore these terms for now). You'll meet some later as reading material when they matter (async in Module 11).
 - **Multiple languages in depth.** Python fluency plus a translation table carries you through this course.
-- **Style rules and formatting.** Automated formatters handle these (Module 04).
+- **Style rules and formatting.** Automated formatters (programs that tidy code layout for you) handle these (Module 04).
 
 ## How AI gets this wrong
 
@@ -287,7 +289,7 @@ When an AI hands you a file, or you open one in a codebase:
 | **Aliasing bugs** | Copies a list with `b = a` and then modifies `b`; uses a mutable default argument. | Ask "who else holds a reference to this object?" |
 | **Swallowed exceptions** | `try: ... except Exception: pass` around code that fails. | Search for broad `except` clauses. |
 | **Unreachable branches** | `elif x > 10` placed after `if x > 0`. | Check branch order against the intended rules. |
-| **Floating-point equality** | `if total == 0.3:` | Flag `==` on floats; use tolerances or integer cents. |
+| **Floating-point equality** | `if total == 0.3:` (floats are stored approximately, so tiny errors creep in) | Flag `==` on floats; use tolerances or integer cents. |
 | **Unhandled `None`** | A function returns `None` on one path and the caller does arithmetic on the result. | Check every path through the function for a `return`. |
 
 ## Labs (open-source LLM)
@@ -307,7 +309,7 @@ When an AI hands you a file, or you open one in a codebase:
 ### Lab 1.2: Ask the AI to explain, then verify
 
 - **Goal:** learn that an explanation is a claim to verify, not a fact.
-- **Setup:** small local model *and* larger local model, via `ollama run` or Continue.
+- **Setup:** small local model *and* larger local model (the AI models you installed in Module 00), via `ollama run` or Continue.
 - **Steps:**
   1. For drills 2, 4, 5, 10, 11, and 12, paste the drill's function into each model and ask: *"What exactly does this print? Explain step by step."*
   2. Record each model's predicted output and whether it's right.
@@ -342,14 +344,14 @@ When an AI hands you a file, or you open one in a codebase:
 
 ## Exercises
 
-All closed-AI.
+All closed-AI (no AI tools allowed, so you practice judging code without help).
 
 1. Predict the output: `print(17 // 5, 17 % 5, -17 // 5, 17 / 5, 2 ** 3 ** 2)`.
 2. Fill in a trace table for this code and give the final values of `a` and `b`:
    ```python
-   a, b = 0, 1
-   for _ in range(5):
-       a, b = b, a + b
+   a, b = 0, 1          # sets a to 0 and b to 1 in one line
+   for _ in range(5):   # _ is a name meaning "I don't need this value"
+       a, b = b, a + b      # both right-hand values are computed first, then assigned
    ```
 3. Find the bug, and give an input that exposes it:
    ```python
@@ -390,9 +392,9 @@ All closed-AI.
        return table[name.lower()]
    KeyError: 'ana'
    ```
-7. How many times does the body of each loop run? (a) `for i in range(3, 10, 2)`; (b) `for i in range(10, 3)`; (c) `while n < 100: n *= 2` starting from `n = 1`; (d) the same `while` loop starting from `n = 0`.
+7. How many times does the body of each loop run? (a) `for i in range(3, 10, 2)`; (b) `for i in range(10, 3)`; (c) `while n < 100: n *= 2` (`*=` means "multiply `n` by 2 and store it back") starting from `n = 1`; (d) the same `while` loop starting from `n = 0`.
 8. ★ What's the smallest set of inputs that makes every line of `letter()` in [Module 00's grade_report.py](../00-the-ai-assisted-engineer/lab/grade_report.py) run at least once? Would that set catch the bug at the A/B boundary? What does this tell you about "every line ran" as a measure of testing?
-9. ★ A function `dedupe(items)` should return a new list with duplicates removed, keeping the first occurrence of each item in order, and must not change `items`. Write four input/expected-output pairs that would catch the most likely mistakes an implementation could make.
+9. ★ A function `dedupe(items)` (short for "de-duplicate") should return a new list with duplicates removed, keeping the first occurrence of each item in order, and must not change `items`. Write four input/expected-output pairs that would catch the most likely mistakes an implementation could make.
 
 ## Key takeaways
 

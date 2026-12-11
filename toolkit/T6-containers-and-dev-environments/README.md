@@ -5,11 +5,23 @@
 > **Time:** 90-minute workshop (Semester 1, week 13) + 2–3 hours of practice
 > **Prerequisites:** [10 Operating systems](../../modules/10-operating-systems/) (processes, files, permissions), [12 Networking](../../modules/12-networking-and-the-web/) (ports, localhost), [T5 Command-line power tools](../T5-command-line-power-tools/)
 
+## Key terms (plain language)
+
+- **Operating system (OS) and kernel:** the OS is the base software on a computer (Linux, macOS, Windows). Its **kernel** is the core part that controls hardware and decides which programs get CPU, memory, files, and network access.
+- **Process:** one running program. **Root** is the all-powerful administrator account on Linux; a process running as root can change anything on its system.
+- **Dependency / runtime / library:** a *library* is code written by someone else that your program uses; a *dependency* is any library or tool your program needs; the *runtime* is the program that executes your code (for Python, the `python` interpreter).
+- **Environment variable:** a named setting (like `SECRET_KEY=abc`) handed to a program when it starts, outside its source code.
+- **Port:** a numbered door on a machine (0-65535) that one program listens on for network connections. `localhost` / `127.0.0.1` means "this same machine". **Docker** is the tool that builds and runs containers; its background service, the **Docker daemon** (a *daemon* is a program that runs continuously in the background), does the actual work when you type a `docker` command.
+- **Database, cache:** a *database* (Postgres) stores data permanently; a *cache* (Redis) keeps frequently used data in fast memory. Both are separate server programs your app connects to over the network.
+- **YAML:** a plain-text format for settings, written as indented `key: value` lines and `- item` lists. `compose.yaml` uses it.
+- **CI (continuous integration):** an automated service that builds and tests your code on a clean machine every time you push changes.
+- **Shell / terminal command:** you type commands in the terminal (taught in [T5](../T5-command-line-power-tools/)); a *flag* such as `-d` or `--rm` is an option that changes what a command does.
+
 ## Why this matters
 
 Your app works on your laptop. On a teammate's machine it crashes because they have Python 3.10, not 3.12. In CI it fails because Postgres isn't installed. In production it fails because an environment variable is missing. Every one of these is the same problem: **the environment is part of the program, and nobody wrote it down.**
 
-A container image *is* that environment written down: the operating system libraries, the language runtime, the dependencies, and your code, built from a text file (`Dockerfile`) that lives in the repository and gets reviewed like code. Run the same image on any machine and you get the same behavior. `docker compose up` turns "install Postgres 16 and Redis 7 and configure them" into one command.
+A container image *is* that environment written down (a **repository**, or "repo", is the folder of project files tracked by Git; the Dockerfile lives there next to your code): the operating system libraries, the language runtime, the dependencies, and your code, built from a text file (`Dockerfile`) that lives in the repository and gets reviewed like code. Run the same image on any machine and you get the same behavior. `docker compose up` turns "install Postgres 16 and Redis 7 and configure them" into one command.
 
 AI assistants write Dockerfiles constantly, and their output usually *works*. That's the trap. The typical AI Dockerfile runs as root, uses `python:latest`, is ten times larger than it needs to be, rebuilds every dependency on every code change, bakes a password into a layer anyone with the image can read, and publishes your database to the whole network. None of that shows up as an error. You have to know what to look for.
 
@@ -40,20 +52,22 @@ After this module, students can:
 
 ### 2. Containers vs. virtual machines
 
-A **virtual machine** emulates hardware and runs a full guest operating system with its own kernel. It's heavy (gigabytes, boots in tens of seconds) but strongly isolated.
+A **virtual machine** (VM) emulates a whole computer in software and runs a full guest operating system with its own kernel. It's heavy (gigabytes, boots in tens of seconds) but strongly isolated.
 
-A **container** is an ordinary process on the host that the kernel *isolates*: namespaces give it its own view of process IDs, the filesystem, and the network, and cgroups limit its CPU and memory. It shares the host kernel, so it starts in milliseconds and adds little overhead. On macOS and Windows, Docker Desktop runs a small Linux VM, and your containers run inside it.
+A **container** is an ordinary process on the host that the kernel *isolates*: *namespaces* (a kernel feature) give it its own private view of process IDs, the filesystem, and the network, and *cgroups* (control groups, another kernel feature) limit its CPU and memory. It shares the host kernel, so it starts in milliseconds and adds little overhead. On macOS and Windows, Docker Desktop (the Docker app for those systems) runs a small Linux VM, because containers need a Linux kernel, and your containers run inside it.
 
 **Consequence:** a container is isolation, not a security boundary as strong as a VM. A process running as root inside a container is much closer to root on the host than a root user in a VM. That's one reason to run as a non-root user.
 
 ### 3. Images vs. containers
 
-- An **image** is a read-only template: a stack of filesystem **layers** plus metadata (default command, environment, exposed ports). It's identified by a name and tag (`python:3.12-slim`) and, precisely, by a content digest (`sha256:…`).
+- An **image** is a read-only template (think of a frozen snapshot of a computer's files): a stack of filesystem **layers** plus metadata (default command, environment, exposed ports). It's identified by a name and tag (`python:3.12-slim`) and, precisely, by a content digest (`sha256:…`, a fingerprint computed from the image's contents, so any change gives a different digest). A *tag* is a human-friendly label after the colon, like `3.12-slim`. Images are stored on a **registry** (a server that hosts images, such as Docker Hub) and downloaded with a *pull*.
 - A **container** is a running (or stopped) instance of an image, with a thin writable layer on top. Delete the container and that writable layer is gone.
 
 The relationship is like a class and its objects: one image, many containers.
 
 ### 4. A Dockerfile, line by line
+
+A **Dockerfile** is a text file of build instructions, one per line, each starting with an uppercase keyword (`FROM`, `RUN`, ...). Docker executes them in order to produce an image. Here is a short reference for the keywords below: `FROM` picks the starting image; `RUN` executes a command while building; `WORKDIR` sets the current directory (like `cd`); `COPY` copies files from your project into the image; `USER` sets which account the app runs as; `EXPOSE` records which port the app uses; `CMD` is the command that runs when a container starts. `PID 1` is the first process in the container, and `SIGTERM` is the polite "please shut down" message the OS sends a process (`SIGKILL` is the forced kill, which can't be refused).
 
 ```dockerfile
 # 1. base image: pinned version, slim variant
@@ -78,14 +92,14 @@ CMD ["python", "app/app.py"]
 
 Dockerfile comments must be on their own line. `RUN pip install x  # comment` passes `# comment` to the shell (harmless there), but on `COPY` or `EXPOSE` the text after `#` is treated as more arguments.
 
-**Layers and caching.** Each `RUN`, `COPY`, and `ADD` produces a filesystem layer; the other instructions only set metadata. When you rebuild, Docker reuses a step from cache **if the instruction and its inputs (for `COPY`, the copied files' contents) are unchanged, and every step before it was also a cache hit**. The first miss invalidates everything after it. So order instructions from *least* to *most* frequently changing:
+**Layers and caching.** (A *layer* is one saved set of file changes; an image is a stack of them. The *cache* is Docker's memory of previous results.) Each `RUN`, `COPY`, and `ADD` produces a filesystem layer; the other instructions only set metadata. When you rebuild, Docker reuses a step from cache **if the instruction and its inputs (for `COPY`, the copied files' contents) are unchanged, and every step before it was also a cache hit**. The first miss invalidates everything after it. So order instructions from *least* to *most* frequently changing:
 
 | You edit | Bloated order (`COPY . .` then `pip install`) | Good order (requirements, install, then source) |
 |---|---|---|
 | `app/app.py` | `COPY . .` misses, so the install reruns (minutes) | Only step 6 onward reruns (seconds) |
 | `requirements.txt` | Install reruns | Install reruns (correctly) |
 
-**Small images.** `python:3.12` is about 1 GB; `python:3.12-slim` is about 150 MB. Smaller images pull faster, start faster, and contain fewer packages with vulnerabilities. Additional techniques: `--no-cache-dir` for pip; `apt-get update && apt-get install -y --no-install-recommends … && rm -rf /var/lib/apt/lists/*` in **one** `RUN`; and **multi-stage builds**, which compile in a big image and copy only the result into a small one.
+**Small images.** `python:3.12` is about 1 GB; `python:3.12-slim` is about 150 MB. Smaller images pull faster, start faster, and contain fewer packages with vulnerabilities. Additional techniques: `--no-cache-dir` for `pip` (Python's package installer; this stops it keeping download files nobody needs); `apt-get` is the package installer on Debian/Ubuntu Linux, so the `apt-get update && ... && rm -rf /var/lib/apt/lists/*` pattern downloads the package list, installs, then deletes the list, all in `apt-get update && apt-get install -y --no-install-recommends … && rm -rf /var/lib/apt/lists/*` **one** `RUN`; and **multi-stage builds**, which compile in a big image and copy only the result into a small one.
 
 **Deleting in a later layer doesn't shrink the image.** Layers are stacked, so `RUN rm big.tar` in a later layer hides the file but the earlier layer still contains it. The same applies to secrets: an `ENV SECRET_KEY=…` or a `COPY .env` stays in the image history forever, readable by anyone who can pull the image (`docker history`, `docker save`).
 

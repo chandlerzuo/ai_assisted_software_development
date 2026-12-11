@@ -4,8 +4,11 @@
 
 Arguments: number of filler functions, and where to bury the rule
 (0.0 = top of file, 0.5 = middle, 1.0 = bottom).
+
+The `>` in the command above saves the printed output into a file. The filler
+functions are meaningless on purpose: they just pad the file to make it long.
 """
-import sys
+import sys   # sys.argv holds the words typed after the script name
 
 RULE = '''
 # ---------------------------------------------------------------------------

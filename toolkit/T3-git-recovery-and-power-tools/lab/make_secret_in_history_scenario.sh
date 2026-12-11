@@ -3,6 +3,9 @@
 # The key is FAKE and does nothing. Your jobs: prove it's still in history, then remove it from history.
 #
 #   ./make_secret_in_history_scenario.sh /tmp/t3-secret
+# (`source` runs the shared setup in _common.sh; `commit "msg"` stages everything and commits.
+#  `cat > file <<'PY' ... PY` writes the lines between the markers into a file.
+#  os.environ reads an environment variable: a named setting supplied from outside the code.)
 source "$(dirname "$0")/_common.sh"
 
 cat > app.py <<'PY'

@@ -1,6 +1,8 @@
 """Lab 13.1 starter: a deliberately messy ticket sales report.
 
 Reads a CSV of ticket sales and prints a per-event revenue report.
+A CSV file (comma-separated values) is a plain-text table: one row per line,
+columns separated by commas, first line is the header.
 CSV columns: event_id,event_name,ticket_price,quantity,status,buyer_email
 status is one of: paid, refunded, comp
 

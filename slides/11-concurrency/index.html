@@ -61,7 +61,7 @@
 <section>
   <h2>Why this matters: the last ticket</h2>
   <div id="seq-ticket"></div>
-  <aside class="notes">Both requests check availability before either writes. Both succeed. Every line of the handler was correct; the bug is in how two executions interleave.</aside>
+  <aside class="notes">Both requests check availability before either writes. Both succeed. Every line of the handler was correct; the bug is in how two executions interleave. Terms for beginners: request = a message asking a program to do something; handler = the function that deals with a request; concurrency = several things in progress during overlapping time; a race = the result depends on exact timing.</aside>
 </section>
 
 <section>
@@ -71,6 +71,7 @@
     <div class="card fragment"><h4>2. Every line looks right</h4>The bug isn't in any line. It's in how lines from <i>different</i> executions interleave.</div>
     <div class="card fragment"><h4>3. AI writes sequential code</h4>"Book a seat" → <i>check if available → mark as booked</i>. A textbook race the moment two requests run at once, as every web server does.</div>
   </div>
+  <aside class="notes">Terms for beginners: web server = a program answering requests from browsers and other programs over the network; unit test = a small automatic check of one piece of code (Module 05); interleave = steps of several executions mixed in some order.</aside>
 </section>
 
 <section>
@@ -96,7 +97,7 @@
 <section>
   <h2>Same three tasks, one core vs. two</h2>
   <div id="cells-par"></div>
-  <aside class="notes">Concurrency is about structure: multiple tasks in progress over the same period. Parallelism is about speed: tasks executing at the same instant. A web server with 1,000 open connections on one core is concurrent but not parallel. Both can produce races, because the problem is the interleaving, not simultaneity.</aside>
+  <aside class="notes">Concurrency is about structure: multiple tasks in progress over the same period. Parallelism is about speed: tasks executing at the same instant. A web server with 1,000 open connections on one core is concurrent but not parallel. Both can produce races, because the problem is the interleaving, not simultaneity. Terms for beginners: core = one independent processing unit of the CPU; task = a unit of work; concurrency = structure (many in progress), parallelism = speed (many running at the same instant).</aside>
 </section>
 
 <section>
@@ -111,6 +112,7 @@
     </table>
   </div>
   <p class="smaller"><b>Shared memory is what makes threads both useful and dangerous.</b></p>
+  <aside class="notes">Terms for beginners: process = a running program with private memory (Module 10); thread = a line of execution sharing its process's memory; async task = a function that can pause and let others run on a single thread; switch cost = overhead of moving between them; 'web workers' = several copies of a web server process.</aside>
 </section>
 
 <!-- ============================================================ 2 -->
@@ -133,18 +135,19 @@
       <p>The scheduler may switch threads <b>between any two steps</b>.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: bytecode = the compact instructions Python runs (Module 09); register = a tiny scratch slot inside the CPU; scheduler = the OS part that decides which thread runs, and can pause one at any moment.</aside>
 </section>
 
 <section>
   <h2>The lost update</h2>
   <div id="seq-lost"></div>
-  <aside class="notes">Both threads read 0 before either writes. Each computes 1 and writes 1. Two increments, final value 1. Nothing crashed; the data is just wrong.</aside>
+  <aside class="notes">Both threads read 0 before either writes. Each computes 1 and writes 1. Two increments, final value 1. Nothing crashed; the data is just wrong. Terms for beginners: 'lost update' = two writers overwrite each other so one change vanishes; thread A and B are two threads; 'read count (0)' means the thread copied the current value.</aside>
 </section>
 
 <section>
   <h2>All 20 interleavings of two increments</h2>
   <div id="cells-enum"></div>
-  <aside class="notes">Generated: the code enumerates every way to merge A's three steps with B's three steps (C(6,3) = 20), simulates each, and tallies the final count. Only the two serial orders give the right answer. Point out that "add" is local, so what matters is whether one thread's write lands before the other's read.</aside>
+  <aside class="notes">Generated: the code enumerates every way to merge A's three steps with B's three steps (C(6,3) = 20), simulates each, and tallies the final count. Only the two serial orders give the right answer. Point out that "add" is local, so what matters is whether one thread's write lands before the other's read. Terms for beginners: interleaving = one specific order in which the steps of two threads are mixed; C(6,3) = 20 is the number of ways to choose which 3 of 6 slots belong to thread A; 'serial' = one thread completely before the other.</aside>
 </section>
 
 <section>
@@ -168,12 +171,13 @@
       <p>Running the code a few times samples a handful of interleavings, usually the same "nice" ones. That's why we <b>reason</b>, and use tools that make bad interleavings <b>likely</b>.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: k = steps per thread; the formula counts orderings of steps; 'handler' = function that serves one request.</aside>
 </section>
 
 <section>
   <h2>Demo: the race that hides</h2>
   <div id="term-counter" class="tall-term"></div>
-  <aside class="notes">Real runs on CPython 3.12 with sys.setswitchinterval(1e-6). count += 1 inside a loop happened to give the right answer every time: in 3.12, threads switch only at certain points, such as calls and loop back-edges. Add a function call between the read and the write and half the increments vanish. The bug was there all along. Free-threaded Python 3.13+ makes the first version fail too.</aside>
+  <aside class="notes">Real runs on CPython 3.12 with sys.setswitchinterval(1e-6). count += 1 inside a loop happened to give the right answer every time: in 3.12, threads switch only at certain points, such as calls and loop back-edges. Add a function call between the read and the write and half the increments vanish. The bug was there all along. Free-threaded Python 3.13+ makes the first version fail too. Terms for beginners: CPython = the standard Python; sys.setswitchinterval controls how often threads may be switched; back-edge = the jump back to the start of a loop; free-threaded = a Python build without the GIL (slide 36).</aside>
 </section>
 
 <!-- ============================================================ 3 -->
@@ -192,6 +196,7 @@
     <div class="card"><h4>Publish before init</h4>
       <span class="smaller">Another thread sees an object before it's fully set up: a half-built config, a cache entry marked ready before its value is stored.</span></div>
   </div>
+  <aside class="notes">Terms for beginners: read-modify-write = read a value, compute a new one, write it back; check-then-act = test a condition, then act on it as if still true; cache = a saved result for quick reuse; initialization = setting an object up before use.</aside>
 </section>
 
 <section>
@@ -215,7 +220,7 @@ def withdraw(account, amount):
       <p>50 threads (started together by a <code>Barrier</code>), $10 each, from $100. Correct: exactly 10 succeed, balance 0.</p>
     </div>
   </div>
-  <aside class="notes">Real runs. With a 1 ms window, all 50 threads pass the check before anyone subtracts: balance −400 every time. With RACE_WINDOW = 0 the bug becomes intermittent (one run of five looked fine), which is worse: it passes CI and fails in production.</aside>
+  <aside class="notes">Real runs. With a 1 ms window, all 50 threads pass the check before anyone subtracts: balance −400 every time. With RACE_WINDOW = 0 the bug becomes intermittent (one run of five looked fine), which is worse: it passes CI and fails in production. Terms for beginners: Barrier = a tool that makes threads wait until all have arrived, so they start together; time.sleep = pause the thread; RACE_WINDOW = the artificial delay widening the bug; CI = continuous integration, an automatic test system (Module 20); production = the live system.</aside>
 </section>
 
 <section>
@@ -235,6 +240,7 @@ open("report.lock", "x")   # O_CREAT | O_EXCL
       <p class="tiny muted">Same shape in security: check a path's permissions, then an attacker swaps in a symlink before you open it.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: TOCTOU = time of check to time of use; PID = process ID; symlink = a file that points to another file; permissions = who may read or write a file (Module 10); open(..., 'x') creates the file only if absent, in one atomic step.</aside>
 </section>
 
 <!-- ============================================================ 4 -->
@@ -246,7 +252,7 @@ open("report.lock", "x")   # O_CREAT | O_EXCL
 <section>
   <h2>A mutex serializes the critical section</h2>
   <div id="seq-mutex"></div>
-  <aside class="notes">Only one thread can hold the lock. B's acquire blocks until A releases. B therefore reads 1, not 0. The cost: B waited. Locks trade throughput for correctness.</aside>
+  <aside class="notes">Only one thread can hold the lock. B's acquire blocks until A releases. B therefore reads 1, not 0. The cost: B waited. Locks trade throughput for correctness. Terms for beginners: mutex = short for mutual exclusion, another name for a lock; acquire = take the lock (waiting if someone holds it); release = give it back; critical section = the protected code; serialize = force steps to happen one after another.</aside>
 </section>
 
 <section>
@@ -272,6 +278,7 @@ def withdraw(account, amount):
       <li><b>Use <code>with lock:</code></b> so it's released on exceptions.</li>
     </ol>
   </div>
+  <aside class="notes">Terms for beginners: with lock: = take the lock for the indented block and release it afterwards, even if an error occurs; threading.Lock is Python's lock; exception = an error raised during execution.</aside>
 </section>
 
 <section>
@@ -294,12 +301,13 @@ def withdraw(acct, amt):
       <p class="fragment callout ai">This is a common AI "fix": the model adds locks around each line that touches shared state, and the race survives.</p>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: 'critical section' = the protected block; the bug is that the lock is released between the check and the act.</aside>
 </section>
 
 <section>
   <h2>Lock granularity: one big lock vs. many small ones</h2>
   <div id="cells-grain"></div>
-  <aside class="notes">Generated timeline. Three transfers: T1 (a→b), T2 (c→d), T3 (b→c), each needing 2 time units of work. With a global lock, everything is serialized: 6 units. With per-account locks, T1 and T2 run in parallel; T3 needs b and c, so it waits. The price of fine-grained locks: you now hold two locks at once, which invites deadlock (next section).</aside>
+  <aside class="notes">Generated timeline. Three transfers: T1 (a→b), T2 (c→d), T3 (b→c), each needing 2 time units of work. With a global lock, everything is serialized: 6 units. With per-account locks, T1 and T2 run in parallel; T3 needs b and c, so it waits. The price of fine-grained locks: you now hold two locks at once, which invites deadlock (next section). Terms for beginners: granularity = how much each lock covers; global lock = one for everything; per-account lock = one per account; timeline = the chart of who is working when; parallel = at the same instant.</aside>
 </section>
 
 <!-- ============================================================ 5 -->
@@ -323,12 +331,13 @@ def transfer(src, dst, amount):
 </code></pre>
     <div id="graph-deadlock"></div>
   </div>
+  <aside class="notes">Terms for beginners: wait-for cycle = A waits for B while B waits for A; src/dst = source and destination accounts; deadlock = nobody can ever proceed.</aside>
 </section>
 
 <section>
   <h2>Demo: <code>lab/deadlock.py</code>, then lock ordering</h2>
   <div id="term-deadlock" class="tall-term"></div>
-  <aside class="notes">Real runs. The buggy version hangs; the script's watchdog joins each thread with a 5 s timeout, so it reports after about 10 s. In a real service nothing reports it: requests just hang, and threads pile up. The fixed version sorts the two accounts by id and always locks the lower id first; 20 runs out of 20 complete with the total balance preserved.</aside>
+  <aside class="notes">Real runs. The buggy version hangs; the script's watchdog joins each thread with a 5 s timeout, so it reports after about 10 s. In a real service nothing reports it: requests just hang, and threads pile up. The fixed version sorts the two accounts by id and always locks the lower id first; 20 runs out of 20 complete with the total balance preserved. Terms for beginners: watchdog = a timer that detects the program is stuck; join(timeout) = wait up to that long for a thread to end; sorting by id gives every thread the same lock order.</aside>
 </section>
 
 <section>
@@ -341,6 +350,7 @@ def transfer(src, dst, amount):
     <tr><td>Circular wait</td><td>A cycle of threads, each waiting for the next</td><td><b>Lock ordering</b>: always acquire in a global order (e.g. by id)</td></tr>
   </table>
   <p class="smaller fragment">Databases detect deadlocks for you: Postgres aborts one transaction with <code>deadlock detected</code>. Your code must be ready to <b>retry</b> it.</p>
+  <aside class="notes">Terms for beginners: Coffman conditions = the four things that must all hold for a deadlock; preemption = forcibly taking a resource; transaction = a group of database statements that succeed or fail together; Postgres = a popular database; lock-free = designs that avoid locks.</aside>
 </section>
 
 <section>
@@ -349,6 +359,7 @@ def transfer(src, dst, amount):
 <pre><code class="language-python" data-trim>
 first, second = sorted([src, dst], key=lambda acct: acct.id)
 </code></pre>
+  <aside class="notes">Terms for beginners: sorted(..., key=lambda ...) sorts the two accounts by id; lambda = a tiny unnamed function.</aside>
 </section>
 
 <section>
@@ -357,6 +368,7 @@ first, second = sorted([src, dst], key=lambda acct: acct.id)
     <div class="card"><h4>Livelock</h4>Threads keep reacting to each other and make no progress, like two people in a hallway stepping aside the same way, again and again. Common with naive "release and retry immediately".<br><br><b>Fix:</b> randomized backoff (jitter).</div>
     <div class="card"><h4>Starvation</h4>One thread never gets the resource because others keep winning: a low-priority job behind a stream of high-priority ones, or a reader-preferring lock with constant readers.<br><br><b>Fix:</b> fair locks or queues, bounded priority.</div>
   </div>
+  <aside class="notes">Terms for beginners: backoff = wait before retrying; jitter = a random extra wait so retriers don't collide again; fair lock = serves waiters in arrival order.</aside>
 </section>
 
 <!-- ============================================================ 6 -->
@@ -372,12 +384,13 @@ first, second = sorted([src, dst], key=lambda acct: acct.id)
     <div class="card"><h4>Confinement</h4>Each piece of state is owned by exactly one thread or task. Others ask the owner.</div>
     <div class="card"><h4>Message passing</h4>Threads send work through a thread-safe <b>queue</b> instead of sharing objects. "Share memory by communicating."</div>
   </div>
+  <aside class="notes">Terms for beginners: mutable = can be changed after creation; immutable = cannot; @dataclass(frozen=True) = a Python class whose fields cannot change; tuple = fixed list; confinement = state owned by one thread; queue = first-in, first-out waiting line, safe to share between threads.</aside>
 </section>
 
 <section>
   <h2>Producer / consumer with a bounded queue</h2>
   <div id="graph-pc"></div>
-  <aside class="notes">The bounded queue gives backpressure: a fast producer blocks when the queue is full instead of exhausting memory. With multiple consumers, send one sentinel (None) per consumer.</aside>
+  <aside class="notes">The bounded queue gives backpressure: a fast producer blocks when the queue is full instead of exhausting memory. With multiple consumers, send one sentinel (None) per consumer. Terms for beginners: producer = creates work items; consumer = processes them; bounded = has a maximum size; backpressure = a full queue forces the fast side to slow down; sentinel = a marker value (None) meaning 'no more work'.</aside>
 </section>
 
 <section>
@@ -397,6 +410,7 @@ def consumer():
         time.sleep(0.5)    # slow work
 </code></pre>
   </div>
+  <aside class="notes">Terms for beginners: jobs.put adds an item and blocks if the queue is full; jobs.get removes one; the := operator assigns and tests in one expression.</aside>
 </section>
 
 <!-- ============================================================ 7 -->
@@ -408,7 +422,7 @@ def consumer():
 <section>
   <h2>The Global Interpreter Lock</h2>
   <div id="cells-gil"></div>
-  <aside class="notes">Generated timeline. CPython lets only one thread execute Python bytecode at a time. CPU-bound threads take turns holding the GIL, so there's no speedup. I/O-bound threads release the GIL while waiting, so their waits overlap. And the GIL does NOT make your code thread-safe: switches still happen between bytecodes.</aside>
+  <aside class="notes">Generated timeline. CPython lets only one thread execute Python bytecode at a time. CPU-bound threads take turns holding the GIL, so there's no speedup. I/O-bound threads release the GIL while waiting, so their waits overlap. And the GIL does NOT make your code thread-safe: switches still happen between bytecodes. Terms for beginners: GIL = Global Interpreter Lock, a lock inside CPython so only one thread runs Python bytecode at a time; CPU-bound = limited by computing speed; I/O-bound = mostly waiting for network or disk; thread-safe = safe for several threads to use at once.</aside>
 </section>
 
 <section>
@@ -422,6 +436,7 @@ def consumer():
       <li>Python 3.13+ has an experimental <b>free-threaded</b> build. Races in code that "always worked" may start appearing.</li>
     </ul>
   </div>
+  <aside class="notes">Terms for beginners: pure Python = code that doesn't call C libraries; ProcessPool = a group of worker processes; NumPy = a fast numeric library; C extension = a module written in C; speedup = how many times faster.</aside>
 </section>
 
 <section>
@@ -436,12 +451,13 @@ def consumer():
     <tr><td><b>Main danger</b></td><td>Data races, deadlocks</td><td>Start-up cost, memory</td><td>One blocking call freezes everything</td></tr>
     <tr><td><b>Use for</b></td><td>A few blocking I/O calls; sync libraries</td><td>CPU-bound work; isolation</td><td>Many concurrent network calls</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: preemptive = the OS can pause you at any moment; cooperative = you pause voluntarily; await = a marker saying 'I'm waiting; let others run'; pickle = Python's way to convert objects to bytes so they can be sent to another process; stack = memory reserved per thread (Module 09); sync = non-async.</aside>
 </section>
 
 <section>
   <h2>The event loop: one thread, many tasks</h2>
   <div id="cells-loop"></div>
-  <aside class="notes">Generated by simulating a tiny event loop. Each task runs for one unit, awaits I/O for a few units, then runs again. While a task awaits, the loop runs whichever task is ready. The last frame compares the total with running the three requests one after another. The loop only switches at await, so code between awaits runs without interruption.</aside>
+  <aside class="notes">Generated by simulating a tiny event loop. Each task runs for one unit, awaits I/O for a few units, then runs again. While a task awaits, the loop runs whichever task is ready. The last frame compares the total with running the three requests one after another. The loop only switches at await, so code between awaits runs without interruption. Terms for beginners: event loop = the scheduler inside asyncio that picks the next ready task; await = pause until the awaited thing is ready; I/O = input/output, waiting on network or disk.</aside>
 </section>
 
 <section>
@@ -459,6 +475,7 @@ await asyncio.gather(*(f(i) for i in range(10)))
 </code></pre>
   </div>
   <p class="smaller">Blocking calls inside <code>async def</code>: <code>time.sleep</code>, <code>requests.get</code>, synchronous DB drivers, heavy CPU loops. One of them freezes <b>every</b> request on that worker. Fix: async libraries (<code>httpx.AsyncClient</code>), or <code>await asyncio.to_thread(fn)</code>.</p>
+  <aside class="notes">Terms for beginners: asyncio.gather runs several coroutines together; time.sleep blocks the whole thread, asyncio.sleep only pauses that task; requests = a synchronous HTTP library; HTTP client = code that makes web requests (Module 12); to_thread runs a blocking function on a separate thread.</aside>
 </section>
 
 <section>
@@ -479,6 +496,7 @@ await asyncio.gather(book("alice"), book("bob"))
     <div id="term-await"></div>
   </div>
   <p class="smaller">No threads, no GIL tricks: a single-threaded program double-booked. Every <code>await</code> is a place where other tasks run.</p>
+  <aside class="notes">Terms for beginners: coroutine = an async function; db_roundtrip = one request and reply to the database; sold out = the check failed.</aside>
 </section>
 
 <section>
@@ -491,6 +509,7 @@ await asyncio.gather(book("alice"), book("bob"))
     <tr><td>Web server</td><td>Multiple worker <b>processes</b>, each with threads or an event loop</td></tr>
   </table>
   <div class="callout warn smaller">That last row is the one that matters for Project 2: your service runs as <b>several processes</b>, often on <b>several machines</b>.</div>
+  <aside class="notes">Terms for beginners: ThreadPoolExecutor = a reusable group of worker threads; ProcessPoolExecutor = a reusable group of worker processes; checksum = a number computed from data to detect changes.</aside>
 </section>
 
 <!-- ============================================================ 8 -->
@@ -502,12 +521,13 @@ await asyncio.gather(book("alice"), book("bob"))
 <section>
   <h2>Your in-memory lock protects one process</h2>
   <div id="graph-multi"></div>
+  <aside class="notes">Terms for beginners: in-memory lock = a lock that exists only inside one process's memory, so other processes can't see it; machine = a separate server computer.</aside>
 </section>
 
 <section>
   <h2>Demo: 8 processes, 1 seat, 3 strategies</h2>
   <div id="term-sql" class="tall-term"></div>
-  <aside class="notes">Real runs against SQLite with 8 processes started together by a multiprocessing Barrier and a 10 ms widened window. The naive ORM-style handler: 8 "successes" for one seat. Adding a threading.Lock changes nothing, because each process has its own lock. One conditional UPDATE: exactly 1 success, every run.</aside>
+  <aside class="notes">Real runs against SQLite with 8 processes started together by a multiprocessing Barrier and a 10 ms widened window. The naive ORM-style handler: 8 "successes" for one seat. Adding a threading.Lock changes nothing, because each process has its own lock. One conditional UPDATE: exactly 1 success, every run. Terms for beginners: SQLite = a small file-based database; multiprocessing = Python's module for several processes; ORM = a library that lets you treat database rows as Python objects; UPDATE = a SQL statement that changes rows.</aside>
 </section>
 
 <section>
@@ -521,6 +541,7 @@ WHERE id = :seat_id AND status = 'available';
 -- rowcount 1: you got it.  0: someone else did.
 </code></pre>
   </div>
+  <aside class="notes">Terms for beginners: SQL = the language databases understand; UPDATE changes rows; SET says what to change; WHERE picks which rows; rowcount = how many rows were changed.</aside>
 </section>
 
 <section>
@@ -535,12 +556,13 @@ WHERE id = :seat_id AND status = 'available';
     <tr><td><b>Idempotency key</b></td><td>Unique index on the request key</td><td>Retries and double-clicks (Module 16)</td></tr>
   </table>
   <p class="smaller"><b>Rule of thumb:</b> if correctness depends on state shared across requests, the database (or another single authority) must enforce it atomically. App-level checks are for friendly error messages.</p>
+  <aside class="notes">Terms for beginners: unique constraint = a database rule rejecting duplicate values; index = a lookup structure the database maintains; INSERT = add a row; SELECT ... FOR UPDATE = read a row and lock it until the transaction ends; COMMIT = make permanent; optimistic concurrency = assume no conflict, detect it afterwards with a version number; idempotency key = an ID that makes a repeated request count only once.</aside>
 </section>
 
 <section>
   <h2>Optimistic concurrency: detect, then retry</h2>
   <div id="seq-optimistic"></div>
-  <aside class="notes">No lock is held while the user is thinking. Every writer says "only if nobody changed it since I read version 7". The loser gets 0 rows and must reload and retry, or show a conflict. Good when conflicts are rare.</aside>
+  <aside class="notes">No lock is held while the user is thinking. Every writer says "only if nobody changed it since I read version 7". The loser gets 0 rows and must reload and retry, or show a conflict. Good when conflicts are rare. Terms for beginners: version = a number incremented on every change; 'reload and retry' = read the fresh row and try again.</aside>
 </section>
 
 <!-- ============================================================ 9 -->
@@ -563,6 +585,7 @@ WHERE id = :seat_id AND status = 'available';
       </ul>
     </div>
   </div>
+  <aside class="notes">Terms for beginners: probability P(caught) = chance the race shows at least once; p = chance per attempt; n = attempts.</aside>
 </section>
 
 <section>
@@ -591,6 +614,7 @@ def test_seat_books_exactly_once():
       <li><b>Tools:</b> ThreadSanitizer, Go's <code>-race</code></li>
     </ul>
   </div>
+  <aside class="notes">Terms for beginners: assert = stop with an error if this is false; run_threads = a helper that starts the threads; ThreadSanitizer = a tool that detects unsynchronized memory access; Go's -race = the same idea built into Go; HTTP request = a message sent to a server.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -603,6 +627,7 @@ def test_seat_books_exactly_once():
     <li><b>GPU programming and SIMD.</b> Electives.</li>
     <li><b>Distributed consensus.</b> Introduced conceptually in Module 24.</li>
   </ul>
+  <aside class="notes">Terms for beginners: semaphore = a counter limiting how many threads may enter; condition variable = a way to wait until something changes; memory model = rules for when one thread's writes become visible to others; SIMD = one instruction on many data items at once; consensus = getting machines to agree (Module 24).</aside>
 </section>
 
 <section>
@@ -619,6 +644,7 @@ def test_seat_books_exactly_once():
     <tr><td>"The GIL makes it safe"</td><td>Comments claiming thread safety</td><td>Reject the claim</td></tr>
     <tr><td>Single-threaded tests only</td><td>No concurrent test</td><td>Stress test + invariants</td></tr>
   </table>
+  <aside class="notes">Terms for beginners: ORM = object-relational mapper; module-level = defined at the top of a file, shared by all code; unbounded = no maximum.</aside>
 </section>
 
 <section>
@@ -647,6 +673,7 @@ async def book(sid: int, user: str):
       <li class="fragment">No concurrent test exists for any of this</li>
     </ol>
   </div>
+  <aside class="notes">Terms for beginners: FastAPI is a Python web framework; @app.post marks a function that handles POST requests; 409 = HTTP status code 'Conflict'; commit = make a database change permanent; HTTPException raises an error response; rowcount = rows changed; idempotency = repeating has the same effect as once.</aside>
 </section>
 
 <section>
@@ -676,6 +703,7 @@ async def book(sid: int, user: str):
     <div class="callout lab smaller"><b>11.2 Deadlock</b><br>Run <code>deadlock.py</code>, identify the Coffman conditions, ask a model to fix it <i>without</i> naming the cause, critique, then implement lock ordering.</div>
     <div class="callout lab smaller"><b>11.3 The double-booking hunt</b><br>An AI FastAPI seat endpoint, <code>--workers 4</code>, 50 concurrent requests. Find the double booking; fix it with a conditional UPDATE; explain why a <code>threading.Lock</code> can't.</div>
   </div>
+  <aside class="notes">Terms for beginners: FastAPI = Python web framework; --workers 4 = four server processes; conditional UPDATE = an UPDATE with a WHERE condition that makes check and act one step; Aider = a command-line AI coding assistant.</aside>
 </section>
 
 <section>

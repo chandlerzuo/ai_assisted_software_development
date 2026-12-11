@@ -66,6 +66,7 @@
       <div id="graph-domain"></div>
     </div>
   </div>
+  <aside class="notes">Glossary for newcomers: class = blueprint for objects; object = one thing built from a class, bundling data and operations; method = a function belonging to a class; interface = the operations a part offers to others; invariant = a condition that must always be true; side effect = any visible change outside a function's return value (writing a file, sending a message).</aside>
 </section>
 
 <section>
@@ -113,6 +114,7 @@
   <h2>Make invalid states unrepresentable</h2>
   <p class="smaller">A booking with <code>status: str</code>, <code>paid_at: datetime | None</code>, <code>refunded_at: datetime | None</code>. How many combinations can exist?</p>
   <div id="cells-states"></div>
+  <aside class="notes">Enum = a type with a fixed list of allowed values, so a typo like 'payed' is impossible. Constructor = the method that runs when an object is created; making expiry a required constructor argument means no hold can exist without one.</aside>
 </section>
 
 <section>
@@ -120,6 +122,7 @@
   <p class="smaller">An object protects its invariant within <b>one process</b>. P2 runs many requests at once against a shared database.</p>
   <div id="graph-depth"></div>
   <div class="callout smaller">So the database must enforce <code>seats_sold &lt;= capacity</code> too (Modules 11 and 15). The object gives good errors; the constraint makes overselling impossible.</div>
+  <aside class="notes">Defense in depth = several independent layers of protection, so one failing layer is not fatal. 'Process' = one running program (Module 10); 'concurrently' = overlapping in time (Module 11); the database is the shared program that stores data permanently (Module 15).</aside>
 </section>
 
 <!-- ============================================================ VALUE OBJECTS -->
@@ -140,6 +143,7 @@
     <tr><td><code>email: str</code></td><td><code>EmailAddress</code></td><td>Unvalidated or unnormalized emails</td></tr>
     <tr><td><code>start, end</code></td><td><code>DateRange</code></td><td><code>end &lt; start</code></td></tr>
   </table>
+  <aside class="notes">Domain object = a class that models something from the business (a ticket, money). Immutable = cannot be changed after creation. A dataclass is a Python class that mostly just holds labeled fields; frozen=True makes it immutable.</aside>
 </section>
 
 <section>
@@ -201,12 +205,14 @@ class FakeGateway:             # tests: records calls, no network
       <div class="callout ok">This is the single most important design move for testability.</div>
     </div>
   </div>
+  <aside class="notes">A Protocol in Python writes an interface down: method names and signatures with no bodies (the ... means body omitted). A fake is a simple stand-in used in tests. Idempotency key = a unique ID so a repeated request is not processed twice (Module 12).</aside>
 </section>
 
 <section>
   <h2>Polymorphism: same call, different method</h2>
   <p class="smaller">Python looks up <code>charge</code> on the object's actual class <b>at call time</b> (dynamic dispatch).</p>
   <div id="trace-dispatch"></div>
+  <aside class="notes">Polymorphism ('many forms') = code written against an interface works with any implementation, like a plug that fits any socket of the same shape.</aside>
 </section>
 
 <section>
@@ -229,6 +235,7 @@ class FakeGateway:             # tests: records calls, no network
 <section>
   <h2>Inheritance explodes combinatorially</h2>
   <div id="graph-explode"></div>
+  <aside class="notes">Inheritance = a subclass is built on a parent class, reusing and overriding its behavior. Composition = building behavior by combining objects ('has a') rather than extending a parent ('is a'). Combinatorially = the class count multiplies with every new option.</aside>
 </section>
 
 <section>
@@ -309,6 +316,7 @@ print("items:", len(c.items), "count:", c.count)
     <tr><td><b>I</b>nterface segregation</td><td>Do clients depend only on what they use?</td><td>A 30-method <code>Storage</code>; every fake implements all 30</td></tr>
     <tr><td><b>D</b>ependency inversion</td><td>Does logic depend on abstractions, not infrastructure?</td><td><code>psycopg.connect(...)</code> inside a business method</td></tr>
   </table>
+  <aside class="notes">SOLID names five object-oriented design principles. Treat each as a review question. Abstraction here means an interface that hides details; infrastructure means real databases, networks, and external services.</aside>
 </section>
 
 <section>
@@ -400,6 +408,7 @@ def test_hold_expires_exactly_at_10_minutes():
       </code></pre>
     </div>
   </div>
+  <aside class="notes">Dependency injection = pass an object the collaborators it needs instead of letting it create them. Nondeterministic = may give a different result each run (the current time, random numbers, network replies). A UUID is a universally unique random ID.</aside>
 </section>
 
 <section>
@@ -425,6 +434,7 @@ def test_hold_expires_exactly_at_10_minutes():
     <tr><td><b>Repository</b></td><td>Hide persistence behind a collection API</td><td><code>EventRepository.get(id)</code></td><td>A script that queries once</td></tr>
   </table>
   <p class="smaller muted">Visitor, flyweight, memento, and the rest: look them up when you meet them.</p>
+  <aside class="notes">A design pattern is a named, reusable solution shape. Adapter wraps a third-party interface in your own; repository hides persistence (how data is saved) behind a collection-like interface; observer lets parts react to events without direct coupling.</aside>
 </section>
 
 <section>
@@ -484,6 +494,7 @@ def test_hold_expires_exactly_at_10_minutes():
     <tr><td><code>new_booking_id()</code> using <code>uuid4()</code></td><td class="fragment bad">hidden input: randomness</td></tr>
   </table>
   <p class="smaller fragment">Pure functions: trivial to test (no setup, no mocks), safe to run concurrently, and easy for an AI to generate correctly from a spec.</p>
+  <aside class="notes">Pure function = output depends only on inputs and it has no side effects, like a math function. Impure = it reads hidden inputs (time, files, network) or changes something outside itself.</aside>
 </section>
 
 <section>
@@ -562,6 +573,7 @@ class HoldManager:
       <p>Steps 1–3 and 5 are yours. Step 4 is the AI's.</p>
     </div>
   </div>
+  <aside class="notes">Docstring = explanatory text in triple quotes under a function signature. Precondition = what must be true before a call; postcondition = what is guaranteed after. Pytest is Python's test runner: functions named test_... run automatically. A fake clock is a test object whose time you set by hand.</aside>
 </section>
 
 <section>

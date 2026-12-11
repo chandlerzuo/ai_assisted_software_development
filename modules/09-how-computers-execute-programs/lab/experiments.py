@@ -4,6 +4,16 @@ Run all sections:   python experiments.py
 Run one section:    python experiments.py floats   (floats | ints | text | time | memory)
 
 Before each section runs, predict its output on paper.
+
+Plain-language key (details in the module README):
+  float    a number with a decimal point, stored in binary (approximate)
+  Decimal  Python's exact base-10 number type, safe for money
+  ctypes   a Python module that gives you C-style fixed-size integers
+  NaN      "not a number", a special float value
+  UTF-8    the standard way to store text as bytes
+  UTC      the world reference time zone (no daylight saving)
+  numpy    a library for fast number crunching on large arrays
+Run it from a terminal (Module 04): the commands above are typed there.
 """
 
 import ctypes
@@ -17,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 
 def floats():
+    # Each print shows an expression and its result; compare with your prediction.
     print("== Floating point ==")
     print("0.1 + 0.2           =", 0.1 + 0.2)
     print("0.1 + 0.2 == 0.3    =", 0.1 + 0.2 == 0.3)
@@ -49,7 +60,7 @@ def ints():
     big = 2**63
     print("Python 2**63 + 1    =", big + 1, "(arbitrary precision)")
     max32 = 2**31 - 1
-    wrapped = ctypes.c_int32(max32 + 1).value
+    wrapped = ctypes.c_int32(max32 + 1).value  # force the value into a 32-bit signed integer
     print("int32 max           =", max32)
     print("int32 max + 1 wraps =", wrapped)
     ms_until_overflow = 2**31
@@ -102,7 +113,7 @@ def memory():
     data = list(range(n))
     order_seq = list(range(n))
     order_rand = order_seq[:]
-    random.Random(0).shuffle(order_rand)
+    random.Random(0).shuffle(order_rand)  # fixed seed: same shuffle every run
     for name, order in (("sequential", order_seq), ("shuffled", order_rand)):
         t0 = time.perf_counter()
         total = 0

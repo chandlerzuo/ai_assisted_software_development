@@ -2,6 +2,8 @@
 
 A two-semester course that takes students with **no programming experience** (but solid high-school math) to the level of an **entry-level professional software engineer**, comparable to a new-grad SDE at Amazon or an E3 engineer at Meta. Students learn to work the way software is increasingly built: **AI systems write most of the code, and humans supply the specification, judgment, review, and verification.**
 
+> **New to all of this?** You don't need to know any computer science to start. Every technical term is explained where it first appears, or points to the module that teaches it. For quick look-ups, use the [glossary](resources/glossary.md).
+
 **Read it online:** [course website](https://chandlerzuo.github.io/ai_assisted_software_development/) · [all slide decks](https://chandlerzuo.github.io/ai_assisted_software_development/slides/)
 
 Graduates of this course are not expected to type code fluently from memory. They are expected to:
@@ -10,9 +12,9 @@ Graduates of this course are not expected to type code fluently from memory. The
 - Read and review code critically, and spot when an AI's output is wrong, unsafe, slow, or unmaintainable.
 - Design tests that actually catch bugs, and judge whether a test suite deserves trust.
 - Choose appropriate data structures, algorithms, and architectures, and explain the trade-offs.
-- Understand the machine underneath: processes, memory, concurrency, networks, storage.
-- Design small-to-medium systems that are reliable, secure, observable, and able to scale.
-- Operate software across its whole life cycle: version control, CI/CD, deployment, monitoring, incident response.
+- Understand the machine underneath: processes (running programs), memory, concurrency (several things happening at once), networks, storage.
+- Design small-to-medium systems that are reliable, secure, observable (you can tell what they are doing from their logs and measurements), and able to scale (keep working as use grows).
+- Operate software across its whole life cycle: version control (recording the history of changes), CI/CD (automatic testing and releasing), deployment (putting software where users can run it), monitoring, and incident response (handling outages).
 
 ## About the author
 
@@ -20,7 +22,7 @@ I am an AI researcher with 10+ years of industry experience across Meta and Amaz
 
 ## Why a new course?
 
-Traditional CS curricula assume the bottleneck is *producing* code by hand. That assumption no longer holds. The bottleneck is now **knowing what to build, recognizing whether what was built is correct, and keeping it working in production.** This course refactors the core of a CS degree (intro programming, data structures and algorithms, computer systems, operating systems, networks, databases, software engineering, security, and system design) around that new bottleneck. See [PHILOSOPHY.md](PHILOSOPHY.md) for what we keep, what we compress, and what we skip.
+Traditional CS curricula assume the bottleneck is *producing* code by hand. That assumption no longer holds. The bottleneck is now **knowing what to build, recognizing whether what was built is correct, and keeping it working in production.** This course refactors the core of a CS degree (intro programming, data structures and algorithms, computer systems, operating systems, networks, databases, software engineering, security, and system design) around that new bottleneck. (Terms like *data structure*, *algorithm*, and *operating system* are explained in the modules and in the [glossary](resources/glossary.md).) See [PHILOSOPHY.md](PHILOSOPHY.md) for what we keep, what we compress, and what we skip.
 
 ## Course map
 
@@ -38,31 +40,31 @@ Traditional CS curricula assume the bottleneck is *producing* code by hand. That
 
 | Toolkit module | Week | Focus |
 |---|---|---|
-| [T4 Editor, language server & debugger](toolkit/T4-editor-and-debugger/) | Sem 1, week 2 | Navigating code, refactoring tools, breakpoints and stepping, AI assistants inside the editor |
-| [T1 Git foundations](toolkit/T1-git-foundations/) | Sem 1, week 5 | The commit graph, everyday commands, branching, merging, resolving conflicts |
-| [T2 Git collaboration](toolkit/T2-git-collaboration/) | Sem 1, week 6 | Remotes, pull requests, rebase vs. merge, protected branches, the `gh` CLI, one branch per AI agent |
-| [T5 Command-line power tools](toolkit/T5-command-line-power-tools/) | Sem 1, week 8 | `rg`, `find`, `jq`, `curl`, `ssh`, `tmux`, `make`, small shell scripts |
-| [T3 Git recovery & power tools](toolkit/T3-git-recovery-and-power-tools/) | Sem 1, week 11 | reset / revert / reflog, rewriting history, bisect, blame, stash, worktrees, hooks, secrets in history |
-| [T6 Containers & dev environments](toolkit/T6-containers-and-dev-environments/) | Sem 1, week 13 | Docker, Compose, dev containers, reproducible setups |
-| [T7 Team & operations tools](toolkit/T7-team-and-operations-tools/) | Sem 2, week 8 | Issue trackers, docs, CI dashboards, log/metric/trace UIs, incident channels |
+| [T4 Editor, language server & debugger](toolkit/T4-editor-and-debugger/) | Sem 1, week 2 | Navigating code, refactoring tools (restructuring code safely), breakpoints and stepping (pausing a program to inspect it), AI assistants inside the editor |
+| [T1 Git foundations](toolkit/T1-git-foundations/) | Sem 1, week 5 | Git is the tool that records a project's history. Commits (saved snapshots), everyday commands, branching (parallel lines of work), merging, resolving conflicts |
+| [T2 Git collaboration](toolkit/T2-git-collaboration/) | Sem 1, week 6 | Remotes (copies hosted online), pull requests (proposed changes for review), rebase vs. merge, protected branches, the `gh` command-line tool, one branch per AI agent |
+| [T5 Command-line power tools](toolkit/T5-command-line-power-tools/) | Sem 1, week 8 | Text-mode tools for searching files, reshaping data, calling web services, and automating tasks: `rg`, `find`, `jq`, `curl`, `ssh`, `tmux`, `make`, small shell scripts |
+| [T3 Git recovery & power tools](toolkit/T3-git-recovery-and-power-tools/) | Sem 1, week 11 | Undoing mistakes and advanced git: reset / revert / reflog, rewriting history, bisect, blame, stash, worktrees, hooks, secrets in history |
+| [T6 Containers & dev environments](toolkit/T6-containers-and-dev-environments/) | Sem 1, week 13 | Containers (packaged, isolated programs): Docker, Compose, dev containers, reproducible setups |
+| [T7 Team & operations tools](toolkit/T7-team-and-operations-tools/) | Sem 2, week 8 | Issue trackers, docs, CI (automated testing) dashboards, log/metric/trace viewers, incident channels |
 
 **Projects**
 
 | Project | When | What you build |
 |---|---|---|
-| [P1 Local search engine CLI](projects/p1-local-search-cli/) | Semester 1, weeks 7–9 | A command-line tool that indexes and ranks a folder of documents. Covers specification, data structures, testing, and git. |
-| [P2 Event ticketing service](projects/p2-ticketing-service/) | Semester 1 wk 13 – Semester 2 wk 4 | A web API with a database, authentication, and correct behavior under concurrent seat booking. |
-| [P3 Capstone: a production-grade system](projects/p3-capstone/) | Semester 2, weeks 9–14 | Team project: design doc, scalable service with async workers, observability, load tests, failure injection, and a postmortem. |
+| [P1 Local search engine CLI](projects/p1-local-search-cli/) | Semester 1, weeks 7–9 | A command-line tool (a program you run by typing commands) that indexes and ranks a folder of documents. Covers specification, data structures, testing, and git. |
+| [P2 Event ticketing service](projects/p2-ticketing-service/) | Semester 1 wk 13 – Semester 2 wk 4 | A web API (a program other programs talk to over the internet) with a database, authentication (checking who a user is), and correct behavior when many people book seats at once. |
+| [P3 Capstone: a production-grade system](projects/p3-capstone/) | Semester 2, weeks 9–14 | Team project: design doc, scalable service with asynchronous workers (background programs that do work later), observability, load tests, failure injection (deliberately breaking things to check recovery), and a postmortem (a written review of an outage). |
 
 Full week-by-week schedule and grading: [SYLLABUS.md](SYLLABUS.md).
 
 ## Slides
 
-Every module has a lecture deck in [slides/](slides/): open [`slides/index.html`](slides/index.html) in a browser, offline, with no server needed. The decks use animated visualizations for abstract ideas: sorting and searching algorithms, code tracing with live variables, compilation from source through tokens, AST, and bytecode to assembly, concurrency interleavings, network protocols, caches, replication, and queues. They also include terminal demos with real captured output and speaker notes for lecturing or recording.
+Every module has a lecture deck in [slides/](slides/): open [`slides/index.html`](slides/index.html) in a browser, offline, with no server needed. The decks use animated visualizations for abstract ideas: sorting and searching algorithms, code tracing with live variables, compilation (translating human-readable code into instructions a computer runs) step by step, concurrency interleavings (the different orders in which simultaneous tasks can run), network protocols (the agreed rules computers use to talk), caches (fast copies of data), replication (keeping copies on several machines), and queues (lines of waiting work). They also include terminal demos (typing commands into a text window) with real captured output and speaker notes for lecturing or recording.
 
 ## Hands-on with open-source models
 
-Every module has labs you can complete with **open-weight LLMs running on your own machine** (via [Ollama](https://ollama.com) or llama.cpp), driven by open-source coding agents such as [Aider](https://aider.chat), [Continue](https://continue.dev), or [OpenHands](https://github.com/All-Hands-AI/OpenHands). No paid API is required. Some labs work *better* with a small local model, because its mistakes are more frequent and more instructive. See [setup/](setup/).
+Every module has labs you can complete with **open-weight LLMs** (large language models, the AI systems behind chat assistants, whose trained settings are published so anyone can download them) **running on your own machine** (via [Ollama](https://ollama.com) or llama.cpp), driven by open-source coding agents (AI tools that read, edit, and run code for you) such as [Aider](https://aider.chat), [Continue](https://continue.dev), or [OpenHands](https://github.com/All-Hands-AI/OpenHands). No paid API is required. Some labs work *better* with a small local model, because its mistakes are more frequent and more instructive. See [setup/](setup/).
 
 ## Repository layout
 
@@ -74,8 +76,8 @@ setup/               installing local models and AI coding tools
 modules/NN-*/        one directory per module (lesson, labs, exercises)
 modules/TEMPLATE.md  the structure every module follows
 toolkit/T*-*/        toolkit modules: git, editor/debugger, command line, containers, team tools
-slides/              lecture decks (reveal.js + animation library); see slides/AUTHORING.md
-site/                static website generator; a GitHub Actions workflow (`.github/workflows/pages.yml`) builds it from `main` and publishes it to GitHub Pages
+slides/              lecture decks (browser-based slide framework plus an animation library); see slides/AUTHORING.md
+site/                static website generator; a GitHub Actions workflow (`.github/workflows/pages.yml`) builds it from `main` and publishes it to GitHub Pages (free web hosting from GitHub)
 projects/            the three course projects with specs and rubrics
 resources/           checklists, prompt patterns, glossary, rubrics
 ```
@@ -88,4 +90,4 @@ resources/           checklists, prompt patterns, glossary, rubrics
 
 ## License
 
-Course content is intended to be shared and adapted. Add a license (e.g., CC BY-SA 4.0 for text, MIT for code) before reuse.
+Course content is intended to be shared and adapted. Add a license (licenses are the legal terms for reuse; e.g., CC BY-SA 4.0 for text, MIT for code) before reuse.

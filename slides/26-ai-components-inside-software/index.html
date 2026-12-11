@@ -49,7 +49,7 @@
   <h1>AI Components Inside Software</h1>
   <p class="subtitle">When the LLM stops being your tool and becomes part of what you ship.</p>
   <p class="meta">AI-Assisted Software Development · Semester 2, Week 13 (shared with Module 25)</p>
-  <aside class="notes">Until now AI was the tool we used to build software. Now it's a component inside the product. That breaks most of the testing and reliability assumptions from earlier modules, and today is about the discipline that replaces them: evaluation.</aside>
+  <aside class="notes">Until now AI was the tool we used to build software. Now it's a component inside the product. That breaks most of the testing and reliability assumptions from earlier modules, and today is about the discipline that replaces them: evaluation. <b>Terms:</b> LLM = large language model, an AI that reads and writes text in tokens (word pieces, about 3/4 of a word); component = one part of a larger program; prompt = the text sent to the model.</aside>
 </section>
 
 <section>
@@ -90,6 +90,7 @@
     <div class="card fragment"><h4>🧨 Instructed by its input</h4>A document it reads can hijack it: prompt injection.</div>
   </div>
   <p class="smaller fragment">The discipline that replaces unit tests: <b>evaluation-driven development</b>. Define good, build a dataset, measure, and gate changes on the measurements.</p>
+  <aside class="notes"><b>Terms:</b> non-deterministic = the same input can give different outputs; prompt injection = text in the model's input that hijacks its instructions.</aside>
 </section>
 
 <section>
@@ -138,13 +139,13 @@
 <section>
   <h2>A decision tree</h2>
   <div id="graph-decide"></div>
-  <aside class="notes">Walk four example tasks through the tree. Note "evaluate both" for routing emails: if you have labeled data, a small trained classifier is often cheaper, faster, and more consistent than an LLM.</aside>
+  <aside class="notes">Walk four example tasks through the tree. Note "evaluate both" for routing emails: if you have labeled data, a small trained classifier is often cheaper, faster, and more consistent than an LLM. <b>Terms:</b> classifier = a program that sorts inputs into fixed categories; labeled data = examples already tagged with the right answer; deterministic = always the same output for the same input.</aside>
 </section>
 
 <section>
   <h2>Narrow the LLM's role: a refund request</h2>
   <div id="graph-narrow"></div>
-  <aside class="notes">The LLM does exactly one fuzzy thing: read the email and extract intent plus a booking reference. Everything that involves money, policy, or permissions is deterministic code, and the consequential action needs a human click.</aside>
+  <aside class="notes">The LLM does exactly one fuzzy thing: read the email and extract intent plus a booking reference. Everything that involves money, policy, or permissions is deterministic code, and the consequential action needs a human click. <b>Terms:</b> intent = what the sender wants; booking reference = the ID of the reservation.</aside>
 </section>
 
 <!-- ============================================================ ANATOMY -->
@@ -156,7 +157,7 @@
 <section>
   <h2>The request path</h2>
   <div id="graph-anatomy"></div>
-  <aside class="notes">Step through three requests: a normal one, one where the model returns invalid output, and one where the model times out. The feature must degrade gracefully in both failure cases.</aside>
+  <aside class="notes">Step through three requests: a normal one, one where the model returns invalid output, and one where the model times out. The feature must degrade gracefully in both failure cases. <b>Terms:</b> timeout = giving up after waiting too long; invalid output = a reply not in the required format; degrade = keep working in a reduced way.</aside>
 </section>
 
 <section>
@@ -181,25 +182,27 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
                    options={"temperature": 0.1},  # low for classification
                    timeout=10)
   </code></pre>
+  <aside class="notes"><b>Terms:</b> version it = keep it in git so changes are tracked; system prompt = standing instructions that frame the model's behavior; few-shot = example input/output pairs placed in the prompt.</aside>
 </section>
 
 <section>
   <h2>Never trust the output: validate it</h2>
   <p class="smaller">The lab's <code>parse_category</code> accepts only a JSON object whose <code>category</code> is in the allowed list. Real output:</p>
   <div id="term-parse"></div>
-  <aside class="notes">Real output from running the lab's eval_classifier.parse_category on these strings. Note the chatty preamble case: the JSON is there, but the whole string isn't JSON, so it's rejected. Using the format/schema constraint avoids most of these.</aside>
+  <aside class="notes">Real output from running the lab's eval_classifier.parse_category on these strings. Note the chatty preamble case: the JSON is there, but the whole string isn't JSON, so it's rejected. Using the format/schema constraint avoids most of these. <b>Terms:</b> parse = turn raw text into structured data; JSON = a text format for structured data; schema = a description of the allowed fields and types; preamble = chatty text before the answer.</aside>
 </section>
 
 <section>
   <h2>Temperature reshapes the next-token distribution</h2>
   <p class="smaller">$p_i = \dfrac{e^{z_i / T}}{\sum_j e^{z_j / T}}$. Illustrative logits $z$ for the token after <code>{"category": "</code>; the probabilities are computed in this page.</p>
   <div id="temp"></div>
-  <aside class="notes">Low temperature concentrates probability on the top choice: good for classification and extraction. High temperature spreads it out: good for brainstorming, bad for anything you'll parse. Even at T near 0, outputs can still vary across hardware and versions.</aside>
+  <aside class="notes">Low temperature concentrates probability on the top choice: good for classification and extraction. High temperature spreads it out: good for brainstorming, bad for anything you'll parse. Even at T near 0, outputs can still vary across hardware and versions. <b>Terms:</b> temperature = a randomness dial; next-token distribution = the probabilities the model assigns to each possible next word piece.</aside>
 </section>
 
 <section>
   <h2>Fallbacks: degrade, don't fail</h2>
   <div id="seq-fallback"></div>
+  <aside class="notes"><b>Terms:</b> fallback = a safe default used when the main path fails.</aside>
 </section>
 
 <!-- ============================================================ EVALUATION -->
@@ -211,7 +214,7 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
 <section>
   <h2>The eval loop</h2>
   <div id="graph-evalloop"></div>
-  <aside class="notes">This is the LLM version of test-driven development. Every change to prompt, model, retrieval, or parameters runs the whole eval. Deploy only if key metrics don't regress beyond noise.</aside>
+  <aside class="notes">This is the LLM version of test-driven development. Every change to prompt, model, retrieval, or parameters runs the whole eval. Deploy only if key metrics don't regress beyond noise. <b>Terms:</b> eval = a repeatable measurement of output quality on a fixed set of examples; test-driven development = writing the checks before the code; gate = block release if metrics drop.</aside>
 </section>
 
 <section>
@@ -232,6 +235,7 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
   <p class="smaller">Start with 30–100 realistic cases. Rows from the lab's <code>tickets.jsonl</code>:</p>
   <div id="cells-dataset"></div>
   <div class="callout ok smaller"><b>Every production failure becomes an eval case.</b> That's the LLM equivalent of a regression test.</div>
+  <aside class="notes"><b>Terms:</b> eval dataset = the fixed examples you score against; adversarial = deliberately tricky or hostile; regression test = a test that guards against an old bug coming back.</aside>
 </section>
 
 <section>
@@ -244,12 +248,13 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
     <tr><td>LLM-as-judge</td><td>Scaling rubric grading</td><td>A model grades against the rubric (calibrate it!)</td></tr>
     <tr><td>Operational</td><td>Every feature</td><td>Latency p50/p99, cost/request, refusal rate, error rate</td></tr>
   </table>
+  <aside class="notes"><b>Terms:</b> accuracy = share correct; F1 = a score balancing false alarms and misses; exact match = output must equal the expected answer; rubric = a written grading guide.</aside>
 </section>
 
 <section>
   <h2>Demo: the lab's eval script with no model running</h2>
   <div id="term-noserver"></div>
-  <aside class="notes">Real output: eval_classifier.py pointed at a closed local port. Two lessons. First, the harness handles a dead model gracefully: every call is counted as invalid, nothing crashes. Second, look at the confidence interval: ±0.0% at 0% accuracy. The normal approximation sqrt(p(1-p)/n) collapses at p = 0 or 1. A Wilson interval would give roughly 0–11% for 0/30. Good thing to notice in review.</aside>
+  <aside class="notes">Real output: eval_classifier.py pointed at a closed local port. Two lessons. First, the harness handles a dead model gracefully: every call is counted as invalid, nothing crashes. Second, look at the confidence interval: ±0.0% at 0% accuracy. The normal approximation sqrt(p(1-p)/n) collapses at p = 0 or 1. A Wilson interval would give roughly 0–11% for 0/30. Good thing to notice in review. <b>Terms:</b> harness = the test script around the model; local port = a numbered doorway on your own machine where the Ollama server listens (here deliberately closed).</aside>
 </section>
 
 <section>
@@ -270,14 +275,14 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
     </div>
     <div id="cells-prf" class="conf"></div>
   </div>
-  <aside class="notes">These per-class numbers match the output of running the same scoring in Python on the instructor's machine: accuracy 24/30, BILLING precision 0.67 recall 0.80, OTHER recall 0.33.</aside>
+  <aside class="notes">These per-class numbers match the output of running the same scoring in Python on the instructor's machine: accuracy 24/30, BILLING precision 0.67 recall 0.80, OTHER recall 0.33. <b>Terms:</b> confusion matrix = a table of expected versus predicted categories; precision = of the items predicted as a class, the share truly in it; recall = of the items truly in a class, the share found.</aside>
 </section>
 
 <section>
   <h2>LLM-as-judge: calibrate before you trust</h2>
   <p class="smaller">Grade 20 answers by hand, run the judge on the same 20, and compare. (Illustrative grades; agreement and κ computed in this page.)</p>
   <div id="cells-judge" class="judge"></div>
-  <aside class="notes">85% raw agreement sounds great. But most answers are good, so a judge that says "good" a lot agrees by chance. Cohen's kappa corrects for that. And for safety, what matters is whether the judge catches bad answers: here it misses 2 of 6.</aside>
+  <aside class="notes">85% raw agreement sounds great. But most answers are good, so a judge that says "good" a lot agrees by chance. Cohen's kappa corrects for that. And for safety, what matters is whether the judge catches bad answers: here it misses 2 of 6. <b>Terms:</b> Cohen's kappa = an agreement score that subtracts agreement expected by chance; LLM-as-judge = using a model to grade outputs.</aside>
 </section>
 
 <section>
@@ -323,7 +328,7 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
   <h2>Run the same eval many times</h2>
   <p class="smaller">Simulated: a classifier whose true accuracy is 80%, evaluated on 30 cases, 500 times. Same prompt, same model.</p>
   <div id="hist"></div>
-  <aside class="notes">This is a simulation with a seeded random generator, not a real model. It shows why one run of a 30-case eval tells you little: the same system scores anywhere from the mid-60s to the mid-90s.</aside>
+  <aside class="notes">This is a simulation with a seeded random generator, not a real model. It shows why one run of a 30-case eval tells you little: the same system scores anywhere from the mid-60s to the mid-90s. <b>Terms:</b> seeded random generator = random numbers that repeat identically each run; simulation = a computer model standing in for the real thing.</aside>
 </section>
 
 <section>
@@ -350,6 +355,7 @@ resp = client.chat(model=MODEL_TAG, messages=build(SYSTEM, FEW_SHOT, text),
       </ul>
     </div>
   </div>
+  <aside class="notes"><b>Terms:</b> noise = random variation unrelated to real improvement; confidence interval = a range likely to contain the true value.</aside>
 </section>
 
 <section>
@@ -380,6 +386,7 @@ def test_timeout_falls_back(monkeypatch):
       <div class="callout warn smaller"><b>Pin model versions.</b> Record the exact model tag and quantization. "The model" changing underneath you is a real source of regressions.</div>
     </div>
   </div>
+  <aside class="notes"><b>Terms:</b> mock = a fake stand-in returning canned answers so tests are fast and predictable; CI = a server that runs tests automatically on each change.</aside>
 </section>
 
 <!-- ============================================================ RAG -->
@@ -391,7 +398,7 @@ def test_timeout_falls_back(monkeypatch):
 <section>
   <h2>The RAG pipeline</h2>
   <div id="graph-rag"></div>
-  <aside class="notes">Two phases. Offline: chunk, embed, index. Online: embed the question, retrieve the top k chunks, filter by permission, build a prompt that says "answer only from these, cite them, say I don't know otherwise".</aside>
+  <aside class="notes">Two phases. Offline: chunk, embed, index. Online: embed the question, retrieve the top k chunks, filter by permission, build a prompt that says "answer only from these, cite them, say I don't know otherwise". <b>Terms:</b> RAG = retrieval-augmented generation: look up relevant documents first and put them in the prompt; chunk = a piece of a document; embed = turn text into a vector (list of numbers); index = a lookup structure; top k = the k best matches.</aside>
 </section>
 
 <section>
@@ -403,12 +410,14 @@ def test_timeout_falls_back(monkeypatch):
   <h2>Embeddings and cosine similarity</h2>
   <p class="smaller">Toy 2-D "embeddings" (real ones have hundreds of dimensions). Similarity is the cosine of the angle, $\cos\theta = (q \cdot d) / (\lVert q \rVert \lVert d \rVert)$, computed in this page.</p>
   <div id="vec"></div>
+  <aside class="notes"><b>Terms:</b> embedding = a list of numbers where similar meanings are close together; cosine similarity = a score of how closely two vectors point the same way.</aside>
 </section>
 
 <section>
   <h2>Measure retrieval on its own: recall@k</h2>
   <p class="smaller">For each test question, is the chunk that contains the answer among the top <i>k</i> retrieved? Measure this <b>before</b> looking at generated answers.</p>
   <div id="cells-recall" class="conf"></div>
+  <aside class="notes"><b>Terms:</b> recall@k = share of questions whose relevant chunk is among the top k retrieved.</aside>
 </section>
 
 <section>
@@ -421,12 +430,13 @@ def test_timeout_falls_back(monkeypatch):
   </table>
   <p class="smaller">Combine both scores (hybrid), then <b>rerank</b> the top candidates. BM25 is P1's ranking function.</p>
   <div class="callout warn smaller">Other culprits: chunks too big or too small, tables cut in half, <b>stale indexes</b> after docs change.</div>
+  <aside class="notes"><b>Terms:</b> hybrid search = embeddings plus keyword search; BM25 = a classic keyword ranking formula; exact identifier = e.g. a product code or error message.</aside>
 </section>
 
 <section>
   <h2>Retrieval must respect permissions</h2>
   <div id="seq-authz"></div>
-  <aside class="notes">Filter at query time in code, by the user's permissions. A sentence in the system prompt saying "don't reveal other users' data" is not access control.</aside>
+  <aside class="notes">Filter at query time in code, by the user's permissions. A sentence in the system prompt saying "don't reveal other users' data" is not access control. <b>Terms:</b> authorization = checking who is allowed to see what; permissions filter = restricting results to what this user may read.</aside>
 </section>
 
 <!-- ============================================================ COST & LATENCY -->
@@ -451,7 +461,7 @@ def test_timeout_falls_back(monkeypatch):
   <h2>Latency: time to first token + generation</h2>
   <p class="smaller">$t \approx \text{TTFT} + \dfrac{\text{output tokens}}{\text{tokens/s}}$. Illustrative speeds.</p>
   <div id="plot-latency"></div>
-  <aside class="notes">A local 7B model at 20 tokens/s needs 15 seconds for 300 output tokens. That's why streaming matters, and why many LLM calls belong on a queue rather than in the request path.</aside>
+  <aside class="notes">A local 7B model at 20 tokens/s needs 15 seconds for 300 output tokens. That's why streaming matters, and why many LLM calls belong on a queue rather than in the request path. <b>Terms:</b> TTFT = time to first token, the wait before output starts; streaming = sending tokens as they are generated; tokens/s = generation speed; 7B = 7 billion parameters (the model's learned numbers).</aside>
 </section>
 
 <section>
@@ -552,7 +562,7 @@ def test_timeout_falls_back(monkeypatch):
   <h2>Drift: when nothing in your code changed</h2>
   <p class="smaller">Illustrative month of a support bot. Docs were updated on day 18, but the index wasn't rebuilt.</p>
   <div id="plot-drift"></div>
-  <aside class="notes">Quality signals: thumbs-down rate, escalation-to-human rate, refusal rate, invalid-output rate, judge score on a sample. Here the retrieval index went stale, answers started contradicting the new policy, and thumbs-down tripled. The kill switch (a feature flag) reverted to "contact support" while the index was rebuilt.</aside>
+  <aside class="notes">Quality signals: thumbs-down rate, escalation-to-human rate, refusal rate, invalid-output rate, judge score on a sample. Here the retrieval index went stale, answers started contradicting the new policy, and thumbs-down tripled. The kill switch (a feature flag) reverted to "contact support" while the index was rebuilt. <b>Terms:</b> drift = the real inputs slowly diverging from what you tested on; escalation = handing off to a human; refusal rate = how often the model declines.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->

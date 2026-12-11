@@ -1,5 +1,7 @@
 # T6 Lab: Containerize the tix stack
 
+**Terms you will meet:** a *container* is an isolated running process created from an *image* (a read-only snapshot of an app plus its files); a *Dockerfile* is the text recipe for building an image; *Docker Compose* starts several containers together from `compose.yaml`; *Postgres* is a database and *Redis* a fast in-memory cache; an *environment variable* is a named setting passed to a program when it starts; *stdlib* means Python's built-in library, with nothing extra installed. See the [README](README.md) key terms if any are unclear.
+
 You get a small working web app (`app/app.py`, Python standard library only) and a broken container setup around it. Your job is to make the image small, safe, and reproducible, and to make the three-service stack start reliably.
 
 ```
@@ -24,15 +26,17 @@ lab/
 Before you containerize something, know what "working" looks like.
 
 ```bash
-cd lab
+cd lab                     # cd = change directory
+# VAR=value before a command sets an environment variable for that run only
 SECRET_KEY=dev APP_HOST=127.0.0.1 python3 app/app.py
 # in another terminal
+# curl sends a web request and prints the reply; -s = silent (no progress bar), -i = also show the status line and headers
 curl -s http://127.0.0.1:8080/healthz     # {"status": "alive"}            200
 curl -s -i http://127.0.0.1:8080/readyz   # {"db": false, "cache": false}  503 (no DB or Redis yet)
 ```
 
 1. Run it without `SECRET_KEY`. What happens, and why is failing at startup better than failing at the first request?
-2. In one sentence each: what is the difference between `/healthz` (liveness) and `/readyz` (readiness)? Which one should a load balancer use to decide whether to send traffic?
+2. (`/healthz` and `/readyz` are *HTTP endpoints*: URL paths that the app answers; 200 and 503 are HTTP status codes meaning OK and "service unavailable".) In one sentence each: what is the difference between `/healthz` (liveness) and `/readyz` (readiness)? Which one should a load balancer (a server that spreads incoming requests across copies of an app) use to decide whether to send traffic?
 
 ## Part 1: Fix the bloated Dockerfile (40 min)
 
@@ -69,6 +73,7 @@ Then change one line in `app/app.py`, rebuild both images, and record which step
 ## Part 2: Close the compose GAPs (30 min)
 
 ```bash
+# cp = copy a file
 cp .env.example .env          # then edit both values
 python3 check_compose.py compose.yaml    # 4 fail
 ```
@@ -92,16 +97,16 @@ docker volume ls                          # ...but the pgdata volume is still th
 docker compose down -v                    # -v deletes volumes too. Know what you're deleting.
 ```
 
-Prove the port is local-only: `lsof -iTCP:8080 -sTCP:LISTEN` (macOS/Linux) or `ss -ltnp | grep 8080` (Linux) should show `127.0.0.1:8080`, not `*:8080` or `0.0.0.0:8080`.
+Prove the port is local-only (`lsof` and `ss` list programs listening on network ports; `grep` filters lines; `|` pipes one command's output into the next): `lsof -iTCP:8080 -sTCP:LISTEN` (macOS/Linux) or `ss -ltnp | grep 8080` (Linux) should show `127.0.0.1:8080`, not `*:8080` or `0.0.0.0:8080`.
 
 Question for `NOTES.md`: inside the container, the app listens on `0.0.0.0:8080`. Why is that necessary, and why is it still safe here? (Hint: the container's own network interface vs. the host's port publishing.)
 
 ## Part 3: Dev container (20 min, optional)
 
-Add `.devcontainer/devcontainer.json` so a teammate can open the repo in VS Code (or any dev-container tool) and get a ready Python environment:
+Add `.devcontainer/devcontainer.json` (a *dev container* is a container used as your development environment; the JSON file describes it) so a teammate can open the repo in VS Code (or any dev-container tool) and get a ready Python environment:
 
 - `"image": "mcr.microsoft.com/devcontainers/python:3.12"` (a pinned tag, not `latest`);
-- `"forwardPorts": [8080]`;
+- `"forwardPorts": [8080]` (makes the container's port reachable from your machine);
 - `"postCreateCommand"` that installs `app/requirements.txt`;
 - **no secrets** in the file. Document in the README that each developer creates their own `.env`.
 
@@ -125,4 +130,4 @@ Typical findings: `python:latest` or `python:3`; no `USER`; `ports: "8080:8080"`
 - `NOTES.md`: the line-by-line critique of `Dockerfile.bloated`, answers to the questions above, and (if you used Docker) image sizes before and after and the cache-hit experiment
 - `ai/` folder with the model's output, your review, and the checker comparison
 
-**Never commit `.env`.** Run `git status` before every commit and confirm it isn't listed.
+**Never commit `.env`.** (A *commit* is a saved snapshot in Git history, so anything committed is kept forever.) Run `git status` before every commit and confirm it isn't listed.

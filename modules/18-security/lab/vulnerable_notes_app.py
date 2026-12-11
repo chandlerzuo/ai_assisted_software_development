@@ -9,7 +9,8 @@ Run:
     python vulnerable_notes_app.py
 It listens on http://127.0.0.1:8018 and stores data in ./notes_lab.db.
 
-Quick start (in another terminal):
+Quick start (in another terminal; "terminal" is the text window where you type commands;
+`curl` sends a web request: -X sets the method, -d the data sent, -H a header):
     curl -s -X POST localhost:8018/register -d '{"username":"alice","password":"alicepw"}'
     curl -s -X POST localhost:8018/register -d '{"username":"bob","password":"bobpw"}'
     curl -s -X POST localhost:8018/login -d '{"username":"alice","password":"alicepw"}'

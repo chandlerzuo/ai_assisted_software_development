@@ -4,6 +4,12 @@ Two threads transfer money in opposite directions between the same two accounts.
 Each locks the source account first, then the destination. Run it: it will hang.
 
 This file is intentionally buggy. Your job is to fix transfer().
+
+Terms: a lock lets only one thread at a time use a resource; "with lock:" takes
+the lock and releases it at the end of the block. A deadlock is when threads
+each hold one lock and wait forever for the other's. A daemon thread is a
+background thread that does not stop the program from exiting, and join(timeout=5)
+waits up to 5 seconds for a thread to finish (this is the "watchdog").
 """
 
 import threading

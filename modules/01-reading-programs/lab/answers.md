@@ -13,6 +13,6 @@ Check these only after you've predicted *and* run each drill. For any drill you 
 | 7 | `{'h': 1, 'e': 1, 'l': 2, 'o': 1}` | `dict.get(key, default)` returns the default when the key is missing. Dicts keep insertion order. |
 | 8 | `120 1` | Recursion: `f(5) = 5·4·3·2·1`. The base case `n <= 1` also covers `f(0)`. |
 | 9 | `6` | 10 → 5 → 16 → 8 → 4 → 2 → 1. Count the loop iterations, not the values. |
-| 10 | `False True` | `0.1 + 0.2` is `0.30000000000000004` in binary floating point (Module 09). Never compare floats with `==`. |
+| 10 | `False True` | `0.1 + 0.2` is `0.30000000000000004` because computers store decimals approximately, in binary floating point (Module 09). Never compare floats with `==`. |
 | 11 | `positive`, then `checked`, then `None` | `return` ends the function immediately. The `x > 10` branch can never run because any `x > 10` already matched `x > 0`. A function that reaches its end without `return` returns `None`. |
 | 12 | `None [1, 2, 3] [3, 2, 1]` | `list.sort()` sorts in place and returns `None`. `sorted()` returns a new list. Mixing these up is a very common AI bug. |

@@ -1,4 +1,5 @@
-# Shared helpers for the toolkit git scenario scripts. Sourced, not run.
+# Shared helpers for the toolkit git scenario scripts. "Sourced" means another script loads this file with `.` so its functions become available; it is not run on its own.
+# `set -euo pipefail` below makes the script stop at the first error. `export` sets an environment variable (a named setting that programs read), here to give git a fixed identity.
 # Every scenario uses a generic identity and ignores your global git config,
 # so nothing here reads or changes your own settings.
 set -euo pipefail

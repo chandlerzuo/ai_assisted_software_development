@@ -6,6 +6,8 @@
 # Alice has one unpushed commit on main; Bob has already pushed a different one,
 # so Alice's first push will be rejected. Alice also has a messy feature branch to clean up.
 #   ./make_two_devs_scenario.sh ~/git-practice/team
+# Terms: "bare" repository = history only, no editable files (what a server keeps); "clone" = full copy;
+# "push" uploads commits to the origin; "-q" means quiet (suppress progress output).
 . "$(dirname "$0")/_common.sh"
 # Commits here should carry Alice's and Bob's repo-local identities, not the generic one.
 unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
@@ -46,6 +48,7 @@ def test_hours_only():
 PY
 git commit -qam "Test hours-only input"
 
+# create and switch to a new branch (-c = create) starting at main~1, i.e. one commit before main
 git switch -qc feature/minutes-only main~1  # branched from the initial commit
 python3 - <<'PY'
 s = open("duration.py").read()

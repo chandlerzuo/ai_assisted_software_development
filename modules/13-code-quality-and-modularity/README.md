@@ -7,9 +7,11 @@
 
 ## Why this matters
 
-An AI coding agent can produce a thousand working lines in a few minutes. Six weeks later, someone asks for a small change, such as "allow refunds for partially attended events," and nobody can make it safely: the agent included. The refund logic is copied into four places, each slightly different. A single 400-line function mixes HTTP parsing, pricing, database writes, and email. Every change breaks something unrelated.
+An AI coding agent can produce a thousand working lines in a few minutes. Six weeks later, someone asks for a small change, such as "allow refunds for partially attended events," and nobody can make it safely: the agent included. The refund logic is copied into four places, each slightly different. A single 400-line function mixes HTTP parsing (reading incoming web requests, Module 12), pricing, database writes (saving data permanently, Module 15), and email. Every change breaks something unrelated.
 
-Code quality is not about aesthetics. It is about the **cost of the next change**. Code is read and modified far more often than it is written, and when AI does most of the writing, *reading and modifying* is nearly all that is left for humans. Code that is hard for a human to understand is also hard for an AI to modify correctly: the model only sees part of the codebase at once (Module 03), so tangled code with hidden dependencies leads to edits that are locally plausible and globally wrong.
+Code quality is not about aesthetics. It is about the **cost of the next change**. Code is read and modified far more often than it is written, and when AI does most of the writing, *reading and modifying* is nearly all that is left for humans. Code that is hard for a human to understand is also hard for an AI to modify correctly: the model only sees part of the codebase (the full body of source code in a project) at once (Module 03), so tangled code with hidden dependencies leads to edits that are locally plausible and globally wrong.
+
+**Key terms.** *Refactoring* means reorganizing code without changing what it does. A *function* is a named, reusable block of code. A *module* is a unit of code with a clear boundary, such as a file. A *test* is a small program that checks that code gives the expected result (Module 05). A *code smell* is a surface sign that code may be hard to change.
 
 Your job in this module is to learn to recognize code that will be expensive to change, to describe *why* in precise terms, and to direct an AI to restructure it safely, using tests as a safety net.
 
@@ -108,10 +110,10 @@ def book(user, event, qty):
 
 ### 3. Modules, cohesion, and coupling
 
-A **module** is any unit with an interface and an implementation: a function, a class, a file, a package, a service. Two measures describe how well code is divided into modules:
+A **module** is any unit with an interface (what outsiders use) and an implementation (the hidden inside):  a function, a class, a file, a package, a service. Two measures describe how well code is divided into modules:
 
 - **Cohesion:** how strongly the contents of a module belong together. High is good. A `pricing` module containing fee calculation, discounts, and tax rules is cohesive. A `utils.py` containing date parsing, retry logic, and an email template is not.
-- **Coupling:** how much one module depends on the internals of another. Low is good. If `notifications.py` reads `booking._internal_state["seats"]`, the two are tightly coupled: changing booking's internals breaks notifications.
+- **Coupling:** how much one module depends on the internals of another. Low is good. If `notifications.py` reads `booking._internal_state["seats"]` (a leading underscore marks a name as private), the two are tightly coupled: changing booking's internals breaks notifications.
 
 Kinds of coupling, from worst to most acceptable:
 
@@ -120,7 +122,7 @@ Kinds of coupling, from worst to most acceptable:
 3. **Control coupling:** passing flags that tell another module what to do internally.
 4. **Data coupling:** passing just the data needed, through a defined interface. This is the goal.
 
-**Temporal coupling** is a hidden variant: "you must call `init()` before `load()` before `run()`." AI-generated code produces it often. Prefer designs where an object is ready to use as soon as it's constructed.
+**Temporal coupling** is a hidden variant: "you must call `init()` before `load()` before `run()`." AI-generated code produces it often. Prefer designs where an object (a bundle of data and functions, Module 14) is ready to use as soon as it's constructed.
 
 ### 4. Deep modules and information hiding
 
@@ -136,7 +138,7 @@ Deep module (good)            Shallow module (bad)
 └───┘
 ```
 
-A file system's `open/read/write/close` is deep: four calls hide caching, disk layout, permissions, and journaling. A class with `get_x()`, `set_x()`, `get_y()`, `set_y()` that just wraps a dictionary is shallow. It adds interface without hiding anything.
+A file system's `open/read/write/close` is deep: four calls hide caching (keeping recent data in fast memory), disk layout, permissions, and journaling (a log that protects against crashes mid-write). A class with `get_x()`, `set_x()`, `get_y()`, `set_y()` that just wraps a dictionary is shallow. It adds interface without hiding anything.
 
 **Information hiding** means each module hides a *design decision* that might change, such as the storage format, the payment provider, or the pricing formula. When that decision changes, only one module changes. To find module boundaries, ask: *"What is likely to change, and can I put each such decision behind a wall?"*
 
@@ -157,12 +159,12 @@ Smells are not bugs. They are signs that the structure will make future changes 
 | Long function | Over ~40 lines, several comment-headed "sections" | Extract function per section |
 | Large class / god object | One class every feature touches | Split by responsibility |
 | Duplicated logic | Same rule in several places | Extract and reuse |
-| Long parameter list | 5+ parameters, often passed together | Introduce a parameter object |
-| Primitive obsession | Money as `float`, IDs as bare `str`, status as magic strings | Small value types / enums |
+| Long parameter list | 5+ parameters, often passed together | Introduce a parameter object (one small record that bundles related parameters) |
+| Primitive obsession | Money as `float` (a decimal-point number that is slightly inexact, Module 09), IDs as bare `str`, status as magic strings | Small value types / enums (a fixed list of allowed values) |
 | Feature envy | A function mostly uses another object's data | Move it to that object |
 | Shotgun surgery | One change requires edits in many files | Consolidate the decision |
 | Divergent change | One file changes for many unrelated reasons | Split it |
-| Dead code | Unused functions, unreachable branches | Delete (git remembers) |
+| Dead code | Unused functions, unreachable branches | Delete (git, the version-control tool, remembers; Toolkit T1) |
 | Speculative generality | Hooks, options, abstractions with one user | Remove until needed |
 | Magic numbers | `if retries > 3`, `* 0.05` | Named constants |
 
@@ -170,9 +172,9 @@ Smells are not bugs. They are signs that the structure will make future changes 
 
 **Refactoring** means changing the structure of code without changing its observable behavior. The discipline:
 
-1. **Get tests in place first.** If the code has none, write *characterization tests* that pin down current behavior (including behavior you think is wrong; note those and fix them separately).
+1. **Get tests in place first.** If the code has none, write *characterization tests* (tests that record what the code does today, right or wrong) that pin down current behavior (including behavior you think is wrong; note those and fix them separately).
 2. **Make one small change at a time:** rename, extract function, move, inline, introduce parameter object.
-3. **Run the tests after each step.** Commit after each green step.
+3. **Run the tests after each step.** Commit (save a snapshot of your changes in git) after each green (passing) step.
 4. **Never mix refactoring with behavior changes in the same commit.** Reviewers can't tell which diff lines are intentional changes.
 
 Common refactoring moves:
@@ -181,7 +183,7 @@ Common refactoring moves:
 - **Inline:** the reverse, when an abstraction adds nothing.
 - **Rename:** the cheapest high-value refactor.
 - **Move function:** put behavior next to the data it uses.
-- **Replace conditional with polymorphism or a lookup table** (Module 14).
+- **Replace conditional with polymorphism** (letting different kinds of objects supply their own version of a behavior) **or a lookup table** (Module 14).
 - **Introduce parameter object / value object.**
 - **Split phase:** separate "parse input" from "compute" from "format output."
 
@@ -191,12 +193,12 @@ Common refactoring moves:
 
 Let machines check what machines can check, so human review can focus on design:
 
-- **Formatters** (`ruff format`, `black`, `prettier`): eliminate style debates entirely.
-- **Linters** (`ruff`, `eslint`): catch unused variables, shadowed names, risky patterns.
-- **Type checkers** (`mypy`, `pyright`, `tsc`): catch whole classes of errors before running. Type hints also act as documentation the AI reads and respects.
-- **Complexity metrics:** cyclomatic complexity (number of independent paths through a function) is a rough smell detector. Above ~10 deserves a look.
+- **Formatters** (`ruff format`, `black`, `prettier`): programs that automatically rewrite code into one consistent layout, eliminating style debates entirely.
+- **Linters** (`ruff`, `eslint`): programs that scan code without running it and flag likely mistakes, such as unused variables, shadowed names (a new variable reusing an existing name), and risky patterns.
+- **Type checkers** (`mypy`, `pyright`, `tsc`): catch whole classes of errors before running. A *type* says what kind of value something is (a number, text, a list); *type hints* are annotations such as `price: int` that declare it. They also act as documentation the AI reads and respects.
+- **Complexity metrics:** cyclomatic complexity (number of independent paths through a function, roughly one plus the number of `if`s and loops) is a rough smell detector. Above ~10 deserves a look.
 
-Configure these in the repo and run them in CI (Module 20), so the AI's output is held to the same standard as everyone else's.
+Configure these in the repo and run them in CI (continuous integration: a server that automatically runs checks on every code change; Module 20), so the AI's output is held to the same standard as everyone else's.
 
 ## What we skip (and why)
 
@@ -209,7 +211,7 @@ Configure these in the repo and run them in CI (Module 20), so the AI's output i
 
 | Failure mode | What it looks like | Why it happens | How to detect / prevent |
 |---|---|---|---|
-| **Reinventing existing helpers** | A new `parse_date()` when `utils/dates.py` already has one | The agent didn't have that file in context | Point the agent at relevant modules; search for duplicates in review (`grep` for similar names) |
+| **Reinventing existing helpers** | A new `parse_date()` when `utils/dates.py` already has one | The agent didn't have that file in context | Point the agent at relevant modules; search for duplicates in review (`grep`, a command that searches files for matching text, for similar names) |
 | **Silent behavior change during "refactor"** | Error handling dropped, an edge case "simplified" away, default changed | Models optimize for clean-looking output, not equivalence | Require tests to pass before and after; diff carefully; ask "list every behavior difference" |
 | **Over-abstraction** | Factories, strategy registries, and config objects for a 30-line script | Training data includes enterprise code; "clean" is associated with layers | Ask "how many callers does this abstraction have?" Push back to the simplest design |
 | **Comment noise** | Comments restating each line; stale comments after edits | Models narrate | Ask for why-comments only; delete what-comments |
@@ -222,25 +224,25 @@ Configure these in the repo and run them in CI (Module 20), so the AI's output i
 ### Lab 13.1: Refactor a big ball of mud
 
 - **Goal:** Restructure an AI-generated monolithic script without changing its behavior.
-- **Setup:** The largest model your machine runs comfortably. Aider in a fresh git repo. Starter file: [`lab/ticket_report.py`](lab/ticket_report.py).
+- **Setup:** The largest model your machine runs comfortably. Aider (a terminal AI coding assistant) in a fresh git repo (a folder whose history git tracks). Starter file: [`lab/ticket_report.py`](lab/ticket_report.py), which reads a CSV file (comma-separated values: a plain-text table, one row per line, columns split by commas; see `lab/sales.csv`).
 - **Steps:**
   1. Read `ticket_report.py` without AI help. In your lab report, list every smell you find, using the vocabulary from Section 6, with line numbers.
   2. **Characterization tests first.** Prompt the agent: *"Write pytest characterization tests for `ticket_report.py` that pin down its current behavior exactly, including edge cases: empty input, refunded tickets, events with no sales, and malformed rows. Do not modify `ticket_report.py`."* Review the tests. Do they actually check output values, or just that the code runs? Run them; all must pass. Commit.
-  3. Write a refactoring plan of 4–6 small steps (for example: extract parsing; extract the fee calculation into one function; introduce a `Sale` dataclass; split phase into parse → compute → format; replace magic numbers with constants).
+  3. Write a refactoring plan of 4–6 small steps (for example: extract parsing; extract the fee calculation into one function; introduce a `Sale` dataclass, a Python class that is mostly a labeled bundle of fields; split phase into parse → compute → format; replace magic numbers with constants).
   4. Give the agent **one step at a time**: *"Perform only this refactoring: <step>. Do not change behavior. Do not change the tests."* After each step, run the tests, read the diff, and commit.
-  5. Then try the opposite approach on a fresh branch: *"Refactor this file to be clean and well-structured."* Compare the two results.
+  5. Then try the opposite approach on a fresh branch (a separate line of work in git that doesn't disturb the main one): *"Refactor this file to be clean and well-structured."* Compare the two results.
 - **What to look for:** In step 5, the one-shot approach usually changes behavior somewhere (a rounding difference, a dropped error case) or edits the tests to make them pass. Did your characterization tests catch it?
 - **Deliverable:** Smell list, plan, the commit history of the step-by-step refactor, and a comparison with the one-shot refactor that lists every behavior difference you found.
 
 ### Lab 13.2: Conventions as context
 
 - **Goal:** Measure how much a written conventions file improves consistency of AI output.
-- **Setup:** Small model (fast iteration) and your P2 repo, or the lab starter.
+- **Setup:** Small model (fast iteration) and your P2 repo (your Project 2 code repository), or the lab starter.
 - **Steps:**
-  1. Ask the agent to add two new endpoints or functions in separate sessions with no extra context. Note the naming, error-handling, and logging styles it uses.
+  1. Ask the agent to add two new endpoints (URLs a web service answers, Module 12) or functions in separate sessions with no extra context. Note the naming, error-handling, and logging styles it uses.
   2. Write a `CONVENTIONS.md` (~20 lines): naming rules, how errors are raised and returned, logging format, money as integer cents, where shared helpers live.
-  3. Repeat step 1 with the conventions file in context (`aider --read CONVENTIONS.md`).
-  4. Add `ruff` (lint + format) and `mypy` to the repo and run them on both outputs.
+  3. Repeat step 1 with the conventions file in context (`aider --read CONVENTIONS.md`, which loads the file read-only into the model's prompt).
+  4. Add `ruff` (lint + format) and `mypy` to the repo (install with `pip install ruff mypy`; pip is Python's package installer) and run them on both outputs.
 - **What to look for:** Which conventions does the model follow reliably, and which does it ignore? Which violations do the tools catch automatically?
 - **Deliverable:** Your `CONVENTIONS.md`, a before/after table of convention violations, and the linter/type-checker output.
 
@@ -249,7 +251,7 @@ Configure these in the repo and run them in CI (Module 20), so the AI's output i
 - **Goal:** Apply information hiding to your P2 service design.
 - **Steps:**
   1. List five design decisions in P2 that might change (for example: database engine, payment method, pricing rules, notification channel, seat-hold duration).
-  2. For each, identify which files currently "know" about it (`grep` helps). Count them.
+  2. For each, identify which files currently "know" about it (`grep` helps: it lists every line containing a given word). Count them.
   3. Ask the model: *"Here is my file structure and the list of decisions. Propose module boundaries so each decision is hidden in one module. Explain the interface of each module."* Critique the proposal: which suggestions are deep modules, and which are shallow wrappers?
 - **Deliverable:** A table of decision → current files → proposed owning module, plus your critique.
 

@@ -63,7 +63,7 @@
   <h1>Design Documents &amp; Estimation</h1>
   <p class="subtitle">Decide what to build on paper, check it with arithmetic, then hand it to the agents.</p>
   <p class="meta">AI-Assisted Software Development · Semester 2, Week 13 (shared with Module 26)</p>
-  <aside class="notes">This half-week module is about two skills: writing design docs and doing back-of-envelope estimates. Both are where the expensive mistakes get caught. Students should already be drafting their P3 design doc.</aside>
+  <aside class="notes">This half-week module is about two skills: writing design docs and doing back-of-envelope estimates. Both are where the expensive mistakes get caught. Students should already be drafting their P3 design doc. <b>Terms:</b> design doc = a short written proposal of what to build and how, reviewed before coding; back-of-envelope estimate = rough arithmetic that gets the right order of magnitude (nearest power of 10).</aside>
 </section>
 
 <section>
@@ -108,7 +108,7 @@
     <div class="card fragment"><h4>The best prompt you'll write</h4>A good design doc, split into tasks, is almost exactly the context an AI coding agent needs.</div>
     <div class="card fragment"><h4>Numbers beat vibes</h4>"Will one Postgres handle this?" takes five minutes of arithmetic, or five weeks of building the wrong thing. AI is confidently wrong about numbers.</div>
   </div>
-  <aside class="notes">Expectation at new-grad level: write docs for features and small services, review teammates' docs, and do a design interview at the depth of today's URL shortener.</aside>
+  <aside class="notes">Expectation at new-grad level: write docs for features and small services, review teammates' docs, and do a design interview at the depth of today's URL shortener. <b>Terms:</b> URL shortener = a service that turns a long web address into a short code; new-grad = entry-level; RPS = requests per second.</aside>
 </section>
 
 <section>
@@ -145,14 +145,14 @@
   <h2>Does this change need a doc?</h2>
   <p class="smaller">A rough rule of thumb. Watch three proposed changes go through it.</p>
   <div id="graph-needdoc"></div>
-  <aside class="notes">The thresholds are heuristics. Hard-to-reverse is the most important one: data model changes and public APIs are expensive to undo.</aside>
+  <aside class="notes">The thresholds are heuristics. Hard-to-reverse is the most important one: data model changes and public APIs are expensive to undo. <b>Terms:</b> data model = how data is organized into tables; public API = the interface other programs call; hard to reverse = costly to undo after release.</aside>
 </section>
 
 <section>
   <h2>Mistakes get more expensive the later you find them</h2>
   <p class="smaller">Illustrative relative cost of fixing the same design mistake, by when it's found (log scale).</p>
   <div id="plot-cost"></div>
-  <aside class="notes">The exact multipliers vary widely by study and project; the shape is what matters. A wrong data model found in review is an edit. Found after launch, it's a migration with a backfill and a rollout plan.</aside>
+  <aside class="notes">The exact multipliers vary widely by study and project; the shape is what matters. A wrong data model found in review is an edit. Found after launch, it's a migration with a backfill and a rollout plan. <b>Terms:</b> migration = changing the database structure and moving existing data; launch = release to real users.</aside>
 </section>
 
 <!-- ============================================================ ANATOMY -->
@@ -164,7 +164,7 @@
 <section>
   <h2>Thirteen sections, thirteen questions</h2>
   <div id="anatomy"></div>
-  <aside class="notes">Step through each section. The green box is an example from the waitlist feature for P2's ticketing service. The red line is the most common failure for that section. Template: resources/design-doc-template.md.</aside>
+  <aside class="notes">Step through each section. The green box is an example from the waitlist feature for P2's ticketing service. The red line is the most common failure for that section. Template: resources/design-doc-template.md. <b>Terms:</b> non-goal = something explicitly out of scope; waitlist = a queue of users who get a spot if one frees up; P2 = the course's second project.</aside>
 </section>
 
 <section>
@@ -199,6 +199,7 @@
     <tr><td>Tested by</td><td>Unit and API tests</td><td>Load tests, failure injection, SLO dashboards</td></tr>
     <tr><td>AI risk</td><td>Invents extra features</td><td>Ignores them entirely unless you state them with numbers</td></tr>
   </table>
+  <aside class="notes"><b>Terms:</b> functional requirements say what the system does; non-functional ones say how well (speed, uptime, durability = data not lost, consistency = everyone sees current data); p99 = the time 99% of requests beat.</aside>
 </section>
 
 <section>
@@ -228,7 +229,7 @@
 <section>
   <h2>Latency numbers (approximate)</h2>
   <div id="latency"></div>
-  <aside class="notes">Approximate, rounded values; ranges shown as whiskers. They change slowly with hardware. Note the jumps: memory to SSD is ~100-1000x; data center to cross-continent is ~100x; an LLM call is in a different universe.</aside>
+  <aside class="notes">Approximate, rounded values; ranges shown as whiskers. They change slowly with hardware. Note the jumps: memory to SSD is ~100-1000x; data center to cross-continent is ~100x; an LLM call is in a different universe. <b>Terms:</b> ns/us/ms = nanosecond, microsecond, millisecond (one billionth, millionth, thousandth of a second); L1 cache = the CPU's smallest, fastest memory; SSD = solid-state drive; round trip = request out plus reply back; data center = a building of servers.</aside>
 </section>
 
 <section>
@@ -243,7 +244,7 @@
     <tr class="fragment"><td>Round trip US ↔ Europe</td><td>90 ms</td><td>2.9 years</td></tr>
     <tr class="fragment"><td>Local LLM, 100 tokens</td><td>5 s</td><td>158 years</td></tr>
   </table>
-  <aside class="notes">This is why "just add an LLM call to every request" is a design decision, not an implementation detail.</aside>
+  <aside class="notes">This is why "just add an LLM call to every request" is a design decision, not an implementation detail. <b>Terms:</b> LLM = large language model, the AI behind chat assistants.</aside>
 </section>
 
 <section>
@@ -261,13 +262,14 @@
 <section>
   <h2>Conversions you'll use every time</h2>
   <div id="cells-conv" class="est"></div>
-  <aside class="notes">Every value here is computed in the deck's JavaScript from the rounded rule, and compared with the exact value. The rounded rules are good enough for estimates.</aside>
+  <aside class="notes">Every value here is computed in the deck's JavaScript from the rounded rule, and compared with the exact value. The rounded rules are good enough for estimates. <b>Terms:</b> 10^5 means 1 followed by five zeros; GB/s = gigabytes per second.</aside>
 </section>
 
 <section>
   <h2>The nines: how much downtime is allowed?</h2>
   <div id="cells-nines" class="est"></div>
   <div class="callout smaller">Each extra nine cuts the budget by 10×, and roughly multiplies cost and complexity. Ask which nine the product actually needs.</div>
+  <aside class="notes"><b>Terms:</b> 'nines' = availability written as a percentage, e.g. 99.9% = 'three nines'; downtime = time the service is unavailable.</aside>
 </section>
 
 <!-- ============================================================ METHOD -->
@@ -299,7 +301,7 @@
   <h2>Worked estimate: a city bike-share app</h2>
   <p class="smaller">Assumptions: 200,000 users; 20% active daily; each opens the map 5×/day (20 KB) and takes 1 ride (avg 20 min); during a ride the bike reports GPS every 10 s (50 bytes); commute peak = 10× average.</p>
   <div id="cells-bike" class="est"></div>
-  <aside class="notes">Step through. The interesting step is concurrency: rides per day times ride duration gives the number of rides in progress at any moment (Little's law). The GPS writes, not the map, are the main load, and even they fit on one database.</aside>
+  <aside class="notes">Step through. The interesting step is concurrency: rides per day times ride duration gives the number of rides in progress at any moment (Little's law). The GPS writes, not the map, are the main load, and even they fit on one database. <b>Terms:</b> GPS writes = location updates saved to a database; concurrency = how many things are in progress at once.</aside>
 </section>
 
 <section>
@@ -335,13 +337,13 @@
   <h2>The shape of the load: average vs. spike</h2>
   <p class="smaller">Illustrative day with one on-sale at 10:00 (log scale). The average is 0.4 RPS; the spike is 4,000 RPS.</p>
   <div id="plot-spike"></div>
-  <aside class="notes">This is the key insight of the example: it's a spike problem, not a scale problem. Designing for the average fails on the first big event; designing for 4,000 RPS all day wastes money and complexity.</aside>
+  <aside class="notes">This is the key insight of the example: it's a spike problem, not a scale problem. Designing for the average fails on the first big event; designing for 4,000 RPS all day wastes money and complexity. <b>Terms:</b> spike = a short burst of load; scale problem = steady growth in load.</aside>
 </section>
 
 <section>
   <h2>Right-sized design for the on-sale</h2>
   <div id="graph-ticket"></div>
-  <aside class="notes">One database is plenty for 6 GB/year. All the design effort goes into the spike: cache the event page, put a waiting room in front of the booking path, and make holds correct under contention (Module 15, P2).</aside>
+  <aside class="notes">One database is plenty for 6 GB/year. All the design effort goes into the spike: cache the event page, put a waiting room in front of the booking path, and make holds correct under contention (Module 15, P2). <b>Terms:</b> cache = a faster copy of popular data; waiting room = a queue that admits users at a controlled rate; hold = temporarily reserving a seat.</aside>
 </section>
 
 <section>
@@ -370,7 +372,7 @@
 <section>
   <h2>Demo: check the arithmetic in Python</h2>
   <div id="term-check"></div>
-  <aside class="notes">Real output from python3 run on the instructor machine. Notice 10^6 per month is 0.386 RPS exactly; the slide's 10^5-seconds-per-day rounding gave 0.3. Either is fine for an estimate. The collision probability is for one random insert when the table is full.</aside>
+  <aside class="notes">Real output from python3 run on the instructor machine. Notice 10^6 per month is 0.386 RPS exactly; the slide's 10^5-seconds-per-day rounding gave 0.3. Either is fine for an estimate. The collision probability is for one random insert when the table is full. <b>Terms:</b> python3 runs the Python interpreter, which executes the script and prints results.</aside>
 </section>
 
 <!-- ============================================================ URL SHORTENER -->
@@ -382,7 +384,7 @@
 <section>
   <h2>The 45 minutes</h2>
   <div id="timeline"></div>
-  <aside class="notes">Students should practice this out loud. The time boxes matter: many candidates spend 25 minutes on requirements and never get to the deep dive.</aside>
+  <aside class="notes">Students should practice this out loud. The time boxes matter: many candidates spend 25 minutes on requirements and never get to the deep dive. <b>Terms:</b> clarify requirements = ask questions to pin down what to build; deep dive = detailed discussion of one part.</aside>
 </section>
 
 <section>
@@ -436,7 +438,7 @@ GET  /{code}  → 301 or 302  Location: long_url
 <section>
   <h2>301 vs. 302: who sees the second click?</h2>
   <div id="seq-redirect"></div>
-  <aside class="notes">301 Moved Permanently lets the browser cache the redirect, so repeat clicks never reach you: less load, but you can't count them or change the destination. 302 Found makes every click come back. Products that count clicks usually choose 302 (or 307).</aside>
+  <aside class="notes">301 Moved Permanently lets the browser cache the redirect, so repeat clicks never reach you: less load, but you can't count them or change the destination. 302 Found makes every click come back. Products that count clicks usually choose 302 (or 307). <b>Terms:</b> HTTP status codes: 301 = moved permanently, 302 = moved temporarily; the redirect tells the browser which address to load next; Location is the header (labeled extra info) holding that address.</aside>
 </section>
 
 <section>
@@ -462,7 +464,7 @@ CREATE TABLE links (
 <section>
   <h2>Step 5 · Build the design, one number at a time</h2>
   <div id="graph-url"></div>
-  <aside class="notes">Every component appears only when a number justifies it. That's what interviewers and design reviewers are looking for: not the most boxes, but boxes with reasons.</aside>
+  <aside class="notes">Every component appears only when a number justifies it. That's what interviewers and design reviewers are looking for: not the most boxes, but boxes with reasons. <b>Terms:</b> CDN = content delivery network, servers around the world caching content near users; load balancer = spreads requests over copies; stateless = holds nothing between requests; replica = read-only database copy.</aside>
 </section>
 
 <section>
@@ -485,7 +487,7 @@ CREATE TABLE links (
   <h2>Random codes: how often do they collide?</h2>
   <p class="smaller">With $N$ links stored and a code space of $S$, a new random code collides with probability about $N / S$. Compare 6 and 7 characters.</p>
   <div id="plot-collide"></div>
-  <aside class="notes">With 7 base62 characters, S = 62^7 ≈ 3.5 × 10^12. Even with all 6 billion links stored, a new code collides 0.17% of the time, so one retry handles it. With 6 characters the rate reaches ~10%, which is why we pick 7.</aside>
+  <aside class="notes">With 7 base62 characters, S = 62^7 ≈ 3.5 × 10^12. Even with all 6 billion links stored, a new code collides 0.17% of the time, so one retry handles it. With 6 characters the rate reaches ~10%, which is why we pick 7. <b>Terms:</b> base62 = digits plus upper- and lowercase letters (62 symbols); collision = two items getting the same code; S = size of the code space; birthday bound = the math of when random picks start repeating.</aside>
 </section>
 
 <section>
@@ -541,7 +543,7 @@ CREATE TABLE links (
 <section>
   <h2>Horizontal layers vs. vertical slices</h2>
   <div id="cells-slices" class="slices"></div>
-  <aside class="notes">Layered plans ("build the whole DB layer, then the whole API") produce nothing testable until the end, and an AI agent working that way drifts from the requirements. Vertical slices each deliver one end-to-end, tested behavior.</aside>
+  <aside class="notes">Layered plans ("build the whole DB layer, then the whole API") produce nothing testable until the end, and an AI agent working that way drifts from the requirements. Vertical slices each deliver one end-to-end, tested behavior. <b>Terms:</b> vertical slice = a thin piece working end to end through every layer; horizontal layer = building one layer at a time; agent = an AI that takes actions on its own.</aside>
 </section>
 
 <section>
@@ -579,7 +581,7 @@ Constraints: no new dependencies; reuse app/cache.py; small diff (< 300 lines)
     <tr><td>Better when…</td><td>Contention stays modest</td><td>Spikes exceed DB lock throughput</td><td>Data or writes outgrow one node</td></tr>
     <tr><td>Decision</td><td class="good">Chosen</td><td>Fallback if load tests show lock contention</td><td class="bad">Rejected: no number justifies it</td></tr>
   </table>
-  <aside class="notes">Note the "better when" row: each alternative is honest about the conditions under which it would win. That's how you tell a real alternative from a strawman.</aside>
+  <aside class="notes">Note the "better when" row: each alternative is honest about the conditions under which it would win. That's how you tell a real alternative from a strawman. <b>Terms:</b> alternative = another credible way to solve the same problem; trade-off = what you gain versus what you give up.</aside>
 </section>
 
 <section>
@@ -618,7 +620,7 @@ Constraints: no new dependencies; reuse app/cache.py; small diff (< 300 lines)
 <section>
   <h2>Using AI as a reviewer</h2>
   <div id="graph-review"></div>
-  <aside class="notes">The prompt in lab/review-prompt.md asks for a requirements check, an arithmetic check, unjustified components, missing failure modes, top risks, and questions. Treat every item as a lead to investigate. Local models are good at listing failure modes and bad at arithmetic and pushback.</aside>
+  <aside class="notes">The prompt in lab/review-prompt.md asks for a requirements check, an arithmetic check, unjustified components, missing failure modes, top risks, and questions. Treat every item as a lead to investigate. Local models are good at listing failure modes and bad at arithmetic and pushback. <b>Terms:</b> AI reviewer = a model asked to critique the doc; treat its findings as leads, not facts.</aside>
 </section>
 
 <section>

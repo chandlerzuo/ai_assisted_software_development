@@ -7,9 +7,11 @@
 
 ## Why this matters
 
-In an AI-assisted workflow, **code review is where engineering judgment is actually applied.** The AI writes the diff, and you decide whether it ships. Everything else in this course (complexity, concurrency, databases, API contracts, security) shows up as one question: *would you catch it in review?*
+**Code review** means a person other than the author reads a proposed change to the code and decides whether it is good enough to accept. In an AI-assisted workflow, **it is where engineering judgment is actually applied.** The AI writes the diff (the list of exactly which lines were removed and added; Module T1), and you decide whether it ships. Everything else in this course (complexity, concurrency, databases, API contracts, security) shows up as one question: *would you catch it in review?*
 
 AI-generated diffs make review harder in specific ways. They are larger, because generating code is cheap. They look polished: consistent formatting, confident comments, tests that pass. And their bugs are often in what's *missing*, like a skipped error path, an absent lock, or a test that asserts nothing. Reviewers who skim polished code approve bugs. Research on human code review has long found that defect detection falls sharply once a reviewer goes beyond a few hundred lines in one sitting, and AI makes it easy to produce diffs far larger than that.
+
+**Key terms.** A **PR** (pull request) is a proposal to merge a set of changes into the main code, with a description and a place for reviewers to comment. To **merge** is to accept those changes into the main code. A **commit** is one saved, labeled batch of changes. A **linter** is a tool that automatically flags suspicious or badly styled code, and a **formatter** rewrites code into one consistent layout. (All are covered in Module T1 and Module 04.)
 
 This module teaches a systematic review process, a prioritized checklist, the specific smells of AI-written code, and how to write review comments that get problems fixed, whether the author is a teammate or an agent.
 
@@ -36,7 +38,7 @@ Code review serves several purposes, in rough order of value:
 3. **Spreading knowledge**, so more than one person understands each part of the system.
 4. **Upholding standards:** security, observability, and test coverage.
 
-Review is **bad** at finding problems that require running code, such as performance under load, rare race conditions, and integration failures across services. That's what tests, load tests, and staged rollouts are for. Review is **good** at noticing what's missing and at asking "what happens if…?"
+Review is **bad** at finding problems that require running code, such as performance under load, rare race conditions (bugs that only appear when two things happen at nearly the same moment; Module 11), and integration failures across services (separate programs that must work together). That's what tests, load tests (tests that send heavy simulated traffic), and staged rollouts (releasing a change to a few users first, then more) are for. Review is **good** at noticing what's missing and at asking "what happens if…?"
 
 ### 2. The size problem
 
@@ -44,7 +46,7 @@ Defect-finding effectiveness drops as diff size grows: a reviewer can carefully 
 
 - **Aim for diffs under ~400 changed lines**, each doing one thing.
 - **Separate mechanical changes** (renames, formatting, moves) from logic changes, in different commits or PRs.
-- **Stack changes:** schema migration → data access layer → endpoint → UI, each reviewed on its own.
+- **Stack changes:** schema migration (a scripted change to the database's structure; Module 15) → data access layer (the code that talks to the database) → endpoint (one URL a program can call; Module 16) → UI (the user interface), each reviewed on its own.
 
 When an AI agent produces a 2,000-line diff, the right response is usually *not* to review all 2,000 lines. Send it back: *"Split this into a series of commits: (1) schema migration only, (2) repository functions with tests, (3) endpoint with tests. Each must pass tests on its own."*
 
@@ -55,34 +57,34 @@ Review in passes, from the top down. Stopping at a design problem in pass 2 save
 **Pass 1: Intent (2–5 minutes).**
 - Read the PR description and the linked issue or spec. What is this change supposed to do, and why?
 - If you can't tell, stop and ask. A PR without a clear purpose can't be reviewed.
-- Look at the shape of the diff: which files changed? Anything surprising, such as a lockfile, a CI config, a migration, or a test that was deleted?
+- Look at the shape of the diff: which files changed? Anything surprising, such as a lockfile (a file recording the exact version of every library the project uses), a CI config (settings for the automatic build-and-test server), a migration, or a test that was deleted?
 
 **Pass 2: Design.**
 - Is this the right approach? Does it fit existing patterns, or reinvent something that already exists?
-- Are module boundaries respected? Does it introduce new coupling?
+- Are module boundaries respected? Does it introduce new coupling (parts of the code that now depend closely on each other)?
 - Does it change any contract (API, schema, event format, config)? If so, is it backward compatible?
 
 **Pass 3: Correctness, by risk.**
 Read the highest-risk code most carefully: anything that touches money, auth, concurrency, data deletion, migrations, or external input. For each function, ask:
 - What are the inputs, including empty, huge, malformed, concurrent, and duplicate ones?
 - What happens on each error path? Is every exception either handled or intentionally propagated?
-- What state does it change, and is that change atomic?
+- What state does it change, and is that change atomic (all-or-nothing, never half done)?
 - What did the author *not* write that should be there?
 
 **Pass 4: Tests.**
 - Do tests exist for the new behavior and for the edge cases you thought of in pass 3?
-- Would these tests fail if the code were wrong? (Mentally mutate the code: flip a `<` to `<=`, delete a line. Would a test catch it?)
+- Would these tests fail if the code were wrong? (Mentally mutate the code: make a small deliberate change, such as flipping a `<` to `<=` or deleting a line. Would a test catch it?)
 - Were any existing tests modified or deleted? Why?
 
 **Pass 5: Operability and polish.**
-- Logging, metrics, and error messages useful for debugging production issues (Module 19)?
+- Logging, metrics, and error messages useful for debugging production issues (problems in the live system real users use; Module 19)?
 - Naming, readability, and comments. Lowest priority, and mostly the formatter's and linter's job.
 
-**Run the code** when it matters: check out the branch, run the tests, and try the edge case you're unsure about. Reading is not verifying.
+**Run the code** when it matters: check out the branch (switch your copy of the project to the author's line of changes), run the tests, and try the edge case you're unsure about. Reading is not verifying.
 
 ### 4. A prioritized checklist
 
-Use this as your default. Modules 13–16 and 18–19 have topic-specific checklists for deeper dives.
+Use this as your default. Modules 13–16 and 18–19 have topic-specific checklists for deeper dives. P0 is the most urgent priority and P3 the least. Terms used in the table: *parameterized queries* (Module 18: sending the SQL command and the user's values separately), *constraints* (database rules such as "this value is unique"; Module 15), *check-then-act* (checking a condition and then acting on it, when something else may change it in between; Module 11), and *N+1 queries* (running one database query per item in a loop instead of one query for all of them).
 
 | Priority | Area | Questions |
 |---|---|---|
@@ -102,14 +104,14 @@ Use this as your default. Modules 13–16 and 18–19 have topic-specific checkl
 AI diffs have a characteristic fingerprint. Learn to recognize these:
 
 - **Plausible but nonexistent APIs:** a method or library flag that doesn't exist, or exists in a different version. *Check: does it run? Is the dependency version pinned and the call documented?*
-- **Swallowed exceptions:** `except Exception: pass`, or catching an error and returning a default that hides failure.
+- **Swallowed exceptions:** `except Exception: pass` (Python for "catch any error and silently ignore it"), or catching an error and returning a default that hides failure.
 - **Over-broad changes:** edits to unrelated files, "improvements" nobody asked for, reformatting of untouched code.
-- **Tests that mirror the implementation:** tests that recompute the expected value using the same logic as the code, or mock so heavily that nothing real is tested.
-- **Tests weakened to pass:** assertions loosened, expected values changed, tests marked skip, or `@pytest.mark.xfail` added. **Always look at test diffs closely.**
+- **Tests that mirror the implementation:** tests that recompute the expected value using the same logic as the code, or mock (replace with a fake stand-in object) so heavily that nothing real is tested.
+- **Tests weakened to pass:** assertions loosened, expected values changed, tests marked skip, or `@pytest.mark.xfail` added (pytest's markers for "don't run this test" and "this test is expected to fail"). **Always look at test diffs closely.**
 - **Happy-path-only logic:** no handling for empty inputs, timeouts, partial failures, or concurrent calls.
-- **Hard-coded values that should be configuration:** URLs, credentials, limits, "temporary" test data.
-- **Confident but wrong comments:** a docstring that claims "thread-safe" or "O(1)" without justification, or that describes what the code was *supposed* to do.
-- **Dependency sprawl:** a new package added for a one-line task. *Check its license, maintenance status, and that the name is real; typosquatting is common (Module 18).*
+- **Hard-coded values that should be configuration** (settings kept outside the code so they can change without editing it): URLs, credentials, limits, "temporary" test data.
+- **Confident but wrong comments:** a docstring (the explanatory text at the top of a function) that claims "thread-safe" (safe to use from several threads at once; Module 11) or "O(1)" (constant time regardless of input size; Module 06) without justification, or that describes what the code was *supposed* to do.
+- **Dependency sprawl:** a new package added for a one-line task. *Check its license, maintenance status, and that the name is real; typosquatting (publishing a malicious package under a name that is one typo away from a popular one) is common (Module 18).*
 - **Duplicated helpers:** a reimplementation of something already in the codebase.
 - **Hallucinated success:** the PR description says "added tests for X" or "handled the error case," but the diff doesn't contain them. **Verify every claim in the description against the diff.**
 
@@ -135,11 +137,11 @@ Ask of every test:
 - **Is it deterministic** (no real clock, random values, network, or ordering assumptions)?
 - **Does its name say what behavior is being verified?**
 
-Mutation-testing tools (`mutmut` for Python, Stryker for JS/TS) automate the "would it fail?" question (Module 05).
+Mutation-testing tools (`mutmut` for Python, Stryker for JS/TS) automatically make many small deliberate changes to the code and report which ones no test notices, which answers the "would it fail?" question (Module 05).
 
 ### 7. Writing review comments
 
-A good comment is **specific, explains why, proposes a direction, and states severity.** Conventional labels help, especially with agents:
+A good comment is **specific, explains why, proposes a direction, and states severity.** Conventional labels help, especially with agents (AI programs that take actions on their own, such as editing files):
 
 - **`blocking:`** must be fixed before merge (bug, security issue, data risk).
 - **`suggestion:`** would improve the change, but the author decides.
@@ -148,8 +150,8 @@ A good comment is **specific, explains why, proposes a direction, and states sev
 
 | Weak comment | Strong comment |
 |---|---|
-| "This looks wrong." | "**blocking:** Two concurrent requests can both pass the `remaining >= qty` check on line 42 before either updates, which oversells. Can we make this a single conditional `UPDATE ... WHERE seats_sold + qty <= capacity` and check the row count?" |
-| "Add tests." | "**blocking:** There's no test for an expired hold being confirmed. Please add one with the fake clock set to exactly `hold_until`; I think the `<` on line 88 should be `<=`." |
+| "This looks wrong." | "**blocking:** Two concurrent requests can both pass the `remaining >= qty` check on line 42 before either updates, which oversells. Can we make this a single conditional `UPDATE ... WHERE seats_sold + qty <= capacity` (one database command that changes the row only if the condition holds) and check the row count?" |
+| "Add tests." | "**blocking:** There's no test for an expired hold being confirmed. Please add one with the fake clock (a test stand-in for the real time) set to exactly `hold_until`; I think the `<` on line 88 should be `<=`." |
 | "Why?" | "**question:** Why catch `Exception` here instead of `PaymentDeclined`? Catching everything would also hide timeouts, which we want to retry." |
 | "Rename this." | "**nit:** `data` → `pending_bookings` would make the loop easier to follow." |
 
@@ -176,6 +178,8 @@ You'll also submit code (written by you or your agent) for review by others. Mak
 
 A PR description template:
 
+(Markdown is a simple text format where `##` makes a heading and `-` makes a bullet. The `POST /v1/...` line below names an API endpoint; "idempotency keys" are from Module 16.)
+
 ```markdown
 ## What
 Adds idempotency keys to POST /v1/events/{id}/bookings.
@@ -198,7 +202,7 @@ Transaction boundaries in `create_booking` (bookings.py:60–110).
 ## What we skip (and why)
 
 - **Formal inspection methods** (Fagan inspections, roles like moderator and scribe). Heavyweight; modern teams use lightweight, tool-based review.
-- **Review-tool specifics.** GitHub, GitLab, Gerrit, and internal tools differ in UI, not in what makes a review good.
+- **Review-tool specifics.** GitHub, GitLab (websites that host code and its reviews), Gerrit, and internal tools differ in UI, not in what makes a review good.
 - **Style debates.** Formatters and linters settle them; humans shouldn't spend review time on them.
 
 ## How AI gets this wrong
@@ -210,7 +214,7 @@ When AI is the **author**:
 | PR description claims work the diff doesn't contain | Check each claim against the diff |
 | Tests edited or skipped so the suite passes | Read every test-file change first; flag new `skip`/`xfail` |
 | Unrequested changes in unrelated files | Check the file list in pass 1 |
-| Missing error handling, concurrency control, or validation | Pass 3: ask "what's missing?" |
+| Missing error handling, concurrency control (preventing simultaneous operations from interfering), or validation (checking input is acceptable) | Pass 3: ask "what's missing?" |
 | Nonexistent APIs or wrong library versions | Run it; check docs and pinned versions |
 
 When AI is the **reviewer**:
@@ -224,7 +228,7 @@ When AI is the **reviewer**:
 
 ## Labs (open-source LLM)
 
-The lab materials are in [`lab/`](lab/). Each `prNN-*.md` file is a pull request: a description and a diff. Each contains seeded defects. **Don't open [`lab/ANSWER_KEY.md`](lab/ANSWER_KEY.md) until you've submitted your review.**
+The lab materials are in [`lab/`](lab/). Each `prNN-*.md` file is a pull request: a description and a diff. In a diff, lines starting with `-` were removed, lines starting with `+` were added, and unmarked lines are unchanged context. Each contains seeded (deliberately planted) defects. **Don't open [`lab/ANSWER_KEY.md`](lab/ANSWER_KEY.md) until you've submitted your review.**
 
 ### Lab 17.1: Human review, calibrated
 
@@ -232,17 +236,17 @@ The lab materials are in [`lab/`](lab/). Each `prNN-*.md` file is a pull request
 - **Setup:** No AI for steps 1–2.
 - **Steps:**
   1. Review [`pr01-booking-endpoint.md`](lab/pr01-booking-endpoint.md) and [`pr02-refund-job.md`](lab/pr02-refund-job.md) using the five-pass process. Time yourself. Write each finding as a labeled review comment (`blocking`, `suggestion`, `question`, `nit`), with line references.
-  2. Compare against the answer key. Compute your **recall** (seeded defects found ÷ total seeded) and **precision** (real issues ÷ issues you raised).
+  2. Compare against the answer key. Compute your **recall** (seeded defects found ÷ total seeded: how much you caught) and **precision** (real issues ÷ issues you raised: how much of what you said was right).
   3. For each missed defect, write one sentence on which checklist question would have caught it.
 - **Deliverable:** Your review comments, time spent, recall and precision, and the miss analysis.
 
 ### Lab 17.2: AI as second reviewer
 
 - **Goal:** Find out what an open model catches and what it invents.
-- **Setup:** A small model and the largest model you can run.
+- **Setup:** A small model and the largest model you can run (models run locally on your machine; see Module 03).
 - **Steps:**
   1. Give each model [`pr03-search-cache.md`](lab/pr03-search-cache.md) with a generic prompt: *"Review this pull request."* Record every finding.
-  2. Repeat with targeted prompts, one per risk area: *"Focusing only on concurrency, list every problem with concurrent callers."* Then security, then tests.
+  2. Repeat with targeted prompts, one per risk area: *"Focusing only on concurrency, list every problem with concurrent callers."* Then security, then tests. (A prompt is the text instruction you give the model.)
   3. Before checking the key, verify each AI finding yourself: real, false positive, or unclear? For at least two, write a test that demonstrates the bug, or shows it isn't one.
   4. Score each model and prompt style against the answer key (recall and precision). Then do your own review and combine the findings.
 - **What to look for:** Generic prompts usually yield style comments plus a few real issues. Targeted prompts improve recall, but false positives remain. The small model's false positives are often stated just as confidently as its real findings.

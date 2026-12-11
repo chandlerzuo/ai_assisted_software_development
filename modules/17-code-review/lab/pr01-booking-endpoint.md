@@ -15,6 +15,8 @@ All tests pass.
 
 ## Diff
 
+*Reading note: lines starting with `-` were removed, lines starting with `+` were added, and the rest are unchanged context. `POST` is the HTTP method for creating something; the `Idempotency-Key` header is a client-supplied label that lets the server recognize a repeated request (Module 16).*
+
 ```diff
 diff --git a/app/bookings.py b/app/bookings.py
 new file mode 100644

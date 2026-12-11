@@ -109,10 +109,11 @@
 <section>
   <h2>Integration, delivery, deployment</h2>
   <div class="cols c3">
-    <div class="card smaller"><h4>Continuous integration</h4>Everyone merges small changes to main at least daily. Every change is built and tested automatically. Integration problems show up in minutes, not weeks.</div>
-    <div class="card smaller"><h4>Continuous delivery</h4>Every change that passes <i>could</i> be released at any time, with one button.</div>
+    <div class="card smaller"><h4>Continuous integration</h4>Everyone merges small changes to main (the shared line of code) at least daily. Every change is built (made runnable) and tested automatically. Integration problems show up in minutes, not weeks.</div>
+    <div class="card smaller"><h4>Continuous delivery</h4>Every change that passes <i>could</i> be released (deployed, i.e. installed on the servers users reach) at any time, with one button.</div>
     <div class="card smaller"><h4>Continuous deployment</h4>Every change that passes <i>is</i> released automatically. No human step.</div>
   </div>
+  <aside class="notes">Plain terms: a pipeline is the automated assembly line from commit to production; a build turns source code into something runnable; to deploy is to install it on the servers real users hit.</aside>
 </section>
 
 <section>
@@ -124,7 +125,7 @@
 <section>
   <h2>DORA's four key metrics</h2>
   <div id="cells-dora"></div>
-  <aside class="notes">Two synthetic teams, computed from generated deploy logs in the deck's JS. The DORA research (Accelerate, 2018) found high performers deploy more often AND have lower change failure rates. Speed and stability go together, because small changes are easy to verify and easy to undo.</aside>
+  <aside class="notes">Two synthetic teams, computed from generated deploy logs in the deck's JS. The DORA research (Accelerate, 2018) found high performers deploy more often AND have lower change failure rates. Speed and stability go together, because small changes are easy to verify and easy to undo. Plain terms: a rollback means returning to the previous version; remediation means the fix or rollback needed after a bad deploy; lead time is how long a change takes from commit to running in production.</aside>
 </section>
 
 <!-- ============================================================ CI PIPELINE -->
@@ -149,7 +150,7 @@
       <p class="fragment">Run 3: a fake key in <code>config.py</code>. The scanner also found it in the compiled <code>.pyc</code>: secrets spread into build artifacts.</p>
     </div>
   </div>
-  <aside class="notes">All real output, run in /tmp/slides-20/ci2. Note the build stage prints a SHA-256 of the artifact; that hash is the artifact's identity for promotion later.</aside>
+  <aside class="notes">All real output, run in /tmp/slides-20/ci2. Note the build stage prints a SHA-256 of the artifact; that hash is the artifact's identity for promotion later. Plain terms for first-timers: bash is the terminal's scripting language; set -euo pipefail makes a script stop at the first error. A hash (SHA-256) is a fingerprint computed from a file's bytes, so identical files have the same one. A .pyc file is Python's compiled form of a source file. An off-by-one error is a boundary mistake such as > where >= was meant.</aside>
 </section>
 
 <section>
@@ -168,7 +169,7 @@
 <section>
   <h2>A minimal GitHub Actions workflow, annotated</h2>
   <div id="trace-yaml" class="yaml-c"></div>
-  <aside class="notes">Step through each line. Students should be able to read every line of a workflow. The &lt;full-commit-sha&gt; placeholders mean a 40-character commit hash, not a tag.</aside>
+  <aside class="notes">Step through each line. Students should be able to read every line of a workflow. The &lt;full-commit-sha&gt; placeholders mean a 40-character commit hash, not a tag. Define as you go: YAML is a plain-text settings format where indentation shows nesting; on: says when to run; runs-on: picks the machine; uses: pulls in a reusable step written by someone else (an action); run: is a shell command; permissions limits what the workflow's token may do. A SHA is the unique ID of one exact commit.</aside>
 </section>
 
 <section>
@@ -181,8 +182,8 @@
   <h2>Properties of a pipeline you can trust</h2>
   <div class="cols">
     <ul class="checks smaller">
-      <li><b>Required to merge:</b> branch protection; CI + one approval</li>
-      <li><b>Hermetic:</b> pinned tools, lock files (<code>uv sync --frozen</code>, <code>npm ci</code>)</li>
+      <li><b>Required to merge:</b> branch protection (a repo setting); CI + one approval</li>
+      <li><b>Hermetic</b> (self-contained): pinned tools, lock files (<code>uv sync --frozen</code>, <code>npm ci</code>)</li>
       <li><b>Fast:</b> PR checks under ~10 minutes; cache dependencies; slow suites later</li>
     </ul>
     <ul class="checks smaller">
@@ -192,12 +193,13 @@
     </ul>
   </div>
   <div class="callout smaller">Lab 20.1 step 4: introduce a failing test, a lint error, a fake secret, and a vulnerable dependency on throwaway branches. Each must turn the build red.</div>
+  <aside class="notes">Plain terms: pinned means fixed to one exact version; a lock file records the exact version of every dependency (library); branch protection is a repository setting that blocks merging until checks pass; throwaway branches are side copies of the code you can delete afterward.</aside>
 </section>
 
 <section>
   <h2>Pipeline security: CI holds the keys</h2>
   <div id="graph-cisec"></div>
-  <aside class="notes">CI systems hold deploy keys, cloud access, and publishing tokens. Step through four ways in: a moved tag on a third-party action (tj-actions/changed-files, March 2025), an over-broad token, a fork PR that sees secrets, and long-lived cloud keys. Each has a specific defense.</aside>
+  <aside class="notes">CI systems hold deploy keys, cloud access, and publishing tokens. Step through four ways in: a moved tag on a third-party action (tj-actions/changed-files, March 2025), an over-broad token, a fork PR that sees secrets, and long-lived cloud keys. Each has a specific defense. Plain terms: a secret is a password or key; a fork is someone else's copy of a repository, and fork pull requests come from outside your team and must not see your secrets; a token is a credential that proves identity to a service; a tag is a movable label on a commit, which is why pinning to a SHA is safer.</aside>
 </section>
 
 <!-- ============================================================ BUILD ONCE -->
@@ -209,13 +211,13 @@
 <section>
   <h2>One artifact, many environments</h2>
   <div id="graph-promote"></div>
-  <aside class="notes">The SHA in the badge is the real hash of dist/tixd.pyz from our green CI run. Rebuilding for production would produce a different artifact (different timestamps, maybe different dependency versions) than the one you tested. Twelve-Factor App: config in the environment.</aside>
+  <aside class="notes">The SHA in the badge is the real hash of dist/tixd.pyz from our green CI run. Rebuilding for production would produce a different artifact (different timestamps, maybe different dependency versions) than the one you tested. Twelve-Factor App: config in the environment. Plain terms: an artifact is the built file you deploy; promoting it means moving that same file to the next environment; an environment is a separate copy of the system (staging, production).</aside>
 </section>
 
 <section>
   <h2>Releases: tags name exactly what shipped (real)</h2>
   <div id="term-tags"></div>
-  <aside class="notes">Real git session in /tmp/slides-20/tixd, with annotated tags. git describe shows how far HEAD has moved from the last release. Rolling back means redeploying the artifact built from v1.4.0, not reverting by hand.</aside>
+  <aside class="notes">Real git session in /tmp/slides-20/tixd, with annotated tags. git describe shows how far HEAD has moved from the last release. Rolling back means redeploying the artifact built from v1.4.0, not reverting by hand. Plain terms: git is the version-control tool (taught in the git toolkit modules); an annotated tag is a named, labeled snapshot such as v1.4.0; HEAD is the commit you are currently on.</aside>
 </section>
 
 <!-- ============================================================ CONTAINERS -->
@@ -256,6 +258,7 @@ CMD ["uvicorn", "ticketing.main:app", "--host", "0.0.0.0", "--port", "8000"]
       <li><code>.dockerignore</code>: <code>.git</code>, <code>.env</code>, <code>.venv</code></li>
     </ul>
   </div>
+  <aside class="notes">Define each Dockerfile word aloud: FROM picks the starting image; WORKDIR sets the working folder; COPY copies files in; RUN executes a command during the build; USER sets which account the app runs as (root is the all-powerful administrator account); ENV sets an environment variable; CMD is the start command. 0.0.0.0 means listen on every network address. An image digest is a fingerprint that identifies an image exactly.</aside>
 </section>
 
 <section>
@@ -268,13 +271,14 @@ CMD ["uvicorn", "ticketing.main:app", "--host", "0.0.0.0", "--port", "8000"]
   <h2>Orchestration: the concepts you need</h2>
   <div class="cols">
     <div class="card smaller"><h4>Desired state</h4>You declare "3 replicas of image <code>tixd@sha256:99f0…</code>". The orchestrator continuously makes reality match.</div>
-    <div class="card smaller"><h4>Probes</h4>Liveness and readiness (Module 19) decide restarts and routing.</div>
+    <div class="card smaller"><h4>Probes</h4>Health checks the system runs on each container. Liveness and readiness (Module 19) decide restarts and routing.</div>
   </div>
   <div class="cols" style="margin-top:12px">
     <div class="card smaller"><h4>Requests and limits</h4>CPU and memory reserved per container. Over the memory limit: OOM-killed.</div>
     <div class="card smaller"><h4>Rolling updates</h4>Built in: replace a few replicas at a time, gated on readiness. Next section.</div>
   </div>
   <p class="smaller muted">Kubernetes, Amazon ECS, and others. Platform teams run the clusters; you need to read the manifests.</p>
+  <aside class="notes">Plain terms: orchestration is software that runs containers across many machines; a replica is one identical running copy; a manifest is the file declaring what should run; OOM-killed means the operating system stops a program that exceeds its memory limit (out of memory).</aside>
 </section>
 
 <!-- ============================================================ DEPLOY STRATEGIES -->
@@ -292,7 +296,7 @@ CMD ["uvicorn", "ticketing.main:app", "--host", "0.0.0.0", "--port", "8000"]
 <section>
   <h2>Blue/green</h2>
   <div id="dep-bg"></div>
-  <aside class="notes">Run a full green environment beside blue, test it, then switch the router all at once. Instant rollback: switch back. Costs double capacity during the deploy, and every user hits the new version at the same moment.</aside>
+  <aside class="notes">Run a full green environment beside blue, test it, then switch the router all at once. Instant rollback: switch back. Costs double capacity during the deploy, and every user hits the new version at the same moment. Plain terms: a router sends each incoming request to one of several servers; blue is the current environment, green the new one.</aside>
 </section>
 
 <section>
@@ -317,6 +321,7 @@ CMD ["uvicorn", "ticketing.main:app", "--host", "0.0.0.0", "--port", "8000"]
     <tr><td><b>Canary</b></td><td>Small blast radius; real traffic finds real bugs</td><td>Needs good metrics and automation; slower</td></tr>
   </table>
   <div class="callout smaller"><b>Bake time</b> at each step catches slow problems: memory leaks, daily batch jobs, cache expiry. Also: one region or zone at a time; no deploys at peak; block deploys while alarms fire.</div>
+  <aside class="notes">Plain terms: recreate means stop old, start new, so users see downtime; blast radius is how many users a bad change can hurt; an availability zone is one isolated data center and a region is a cluster of them.</aside>
 </section>
 
 <!-- ============================================================ FLAGS -->
@@ -335,10 +340,10 @@ if flags.is_enabled("seat_map_v2", user_id=user.id):
 return render_seat_map(event)
       </code></pre>
       <ul class="checks smaller">
-        <li>Merge and deploy unfinished code <b>off</b>; trunk-based development</li>
+        <li>Merge and deploy unfinished code <b>off</b>; trunk-based development (everyone works on main, no long side branches)</li>
         <li><b>Gradual rollout:</b> internal users, 1%, 10%, a region</li>
         <li><b>Kill switch:</b> off in seconds, no rollback</li>
-        <li><b>Experiments</b> (A/B tests)</li>
+        <li><b>Experiments</b> (A/B tests: version A to some users, B to others, compare)</li>
       </ul>
     </div>
     <div class="card smaller"><h4>Deploy ≠ release</h4><p><b>Deploy:</b> new code is running in production.</p><p><b>Release:</b> users can see the feature.</p><p>With flags, these happen at different times, decided by different people, and undone in different ways.</p></div>
@@ -368,6 +373,7 @@ def is_enabled(flag, user_id, percent):
       <p class="muted">AI often writes <code>random.random() &lt; 0.1</code>: a user flickers between versions on every page load.</p>
     </div>
   </div>
+  <aside class="notes">Plain terms: sha256 is a hash function that turns text into a fixed-looking number; modulo 100 (the % operator) gives a bucket from 0 to 99; monotonic here means raising the percentage only adds users, never removes any.</aside>
 </section>
 
 <section>
@@ -394,13 +400,13 @@ def is_enabled(flag, user_id, percent):
 <section>
   <h2>Expand / contract (parallel change)</h2>
   <div id="ec-timeline"></div>
-  <aside class="notes">Renaming bookings.qty to seat_count, a different example from the lab's. Four deploys, each independently reversible. The contract step happens only after nothing reads qty, often a week later.</aside>
+  <aside class="notes">Renaming bookings.qty to seat_count, a different example from the lab's. Four deploys, each independently reversible. The contract step happens only after nothing reads qty, often a week later. Plain terms: a schema is the structure of a database (tables and columns); nullable means a column may be left empty; backfill means filling the new column for rows that already exist.</aside>
 </section>
 
 <section>
   <h2>Proved in SQLite (real)</h2>
   <div id="term-sqlite"></div>
-  <aside class="notes">Real sqlite3 3.51 output. The naive rename breaks the old code that is still running mid-rollout. With expand/contract, old code keeps working at every step until the very last, when nothing uses the old column anymore.</aside>
+  <aside class="notes">Real sqlite3 3.51 output. The naive rename breaks the old code that is still running mid-rollout. With expand/contract, old code keeps working at every step until the very last, when nothing uses the old column anymore. Plain terms: SQLite is a small database that runs inside a program; a SQL statement such as ALTER TABLE ... RENAME changes the schema.</aside>
 </section>
 
 <!-- ============================================================ CONFIG -->
@@ -413,7 +419,7 @@ def is_enabled(flag, user_id, percent):
   <div class="pipeline">
     <div><b>local</b><small>your laptop</small></div>
     <div><b>CI</b><small>clean, hermetic</small></div>
-    <div><b>staging</b><small>prod-like</small></div>
+    <div><b>staging</b><small>prod-like copy</small></div>
     <div class="on"><b>production</b><small>real users</small></div>
   </div>
   <div class="cols" style="margin-top:18px">
@@ -423,6 +429,7 @@ def is_enabled(flag, user_id, percent):
     </ul>
     <div class="card smaller"><h4>Infrastructure as code</h4>Terraform, AWS CDK, CloudFormation, Kubernetes manifests: reviewed like code. AI generates them readily, with over-broad permissions and publicly exposed storage (Module 18).</div>
   </div>
+  <aside class="notes">Plain terms: environment variables are named settings the operating system hands to a program at start; fail fast means crash immediately with a clear message on bad config rather than limp along; infrastructure as code means servers, networks, and permissions are defined in reviewed text files instead of clicked together by hand.</aside>
 </section>
 
 <!-- ============================================================ WRAP-UP -->
@@ -480,6 +487,7 @@ def is_enabled(flag, user_id, percent):
       </ul>
     </div>
   </div>
+  <aside class="notes">Plain terms for the diff: lines starting with + were added and - removed; -k "not test_hold_expiry" skips one test; env | sort prints all environment variables, which would leak secrets into the log; write-all gives the workflow's token power to push, release, and edit settings.</aside>
 </section>
 
 <section>

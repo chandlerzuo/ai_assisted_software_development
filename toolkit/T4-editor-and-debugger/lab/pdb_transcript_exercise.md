@@ -2,6 +2,8 @@
 
 Below is a **real** `pdb` session on [`invoice.py`](invoice.py) with every command the user typed replaced by `____`. The output each command produced is shown. Paths have been shortened to `/home/student/lab`.
 
+Key terms: **pdb** is Python's built-in debugger; the `(Pdb)` prompt means it is waiting for a command. A **breakpoint** is a line where the program pauses. `<module>` and `build_invoice()` in the output name the code currently running (a **function** is a named, reusable group of instructions). An **object** is a value stored in memory; `is` asks whether two names point to the very same object (not just equal ones). `__defaults__` is where Python stores a function's default argument values.
+
 Fill in each blank, then run `python3 -m pdb invoice.py` yourself and type your commands to check. More than one answer can be correct for some blanks.
 
 ```

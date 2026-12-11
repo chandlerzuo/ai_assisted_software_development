@@ -117,7 +117,7 @@ docker compose down -v                    # -v deletes volumes too. Know what yo
 使用你的本地模型(7B 以上)。
 
 1. 提示词:*"Write a Dockerfile and docker-compose.yml for a Python web app on port 8080 with Postgres and Redis."* 把输出原样保存为 `ai/Dockerfile` 和 `ai/compose.yaml`。
-2. 在运行任何检查器之前,先对照[评审检查清单](../README.md#review-checklist)手工评审,并列出你发现的每一个问题。
+2. 在运行任何检查器之前,先对照[评审检查清单](../README.md#评审检查清单)手工评审,并列出你发现的每一个问题。
 3. 对它运行两个检查器。检查器发现了哪些你漏掉的问题?你发现了哪些检查器漏掉的?
 4. 让模型修复这些问题,**但不告诉它问题是什么**("review this for security and image size")。它发现了吗?修复有没有引入新的问题?
 

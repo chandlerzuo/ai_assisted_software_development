@@ -271,7 +271,7 @@ ollama run <small-model> "Say hello"
 curl http://localhost:11434/v1/models
 ```
 
-根据 [setup/](../../setup/#choosing-a-model-for-your-hardware) 中的硬件表选择模型大小。磁盘空间:小模型约 1-2 GB,大模型 5-20 GB。
+根据 [setup/](../../setup/#根据你的硬件选择模型) 中的硬件表选择模型大小。磁盘空间:小模型约 1-2 GB,大模型 5-20 GB。
 
 ### 步骤 7:Aider 和 Continue
 

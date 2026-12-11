@@ -1,6 +1,6 @@
 # AI-Assisted Software Development
 
-A two-semester course that takes students with **no programming experience** (but solid high-school math) to the level of an **entry-level professional software engineer**, comparable to a new-grad SDE at Amazon or an E3 engineer at Meta. Students learn to work the way software is increasingly built: **AI systems write most of the code, and humans supply the specification, judgment, review, and verification.**
+A two-semester course that takes students with **no programming experience** (but solid high-school math) to the level of an **entry-level professional software engineer**, ready to work as an entry-level software engineer at a big tech company. Students learn to work the way software is increasingly built: **AI systems write most of the code, and humans supply the specification, judgment, review, and verification.**
 
 > **New to all of this?** You don't need to know any computer science to start. Every technical term is explained where it first appears, or points to the module that teaches it. For quick look-ups, use the [glossary](resources/glossary.md).
 

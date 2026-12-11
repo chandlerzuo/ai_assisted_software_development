@@ -4,6 +4,10 @@
 
 **Primary languages for reading:** Python (main), TypeScript/JavaScript, SQL, and shell. Students learn to *read* these; AI systems do most of the writing.
 
+## About the author
+
+I am an AI researcher with 10+ years of industry experience across Meta and Amazon. My work spans recommendation systems, large language models, natural language processing, and algorithm design for hardware accelerators. I hold a Ph.D. in Statistics and an M.S. in Computer Sciences, both from the University of Wisconsin-Madison. [LinkedIn](https://www.linkedin.com/in/chandler-zuo/).
+
 ## Learning outcomes
 
 By the end of the course, students can:

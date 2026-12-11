@@ -166,6 +166,114 @@ These general failure patterns show up in every later module. Learn to recognize
 | **Claimed success** | "I've tested this and it works." It didn't, or the test it ran checks nothing. | Run the tests yourself; read what they assert. |
 | **Agreeableness** | You push back ("Isn't this wrong?") and it agrees, even when its original answer was right. | Settle disagreements with evidence (a test or a doc), not by asking again. |
 
+## Installing the course tools
+
+Do this before (or at the start of) Lab 0.1. Commands are for **macOS** (Homebrew), **Windows** (WSL2 + Ubuntu; run everything inside the Ubuntu terminal), and **Linux** (Ubuntu/Debian shown). After each install, run the verify command and record the version. Reference table: [setup/](../../setup/).
+
+### Step 0: a terminal and a package manager
+
+- **macOS:** open Terminal, then install [Homebrew](https://brew.sh) and the Xcode command-line tools: `xcode-select --install`.
+- **Windows:** in an *administrator* PowerShell run `wsl --install -d Ubuntu`, reboot, and create your Linux user. From then on use the "Ubuntu" terminal, not PowerShell. Keep your projects inside the Linux home directory (`~/`), not `/mnt/c/`; it is much faster.
+- **Linux:** `sudo apt update && sudo apt install -y build-essential curl`.
+
+### Step 1: git
+
+| OS | Install | Verify |
+|---|---|---|
+| macOS | `brew install git` | `git --version` |
+| Windows (WSL) / Linux | `sudo apt install -y git` | `git --version` |
+
+Then tell git who you are (once per machine):
+
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+```
+
+### Step 2: Python 3.12 and uv
+
+`uv` manages Python versions, virtual environments, and command-line tools, so you don't need to fight the system Python.
+
+```bash
+# macOS
+brew install uv
+# Windows (WSL) / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh     # restart the terminal afterwards
+
+uv python install 3.12
+uv --version
+uv run --python 3.12 python --version   # prints Python 3.12.x
+```
+
+Per-lab environments: `uv venv && source .venv/bin/activate`, then `uv pip install <package>`.
+
+### Step 3: Node.js (LTS)
+
+```bash
+# macOS
+brew install node
+# Windows (WSL) / Linux: install nvm, then Node
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash   # restart the terminal
+nvm install --lts
+
+node --version && npm --version
+```
+
+### Step 4: Docker (or Podman)
+
+Needed from Module 10 onward; install it now so problems surface early.
+
+- **macOS:** `brew install --cask docker` (Docker Desktop), then open it once. Alternative: `brew install podman && podman machine init && podman machine start`.
+- **Windows:** install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and enable *Settings → Resources → WSL integration* for Ubuntu.
+- **Linux:** follow [docs.docker.com/engine/install](https://docs.docker.com/engine/install/ubuntu/), then `sudo usermod -aG docker $USER` and log out and in.
+
+Verify: `docker --version` and `docker run --rm hello-world`.
+
+### Step 5: VS Code
+
+Install from [code.visualstudio.com](https://code.visualstudio.com) (macOS: `brew install --cask visual-studio-code`). On Windows, also install the **WSL** extension and open projects with `code .` from the Ubuntu terminal. Check that the built-in terminal opens (`` Ctrl+` ``).
+
+### Step 6: Ollama and two models
+
+```bash
+# macOS
+brew install ollama            # or the app from ollama.com
+# Windows (WSL) / Linux
+curl -fsSL https://ollama.com/install.sh | sh
+
+ollama serve &                 # skip if the desktop app or a system service is already running
+ollama --version
+ollama pull <small-model>      # 1.5B-4B
+ollama pull <large-model>      # largest your RAM allows (see the table in setup/)
+ollama run <small-model> "Say hello"
+curl http://localhost:11434/v1/models
+```
+
+Choose model sizes from the hardware table in [setup/](../../setup/#choosing-a-model-for-your-hardware). Disk space: roughly 1-2 GB for a small model, 5-20 GB for a large one.
+
+### Step 7: Aider and Continue
+
+```bash
+uv tool install aider-chat
+aider --version
+```
+
+Then in VS Code: Extensions (`Ctrl+Shift+X`) → search **Continue** → Install. Open its config and add Ollama as a provider (`provider: ollama`, `model: <your-model>`, `apiBase: http://localhost:11434`).
+
+### Troubleshooting
+
+| Symptom | Likely fix |
+|---|---|
+| `command not found` right after installing | Open a **new** terminal so `PATH` reloads. |
+| `ollama: connection refused` | The server isn't running: start the app or run `ollama serve`. |
+| Model answers extremely slowly or the machine freezes | Model too large for your RAM; pull a smaller one. |
+| `docker: permission denied` (Linux) | Add yourself to the `docker` group and log out and in. |
+| Docker can't be reached from WSL | Enable WSL integration in Docker Desktop settings. |
+| Aider can't find the model | `export OLLAMA_API_BASE=http://127.0.0.1:11434`, and use the `ollama_chat/` prefix. |
+
+When everything works, complete the [setup verification checklist](#setup-verification-checklist).
+
 ## Labs (open-source LLM)
 
 ### Lab 0.1: Set up your environment

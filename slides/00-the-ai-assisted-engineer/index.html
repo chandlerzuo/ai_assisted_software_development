@@ -45,6 +45,12 @@
 </section>
 
 <section>
+  <h2>About the author</h2>
+  <p>I am an AI researcher with 10+ years of industry experience across Meta and Amazon. My work spans recommendation systems, large language models, natural language processing, and algorithm design for hardware accelerators. I hold a Ph.D. in Statistics and an M.S. in Computer Sciences, both from the University of Wisconsin-Madison.</p>
+  <p class="smaller"><a href="https://www.linkedin.com/in/chandler-zuo/" target="_blank" rel="noopener">linkedin.com/in/chandler-zuo</a></p>
+</section>
+
+<section>
   <h2>Where we are</h2>
   <div class="pipeline">
     <div class="on"><b>00</b><small>The AI-assisted engineer</small></div>
@@ -481,6 +487,153 @@ Next: spec in integer cents, largest-remainder rule</div>
     <div class="callout lab smaller"><b>0.2 First AI program, first bug</b><br>The one-line bill prompt. Test 0, −2, "abc", $100 ÷ 3, 1000% tip, 1e9. Classify each surprise as bug or unstated requirement. Rewrite the prompt.</div>
     <div class="callout lab smaller"><b>0.3 Review before running</b><br><code>grade_report.py</code>: list suspicions by reading, confirm by running, then compare with the model's review, including its false positives.</div>
   </div>
+</section>
+
+<!-- ============================================================ INSTALL TOOLS -->
+<section class="section-slide">
+  <h2>Installing your tools</h2>
+  <p>Everything you need for the whole course, step by step</p>
+</section>
+
+<section>
+  <h2>The toolchain at a glance</h2>
+  <table class="smaller">
+    <tr><th>Tool</th><th>Why you need it</th><th>Verify</th><th>Used from</th></tr>
+    <tr><td><b>Terminal</b> (+ Homebrew / WSL2)</td><td>Run everything</td><td><code>echo $SHELL</code></td><td>Day 1</td></tr>
+    <tr><td><b>git</b></td><td>Undo anything an AI does</td><td><code>git --version</code></td><td>Day 1</td></tr>
+    <tr><td><b>Python 3.12 + uv</b></td><td>Lab language, environments</td><td><code>uv --version</code></td><td>Day 1</td></tr>
+    <tr><td><b>Node.js LTS</b></td><td>JS/TypeScript labs</td><td><code>node --version</code></td><td>Unit 4</td></tr>
+    <tr><td><b>Docker</b> (or Podman)</td><td>Databases, services, sandboxes</td><td><code>docker run hello-world</code></td><td>Module 10</td></tr>
+    <tr><td><b>VS Code</b></td><td>Editor + Continue</td><td>Opens a folder + terminal</td><td>Day 1</td></tr>
+    <tr><td><b>Ollama</b> + 2 models</td><td>Local open-weight LLMs</td><td><code>ollama list</code></td><td>Day 1</td></tr>
+    <tr><td><b>Aider</b></td><td>Terminal coding agent</td><td><code>aider --version</code></td><td>Day 1</td></tr>
+  </table>
+  <aside class="notes">Full copy-paste commands are in the "Installing the course tools" section of the module 00 README.</aside>
+</section>
+
+<section>
+  <h2>Step 0-1: terminal, package manager, git</h2>
+  <div class="cols c3 smaller">
+    <div class="callout"><b>macOS</b>
+      <pre><code class="language-bash" data-trim>xcode-select --install
+# install Homebrew: brew.sh
+brew install git</code></pre></div>
+    <div class="callout"><b>Windows</b>
+      <pre><code class="language-bash" data-trim># admin PowerShell, then reboot
+wsl --install -d Ubuntu
+# then, in the Ubuntu terminal:
+sudo apt update
+sudo apt install -y git build-essential curl</code></pre></div>
+    <div class="callout"><b>Linux (Ubuntu/Debian)</b>
+      <pre><code class="language-bash" data-trim>sudo apt update
+sudo apt install -y git build-essential curl</code></pre></div>
+  </div>
+  <p class="smaller">Windows: work <b>inside</b> Ubuntu, in <code>~/</code>, not <code>/mnt/c</code>. Then, once:</p>
+  <pre><code class="language-bash" data-trim>git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main</code></pre>
+</section>
+
+<section>
+  <h2>Step 2-3: Python 3.12, uv, Node.js</h2>
+  <div class="cols c2 smaller">
+    <div><b>macOS</b>
+      <pre><code class="language-bash" data-trim>brew install uv node</code></pre>
+      <b>Windows (WSL) / Linux</b>
+      <pre><code class="language-bash" data-trim>curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+# restart the terminal, then:
+nvm install --lts</code></pre></div>
+    <div><b>Then, everywhere</b>
+      <pre><code class="language-bash" data-trim>uv python install 3.12
+uv --version
+node --version
+npm --version</code></pre>
+      <p>One virtual environment per lab:</p>
+      <pre><code class="language-bash" data-trim>uv venv
+source .venv/bin/activate</code></pre></div>
+  </div>
+  <p class="smaller">"command not found" right after installing? Open a <b>new</b> terminal.</p>
+</section>
+
+<section>
+  <h2>Step 4-5: Docker and VS Code</h2>
+  <div class="cols c2 smaller">
+    <div>
+      <ul>
+        <li><b>macOS:</b> <code>brew install --cask docker</code>, then open the app once</li>
+        <li><b>Windows:</b> Docker Desktop, enable <i>WSL integration</i> for Ubuntu</li>
+        <li><b>Linux:</b> Docker Engine from docs.docker.com, then <code>sudo usermod -aG docker $USER</code> and re-login</li>
+        <li>Alternative everywhere: Podman</li>
+      </ul>
+      <pre><code class="language-bash" data-trim>docker --version
+docker run --rm hello-world</code></pre>
+    </div>
+    <div>
+      <ul>
+        <li><b>macOS:</b> <code>brew install --cask visual-studio-code</code></li>
+        <li><b>Windows / Linux:</b> code.visualstudio.com</li>
+        <li><b>Windows:</b> add the <b>WSL</b> extension; open projects with <code>code .</code> from Ubuntu</li>
+        <li>Check the built-in terminal opens</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Step 6: Ollama and two models</h2>
+  <div class="cols c2 smaller">
+    <div>
+      <pre><code class="language-bash" data-trim># macOS
+brew install ollama
+# Windows (WSL) / Linux
+curl -fsSL https://ollama.com/install.sh | sh
+
+ollama --version
+ollama pull &lt;small-model&gt;
+ollama pull &lt;large-model&gt;
+ollama run &lt;small-model&gt; "Say hello"
+curl http://localhost:11434/v1/models</code></pre>
+    </div>
+    <div>
+      <table>
+        <tr><th>Your RAM</th><th>Model size</th></tr>
+        <tr><td>8 GB</td><td>1.5B-4B</td></tr>
+        <tr><td>16 GB</td><td>7B-14B</td></tr>
+        <tr><td>32 GB+</td><td>20B-32B</td></tr>
+      </table>
+      <p>Pull a <b>small</b> one (fast, error-prone: great for failure labs) and the <b>largest that runs comfortably</b>. Budget 1-20 GB disk each.</p>
+      <p>Current model names: see <code>setup/README.md</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Step 7: Aider and Continue</h2>
+  <pre><code class="language-bash" data-trim>uv tool install aider-chat
+aider --version
+
+export OLLAMA_API_BASE=http://127.0.0.1:11434
+mkdir hello-ai &amp;&amp; cd hello-ai &amp;&amp; git init     # Aider needs a git repo
+aider --model ollama_chat/&lt;large-model&gt;</code></pre>
+  <ul class="smaller">
+    <li><b>Continue:</b> VS Code → Extensions → "Continue" → Install → add Ollama as provider (<code>apiBase: http://localhost:11434</code>)</li>
+    <li>Aider commits every change: review with <code>git diff HEAD~1</code>, undo with <code>git reset --hard HEAD~1</code> (practice repo only)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>When it doesn't work</h2>
+  <table class="smaller">
+    <tr><th>Symptom</th><th>Likely fix</th></tr>
+    <tr><td><code>command not found</code> after install</td><td>Open a new terminal so <code>PATH</code> reloads</td></tr>
+    <tr><td><code>ollama: connection refused</code></td><td>Start the app, or run <code>ollama serve</code></td></tr>
+    <tr><td>Model painfully slow / machine freezes</td><td>Model too big for your RAM: pull a smaller one</td></tr>
+    <tr><td><code>docker: permission denied</code> (Linux)</td><td>Add yourself to the <code>docker</code> group; log out and in</td></tr>
+    <tr><td>Docker not reachable from WSL</td><td>Enable WSL integration in Docker Desktop</td></tr>
+    <tr><td>Aider can't find the model</td><td>Set <code>OLLAMA_API_BASE</code>; use the <code>ollama_chat/</code> prefix</td></tr>
+  </table>
+  <p class="smaller">Still stuck? Copy the exact error message and bring it to office hours or the course forum.</p>
 </section>
 
 <section>

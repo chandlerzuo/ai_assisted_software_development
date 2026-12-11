@@ -39,6 +39,34 @@
     220: () => { const v = Viz.current(Reveal.getCurrentSlide()); if (v) v.toggle(); }, // backslash
   };
 
+  // Mouse wheel / trackpad scrolling: scroll down = next, scroll up = previous.
+  // Skips pinch-zoom, overview mode, and elements that can still scroll themselves
+  // (e.g. long code blocks). One step per gesture: after a step, further wheel
+  // events (including trackpad inertia) are ignored until the wheel goes quiet.
+  (function () {
+    let lockedUntil = 0;
+    function canScroll(el, dy) {
+      for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+        const oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+        }
+      }
+      return false;
+    }
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || !window.Reveal || !Reveal.isReady || !Reveal.isReady()) return;
+      if (Reveal.isOverview() || Reveal.isOverlayOpen()) return;
+      const dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+      if (!dy || canScroll(e.target, dy)) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now < lockedUntil) { lockedUntil = Math.max(lockedUntil, now + 150); return; }
+      lockedUntil = now + 400;
+      if (dy > 0) Reveal.next(); else Reveal.prev();
+    }, { passive: false });
+  })();
+
   Reveal.initialize({
     width: 1280,
     height: 720,

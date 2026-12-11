@@ -14,6 +14,10 @@ Graduates of this course are not expected to type code fluently from memory. The
 - Design small-to-medium systems that are reliable, secure, observable, and able to scale.
 - Operate software across its whole life cycle: version control, CI/CD, deployment, monitoring, incident response.
 
+## About the author
+
+I am an AI researcher with 10+ years of industry experience across Meta and Amazon. My work spans recommendation systems, large language models, natural language processing, and algorithm design for hardware accelerators. I hold a Ph.D. in Statistics and an M.S. in Computer Sciences, both from the University of Wisconsin-Madison. [LinkedIn](https://www.linkedin.com/in/chandler-zuo/).
+
 ## Why a new course?
 
 Traditional CS curricula assume the bottleneck is *producing* code by hand. That assumption no longer holds. The bottleneck is now **knowing what to build, recognizing whether what was built is correct, and keeping it working in production.** This course refactors the core of a CS degree (intro programming, data structures and algorithms, computer systems, operating systems, networks, databases, software engineering, security, and system design) around that new bottleneck. See [PHILOSOPHY.md](PHILOSOPHY.md) for what we keep, what we compress, and what we skip.

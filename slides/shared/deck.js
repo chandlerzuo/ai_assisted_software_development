@@ -33,6 +33,21 @@
     document.body.append(f);
   }
 
+  // Language switch: decks come in pairs, index.html (English) and index.zh.html (Chinese).
+  (function () {
+    const m = location.pathname.match(/\/index(\.zh)?\.html$/) || (location.pathname.endsWith('/') ? [] : null);
+    const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
+    if (!m) return;
+    const a = document.createElement('a');
+    a.className = 'lang-switch';
+    a.textContent = isZh ? 'English' : '中文';
+    a.href = (isZh ? 'index.html' : 'index.zh.html') + location.hash;
+    a.style.cssText = 'position:fixed;top:10px;right:14px;z-index:30;font:600 13px/1 system-ui,sans-serif;color:#555;background:rgba(255,255,255,.85);border:1px solid #ccc;border-radius:6px;padding:5px 9px;text-decoration:none;opacity:.7';
+    a.onmouseenter = () => { a.style.opacity = 1; };
+    a.onmouseleave = () => { a.style.opacity = .7; };
+    document.body.append(a);
+  })();
+
   const vizKeys = {
     221: () => { const v = Viz.current(Reveal.getCurrentSlide()); if (v) { v.pause(); v.step(1); } }, // ]
     219: () => { const v = Viz.current(Reveal.getCurrentSlide()); if (v) { v.pause(); v.step(-1); } }, // [

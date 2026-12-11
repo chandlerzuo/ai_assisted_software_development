@@ -19,6 +19,12 @@
  */
 (function () {
   'use strict';
+  // Built-in UI strings; Chinese decks (<html lang="zh...">) get translated tooltips and labels.
+  const ZH_UI = {
+    'Play / pause  (\\)': '播放 / 暂停  (\\)', 'Reset': '重置', 'Previous step  ([)': '上一步  ([)', 'Next step  (])': '下一步  (])',
+    'Jump to end': '跳到结尾', 'Speed': '速度', 'New random input': '新的随机输入', 'Call stack': '调用栈', 'Output': '输出', 'Variables': '变量',
+  };
+  const tr = (s) => (document.documentElement.lang.toLowerCase().startsWith('zh') && ZH_UI[s]) || s;
 
   const Viz = {};
   const registry = [];
@@ -116,10 +122,10 @@
     }
 
     buildControls() {
-      const btn = (label, title, fn) => h('button', { type: 'button', class: 'viz-btn', title, text: label, onclick: (e) => { e.stopPropagation(); Viz.active = this; fn(); } });
+      const btn = (label, title, fn) => h('button', { type: 'button', class: 'viz-btn', title: tr(title), text: label, onclick: (e) => { e.stopPropagation(); Viz.active = this; fn(); } });
       this.playBtn = btn('▶', 'Play / pause  (\\)', () => this.toggle());
       this.counter = h('span', { class: 'viz-counter' });
-      const speed = h('select', { class: 'viz-speed', title: 'Speed', onchange: (e) => { this.speed = +e.target.value; this.applySpeed(); } });
+      const speed = h('select', { class: 'viz-speed', title: tr('Speed'), onchange: (e) => { this.speed = +e.target.value; this.applySpeed(); } });
       for (const v of [0.25, 0.5, 1, 2, 4, 8]) speed.append(h('option', { value: v, text: v + '×', ...(v === 1 ? { selected: 'selected' } : {}) }));
       this.extra = h('span', { class: 'viz-extra' });
       this.controlsEl = h('div', { class: 'viz-controls' },
@@ -448,7 +454,7 @@
     if (opts.inputs) {
       const sel = h('select', { class: 'viz-speed', onchange: (e) => { opts.input = e.target.value; opts.values = null; rebuild(); } });
       for (const [k, v] of Object.entries(INPUT_NAMES)) sel.append(h('option', { value: k, text: v, ...(k === opts.input ? { selected: 'selected' } : {}) }));
-      const shuffleBtn = h('button', { type: 'button', class: 'viz-btn', title: 'New random input', text: '🎲', onclick: () => { opts.seed++; opts.values = null; rebuild(); } });
+      const shuffleBtn = h('button', { type: 'button', class: 'viz-btn', title: tr('New random input'), text: '🎲', onclick: () => { opts.seed++; opts.values = null; rebuild(); } });
       st.extra.append(sel, shuffleBtn);
     }
     rebuild();
@@ -480,7 +486,7 @@
     if (opts.inputs) {
       const sel = h('select', { class: 'viz-speed', onchange: (e) => { opts.input = e.target.value; opts.values = null; rebuild(); } });
       for (const [k, v] of Object.entries(INPUT_NAMES)) sel.append(h('option', { value: k, text: v, ...(k === opts.input ? { selected: 'selected' } : {}) }));
-      st.extra.append(sel, h('button', { type: 'button', class: 'viz-btn', title: 'New random input', text: '🎲', onclick: () => { opts.seed++; opts.values = null; rebuild(); } }));
+      st.extra.append(sel, h('button', { type: 'button', class: 'viz-btn', title: tr('New random input'), text: '🎲', onclick: () => { opts.seed++; opts.values = null; rebuild(); } }));
     }
     rebuild();
     return st;
@@ -488,7 +494,7 @@
 
   // ---------------------------------------------------------------- code trace
   Viz.trace = function (el, o = {}) {
-    const opts = Object.assign({ lang: 'python', interval: 1100, outputLabel: 'Output', varsLabel: 'Variables' }, o);
+    const opts = Object.assign({ lang: 'python', interval: 1100, outputLabel: tr('Output'), varsLabel: tr('Variables') }, o);
     const lines = opts.code.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
     let lineEls = [], varsEl, outEl;
     const anyStack = (opts.frames || []).some((f) => f.stack);
@@ -504,7 +510,7 @@
         });
         const side = h('div', { class: 'trace-side' });
         varsEl = h('div', { class: 'trace-vars' });
-        side.append(h('div', { class: 'trace-head', text: anyStack ? 'Call stack' : opts.varsLabel }), varsEl);
+        side.append(h('div', { class: 'trace-head', text: anyStack ? tr('Call stack') : opts.varsLabel }), varsEl);
         if (anyOut) { outEl = h('pre', { class: 'trace-out' }); side.append(h('div', { class: 'trace-head', text: opts.outputLabel }), outEl); }
         stage.append(code, side);
       },

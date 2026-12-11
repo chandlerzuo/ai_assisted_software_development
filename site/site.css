@@ -50,7 +50,11 @@ h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor { visibil
   .sidebar { display: none; position: fixed; top: 56px; left: 0; width: 290px; background: #fff; z-index: 9; box-shadow: 4px 0 20px rgba(0,0,0,.08); }
   body.nav-open .sidebar { display: block; }
   .menu { display: inline-block; }
-  .top-links a:not(:last-child) { display: none; }
+  .top-links a:not(.lang-switch):not(:last-child) { display: none; }
   .content { padding: 20px 18px 50px; }
   .slides-btn { float: none; display: inline-block; margin: 0 0 14px; }
 }
+
+/* language switch (中文 / English) */
+.top-links a.lang-switch { border: 1px solid var(--line, #d0d7de); border-radius: 6px; padding: 3px 10px; }
+.top-links a.lang-switch:hover { background: #f3f4f6; }

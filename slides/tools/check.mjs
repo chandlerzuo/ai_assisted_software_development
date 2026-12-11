@@ -20,13 +20,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const slidesDir = path.resolve(here, '..');
 const args = process.argv.slice(2);
 let shots = null;
+let deckFile = 'index.html'; // --file index.zh.html checks the Chinese decks
 const names = [];
 for (let k = 0; k < args.length; k++) {
   if (args[k] === '--shots') shots = args[++k];
+  else if (args[k] === '--file') deckFile = args[++k];
   else names.push(args[k].replace(/\/$/, '').replace(/\/index\.html$/, '').split('/').pop());
 }
 const decks = (names.length ? names : fs.readdirSync(slidesDir).filter((d) => /^(\d\d|T\d)-/.test(d)).sort())
-  .map((d) => path.join(slidesDir, d, 'index.html'))
+  .map((d) => path.join(slidesDir, d, deckFile))
   .filter((p) => { if (!fs.existsSync(p)) { console.log(`missing: ${p}`); return false; } return true; });
 
 const chromeCandidates = [

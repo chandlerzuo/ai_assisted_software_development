@@ -14,7 +14,7 @@ Every lab in this course can be completed with **free, open-weight models** runn
 | uv | Python environments (separate, private sets of installed packages per project) and packages (downloadable bundles of reusable code) | [docs.astral.sh/uv](https://docs.astral.sh/uv/) |
 | Node.js LTS | Runs JavaScript/TypeScript programs outside a browser (Units 4–6); LTS = long-term-support release | [nodejs.org](https://nodejs.org) |
 | Docker or Podman | Containers: sealed bundles of a program plus everything it needs (Modules 10, 15, 20, 23, 24, P2, P3) | [docker.com](https://www.docker.com) or [podman.io](https://podman.io) |
-| VS Code (or similar) | Editor: a program for writing and reading code |
+| VS Code (or similar) | Editor: a program for writing and reading code | [code.visualstudio.com](https://code.visualstudio.com) |
 
 **Key terms.** A **command** is a line you type in the terminal and run with Enter; **`--version`** is a **flag** (an extra word that adjusts a command) that asks a tool to print its version. A **local** model runs on your own machine. **RAM** is the computer's short-term working memory; a **GPU** is a graphics chip that runs AI models much faster than a normal processor, and **VRAM** is its own memory. **Apple Silicon** Macs use *unified memory*, one pool shared by processor and GPU. **WSL2** is Windows' built-in way to run a real Linux terminal. [code.visualstudio.com](https://code.visualstudio.com) |
 

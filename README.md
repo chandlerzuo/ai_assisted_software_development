@@ -75,7 +75,7 @@ modules/NN-*/        one directory per module (lesson, labs, exercises)
 modules/TEMPLATE.md  the structure every module follows
 toolkit/T*-*/        toolkit modules: git, editor/debugger, command line, containers, team tools
 slides/              lecture decks (reveal.js + animation library); see slides/AUTHORING.md
-site/                static website generator; `site/publish.sh` builds and publishes to GitHub Pages
+site/                static website generator; a GitHub Actions workflow (`.github/workflows/pages.yml`) builds it from `main` and publishes it to GitHub Pages
 projects/            the three course projects with specs and rubrics
 resources/           checklists, prompt patterns, glossary, rubrics
 ```

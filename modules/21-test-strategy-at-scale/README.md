@@ -252,7 +252,7 @@ For P3, you'll write a one-page strategy that answers:
 ### Lab 21.3: Contract tests and the flaky-test clinic
 
 - **Goal:** Add a contract test between P2 and the payment provider, then find and fix flaky tests.
-- **Setup:** Your P2 repo and the fake payment provider. A provided set of flaky tests (ask your instructor, or generate them as described in step 3).
+- **Setup:** Your P2 repo and the fake payment provider. A provided set of flaky tests (ask your instructor, or generate them as described in step 4).
 - **Steps:**
   1. Write an OpenAPI spec (see §5) for the fake payment provider's API.
   2. Add tests that validate (a) the provider's responses against the spec and (b) P2's requests against the spec. Have the agent implement them.

@@ -1,6 +1,6 @@
-# Chinese translation guide
+# Translation guide (Chinese `zh`, Spanish `es`)
 
-The Chinese edition mirrors the English one. English stays the source of truth; when an English page changes, update its Chinese counterpart.
+Each translated edition mirrors the English one. The Chinese sections below apply to `zh`; the Spanish rules are in the last section. English stays the source of truth; when an English page changes, update its Chinese counterpart.
 
 ## File layout
 
@@ -112,3 +112,107 @@ Inclusive language: translate primary/replica as 主节点/副本 and leader/fol
 - Keep line breaks and element structure so animations and fragments (`class="fragment"`) behave the same. Keep text length reasonable: Chinese is shorter than English, so layout normally still fits; do not add content.
 - Do not edit `slides/shared/` or `slides/vendor/`.
 - Check: the deck must have the same number of `<section>` tags as the English one, and `cd slides/tools && node check.mjs <deck-dir-name> --file index.zh.html` must report OK (no JS errors, no overflow). Install is already done (`npm install` has been run); if it fails with a missing Chrome, skip it and report that.
+
+
+---
+
+# Spanish edition (`es`)
+
+Same file layout as Chinese with `es` instead of `zh`: Markdown goes to `es/<same relative path>`, decks to `slides/NN-name/index.es.html`, the catalog to `slides/index.es.html`. `<html lang="es">` in decks. Link targets are never changed (see the link rule above). Title lines: `# Módulo NN: …` for `# Module NN: …`, and `# Herramientas TN: …` for `# Toolkit TN: …`; the navigation strips these prefixes (`Módulo`, `Herramientas`).
+
+## Style
+
+- Neutral international Spanish for Latin American and Spanish students: no regionalisms, no voseo. Address the reader as **tú** (informal singular), matching the friendly tone of the English "you". Use "computadora" for computer.
+- Natural, idiomatic Spanish, not word-for-word English. Keep the same tone: concise, concrete, direct. Restructure sentences when needed, but keep the same content, headings, and order.
+- Use inverted question and exclamation marks (¿ ¡), accents, and ñ. Use Spanish quotation style « » or plain quotes consistently within a page. Decimal comma is not required: keep numbers as in the English source (do not alter numeric examples or code).
+- Headings: sentence case (only the first word and proper nouns capitalized), as is normal in Spanish.
+- Inclusive language: neutral phrasing where possible ("el estudiantado", "las personas que..."), but do not make the text awkward; never use "maestro/esclavo" (use primario/réplica, líder/seguidor), never "lista blanca/negra" (use lista de permitidos / lista de bloqueados).
+
+## Markdown pitfalls learned from the Chinese edition
+
+- Emphasis markers must stay valid CommonMark: do not put `**` or `*` directly against punctuation on the inside with a letter on the outside (e.g. `palabra**¿Qué?**` fails). Put a space outside the markers, or keep punctuation outside the bold: `**¿Qué puede salir mal?**` is fine only when preceded by a space or line start.
+- **In-page anchors:** a link like `[texto](#some-heading)` or `[x](../README.md#some-heading)` points at a heading's generated id, and ids are derived from the translated heading text (lowercase, spaces to hyphens, punctuation removed, accents kept). When a link target has a `#fragment`, rewrite the fragment to the slug of the **Spanish** heading it points to. Never leave the English fragment.
+- Keep tables with the same number of columns; keep code fences balanced.
+- Do not translate `data-*` attribute values or ids in decks; do translate the `data-footer` text (it is displayed).
+
+## Terminology (Spanish)
+
+On first use in a page write the Spanish term followed by the English term in parentheses when the English one is the common one in the industry (for example "solicitud de extracción (pull request)"), then use the Spanish term alone. For widely used English terms keep them in English (Git, API, JSON, HTTP, SQL, token, prompt, commit when used as a verb of the Git command) with a short gloss on first use.
+
+| English | Español |
+|---|---|
+| AI-assisted software development | desarrollo de software asistido por IA |
+| specification / spec | especificación |
+| prompt | prompt (instrucción al modelo) |
+| coding agent | agente de programación |
+| LLM / large language model | modelo de lenguaje grande (LLM) |
+| open-weight model | modelo de pesos abiertos |
+| context window | ventana de contexto |
+| hallucination | alucinación |
+| token | token |
+| test / unit test | prueba / prueba unitaria |
+| assertion | aserción |
+| coverage | cobertura |
+| mutation testing | pruebas de mutación |
+| regression | regresión |
+| bug | error (bug) |
+| debugger / breakpoint | depurador / punto de interrupción |
+| code review | revisión de código |
+| pull request | solicitud de extracción (pull request) |
+| repository | repositorio |
+| commit / branch / merge / rebase | commit / rama / fusión (merge) / rebase |
+| working tree / staging area | árbol de trabajo / área de preparación (staging) |
+| remote | remoto |
+| terminal / shell | terminal / shell |
+| compiler / interpreter | compilador / intérprete |
+| compile | compilar |
+| bytecode | bytecode |
+| kernel | kernel (núcleo) |
+| operating system | sistema operativo |
+| process / thread | proceso / hilo |
+| concurrency / parallelism | concurrencia / paralelismo |
+| race condition | condición de carrera |
+| deadlock | interbloqueo (deadlock) |
+| mutex / lock | mutex / candado |
+| file descriptor | descriptor de archivo |
+| system call | llamada al sistema |
+| memory / stack / heap | memoria / pila / montículo (heap) |
+| cache | caché |
+| data structure / algorithm | estructura de datos / algoritmo |
+| time complexity / Big-O | complejidad temporal / notación O grande |
+| hash table | tabla hash |
+| array / linked list | arreglo / lista enlazada |
+| tree / graph | árbol / grafo |
+| queue / stack (data structure) | cola / pila |
+| network / protocol / packet | red / protocolo / paquete |
+| client / server | cliente / servidor |
+| API / endpoint | API / endpoint (punto de acceso) |
+| database / transaction / index | base de datos / transacción / índice |
+| schema / migration | esquema / migración |
+| container / image | contenedor / imagen |
+| CI/CD / pipeline | integración y entrega continuas (CI/CD) / pipeline |
+| deploy / rollback / canary | desplegar / revertir (rollback) / despliegue canario |
+| observability / logs / metrics / traces | observabilidad / registros (logs) / métricas / trazas |
+| reliability / availability | fiabilidad / disponibilidad |
+| latency / throughput | latencia / rendimiento (throughput) |
+| SLO / SLA / SLI | SLO / SLA / SLI |
+| postmortem / blameless | análisis posincidente (postmortem) / sin culpas |
+| incident / on-call | incidente / guardia (on-call) |
+| refactoring | refactorización |
+| module / class / object / function | módulo / clase / objeto / función |
+| immutable | inmutable |
+| design document | documento de diseño |
+| trade-off | compromiso (trade-off) |
+| scalability | escalabilidad |
+| load balancer | balanceador de carga |
+| shard / replica | fragmento (shard) / réplica |
+| consistency / eventual consistency | consistencia / consistencia eventual |
+| idempotent | idempotente |
+| authentication / authorization | autenticación / autorización |
+| injection / XSS / CSRF | inyección / XSS / CSRF |
+| threat model | modelo de amenazas |
+| lab / exercise / project / capstone | laboratorio / ejercicio / proyecto / proyecto final (capstone) |
+
+## Quality bar
+
+Translate completely: no summarizing, omissions, or added content. After translating a file, re-read it against the English and check: nothing missing (compare heading, table-row, link, and code-fence counts), numbers and code unchanged, terminology consistent with the table, no leftover untranslated prose, no calques that read as translated English.

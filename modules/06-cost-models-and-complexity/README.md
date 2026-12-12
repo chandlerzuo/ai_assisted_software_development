@@ -71,7 +71,7 @@ Related notation you'll see:
 
 Engineers say "O(n)" when they usually mean Θ(n). That's fine in conversation. Just know the difference when someone is being precise.
 
-**Why drop constants?** Because the growth class dominates at scale. An O(n) algorithm costing 100n beats an O(n²) algorithm costing n² as soon as n > 100. Constants still matter in practice (see section 7), but they never rescue a bad growth class at large n.
+**Why drop constants?** Because the growth class dominates at scale. An O(n) algorithm costing 100n beats an O(n²) algorithm costing n² as soon as n > 100. Constants still matter in practice (see section 8), but they never rescue a bad growth class at large n.
 
 ### 3. The complexity ladder
 

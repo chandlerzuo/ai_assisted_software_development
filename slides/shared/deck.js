@@ -33,19 +33,27 @@
     document.body.append(f);
   }
 
-  // Language switch: decks come in pairs, index.html (English) and index.zh.html (Chinese).
+  // Language switch: decks come in sets, index.html (English), index.zh.html, index.es.html.
   (function () {
-    const m = location.pathname.match(/\/index(\.zh)?\.html$/) || (location.pathname.endsWith('/') ? [] : null);
-    const isZh = document.documentElement.lang.toLowerCase().startsWith('zh');
+    const m = location.pathname.match(/\/index(\.[a-z]{2})?\.html$/) || (location.pathname.endsWith('/') ? [] : null);
     if (!m) return;
-    const a = document.createElement('a');
-    a.className = 'lang-switch';
-    a.textContent = isZh ? 'English' : '中文';
-    a.href = (isZh ? 'index.html' : 'index.zh.html') + location.hash;
-    a.style.cssText = 'position:fixed;top:10px;right:14px;z-index:30;font:600 13px/1 system-ui,sans-serif;color:#555;background:rgba(255,255,255,.85);border:1px solid #ccc;border-radius:6px;padding:5px 9px;text-decoration:none;opacity:.7';
-    a.onmouseenter = () => { a.style.opacity = 1; };
-    a.onmouseleave = () => { a.style.opacity = .7; };
-    document.body.append(a);
+    const cur = (document.documentElement.lang || 'en').toLowerCase().slice(0, 2);
+    const langs = [['en', 'English', 'index.html'], ['zh', '中文', 'index.zh.html'], ['es', 'Español', 'index.es.html']];
+    const box = document.createElement('div');
+    box.className = 'lang-switch';
+    box.style.cssText = 'position:fixed;top:10px;right:14px;z-index:30;display:flex;gap:6px;opacity:.7';
+    box.onmouseenter = () => { box.style.opacity = 1; };
+    box.onmouseleave = () => { box.style.opacity = .7; };
+    for (const [code, name, file] of langs) {
+      if (code === cur) continue;
+      const a = document.createElement('a');
+      a.textContent = name;
+      a.href = file + location.hash;
+      a.hreflang = code === 'zh' ? 'zh-CN' : code;
+      a.style.cssText = 'font:600 13px/1 system-ui,sans-serif;color:#555;background:rgba(255,255,255,.85);border:1px solid #ccc;border-radius:6px;padding:5px 9px;text-decoration:none';
+      box.append(a);
+    }
+    document.body.append(box);
   })();
 
   const vizKeys = {

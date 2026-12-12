@@ -28,7 +28,7 @@ A catalog of failure modes specific to this topic that AI coding tools commonly 
 
 ## Labs (open-source LLM)
 
-Two or three hands-on labs that work with a local open-weight model (see [setup](../../setup/)). Each lab has:
+Two or three hands-on labs that work with a local open-weight model (see [setup](../setup/)). Each lab has:
 
 - **Goal**
 - **Setup:** model size suggested, tools used

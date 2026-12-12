@@ -1,6 +1,6 @@
 # AI-Assisted Software Development
 
-**Language:** English · [中文](zh/README.md)
+**Language:** English · [中文](zh/README.md) · [Español](es/README.md)
 
 A two-semester course that takes students with **no programming experience** (but solid high-school math) to the level of an **entry-level software engineer at a big tech company**. Students learn to work the way software is increasingly built: **AI systems write most of the code, and humans supply the specification, judgment, review, and verification.**
 

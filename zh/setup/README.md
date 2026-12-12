@@ -16,7 +16,7 @@
 | Docker 或 Podman | 容器:把程序及其所需的一切封装在一起的包(模块 10、15、20、23、24、P2、P3) | [docker.com](https://www.docker.com) 或 [podman.io](https://podman.io) |
 | VS Code(或类似工具) | 编辑器:用于编写和阅读代码的程序 | [code.visualstudio.com](https://code.visualstudio.com) |
 
-**关键术语。** 一条**命令**是你在终端中输入并按回车键运行的一行文字;**`--version`** 是一个**标志**(用来调整命令行为的额外参数),它要求工具打印出自己的版本。**本地**模型运行在你自己的机器上。**RAM** 是计算机的短期工作内存;**GPU** 是图形芯片,运行 AI 模型的速度比普通处理器快得多,而 **VRAM** 是它自己的内存。**Apple Silicon** Mac 使用*统一内存*,即处理器和 GPU 共享同一块内存。**WSL2** 是 Windows 内置的、用来运行真正 Linux 终端的方式。[code.visualstudio.com](https://code.visualstudio.com) |
+**关键术语。** 一条**命令**是你在终端中输入并按回车键运行的一行文字;**`--version`** 是一个**标志**(用来调整命令行为的额外参数),它要求工具打印出自己的版本。**本地**模型运行在你自己的机器上。**RAM** 是计算机的短期工作内存;**GPU** 是图形芯片,运行 AI 模型的速度比普通处理器快得多,而 **VRAM** 是它自己的内存。**Apple Silicon** Mac 使用*统一内存*,即处理器和 GPU 共享同一块内存。**WSL2** 是 Windows 内置的、用来运行真正 Linux 终端的方式。
 
 ## 2. 本地模型运行时
 

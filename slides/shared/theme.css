@@ -158,3 +158,13 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal *, .viz * { transition: none !important; animation: none !important; }
 }
+
+/* Translated callout labels (the English defaults are set above). */
+html:lang(zh) .reveal .callout.ai::before { content: "🤖 AI 容易在哪里出错"; }
+html:lang(zh) .reveal .callout.review::before { content: "🔍 评审检查清单"; }
+html:lang(zh) .reveal .callout.lab::before { content: "🧪 实验"; }
+html:lang(zh) .reveal .callout.q::before { content: "❓ 检查你的理解"; }
+html:lang(es) .reveal .callout.ai::before { content: "🤖 Cómo se equivoca la IA"; }
+html:lang(es) .reveal .callout.review::before { content: "🔍 Lista de revisión"; }
+html:lang(es) .reveal .callout.lab::before { content: "🧪 Laboratorio"; }
+html:lang(es) .reveal .callout.q::before { content: "❓ Comprueba lo que entendiste"; }

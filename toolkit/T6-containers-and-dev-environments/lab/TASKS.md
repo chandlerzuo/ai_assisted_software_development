@@ -1,6 +1,6 @@
 # T6 Lab: Containerize the tix stack
 
-**Terms you will meet:** a *container* is an isolated running process created from an *image* (a read-only snapshot of an app plus its files); a *Dockerfile* is the text recipe for building an image; *Docker Compose* starts several containers together from `compose.yaml`; *Postgres* is a database and *Redis* a fast in-memory cache; an *environment variable* is a named setting passed to a program when it starts; *stdlib* means Python's built-in library, with nothing extra installed. See the [README](README.md) key terms if any are unclear.
+**Terms you will meet:** a *container* is an isolated running process created from an *image* (a read-only snapshot of an app plus its files); a *Dockerfile* is the text recipe for building an image; *Docker Compose* starts several containers together from `compose.yaml`; *Postgres* is a database and *Redis* a fast in-memory cache; an *environment variable* is a named setting passed to a program when it starts; *stdlib* means Python's built-in library, with nothing extra installed. See the [README](../README.md) key terms if any are unclear.
 
 You get a small working web app (`app/app.py`, Python standard library only) and a broken container setup around it. Your job is to make the image small, safe, and reproducible, and to make the three-service stack start reliably.
 

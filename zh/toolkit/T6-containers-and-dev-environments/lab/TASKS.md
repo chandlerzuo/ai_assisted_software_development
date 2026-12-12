@@ -1,6 +1,6 @@
 # T6 实验:把 tix 栈容器化
 
-**你会遇到的术语:** *容器(container)* 是由*镜像(image)*(应用及其文件的只读快照)创建的隔离运行进程;*Dockerfile* 是构建镜像的文本配方;*Docker Compose* 根据 `compose.yaml` 同时启动多个容器;*Postgres* 是一种数据库,*Redis* 是一种高速内存缓存;*环境变量(environment variable)* 是程序启动时传给它的命名设置;*stdlib* 指 Python 内置的标准库,不需要额外安装任何东西。如有不清楚的,请参阅 [README](README.md) 中的关键术语。
+**你会遇到的术语:** *容器(container)* 是由*镜像(image)*(应用及其文件的只读快照)创建的隔离运行进程;*Dockerfile* 是构建镜像的文本配方;*Docker Compose* 根据 `compose.yaml` 同时启动多个容器;*Postgres* 是一种数据库,*Redis* 是一种高速内存缓存;*环境变量(environment variable)* 是程序启动时传给它的命名设置;*stdlib* 指 Python 内置的标准库,不需要额外安装任何东西。如有不清楚的,请参阅 [README](../README.md) 中的关键术语。
 
 你会得到一个能正常运行的小型 Web 应用(`app/app.py`,只用 Python 标准库),以及围绕它的一套有问题的容器配置。你的任务是让镜像小巧、安全、可复现,并让这个三服务栈可靠地启动。
 

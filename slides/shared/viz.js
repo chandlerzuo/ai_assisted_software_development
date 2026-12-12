@@ -20,11 +20,91 @@
 (function () {
   'use strict';
   // Built-in UI strings; Chinese decks (<html lang="zh...">) get translated tooltips and labels.
-  const ZH_UI = {
-    'Play / pause  (\\)': '播放 / 暂停  (\\)', 'Reset': '重置', 'Previous step  ([)': '上一步  ([)', 'Next step  (])': '下一步  (])',
-    'Jump to end': '跳到结尾', 'Speed': '速度', 'New random input': '新的随机输入', 'Call stack': '调用栈', 'Output': '输出', 'Variables': '变量',
+  const UI_STRINGS = {
+    zh: { 'Play / pause  (\\)': '播放 / 暂停  (\\)', 'Reset': '重置', 'Previous step  ([)': '上一步  ([)', 'Next step  (])': '下一步  (])',
+      'Jump to end': '跳到结尾', 'Speed': '速度', 'New random input': '新的随机输入', 'Call stack': '调用栈', 'Output': '输出', 'Variables': '变量',
+      'Bubble sort': '冒泡排序', 'Insertion sort': '插入排序', 'Selection sort': '选择排序', 'Merge sort': '归并排序',
+      'Quicksort (last-element pivot)': '快速排序(取末尾元素为基准)', 'Quicksort (random pivot)': '快速排序(随机基准)', 'Heapsort': '堆排序',
+      'Linear search': '线性查找', 'Binary search': '二分查找',
+      'Random': '随机', 'Sorted': '已排序', 'Reversed': '逆序', 'Nearly sorted': '接近有序', 'Few unique values': '少量不同取值',
+      'comparisons': '比较', 'swaps': '交换', 'writes': '写入', 'done ✓': '完成 ✓',
+      'Queue': '队列', 'Stack (call stack)': '栈(调用栈)', 'empty': '空', 'node': '节点', 'dist': '距离' },
+    es: { 'Play / pause  (\\)': 'Reproducir / pausar  (\\)', 'Reset': 'Reiniciar', 'Previous step  ([)': 'Paso anterior  ([)', 'Next step  (])': 'Paso siguiente  (])',
+      'Jump to end': 'Ir al final', 'Speed': 'Velocidad', 'New random input': 'Nueva entrada aleatoria', 'Call stack': 'Pila de llamadas', 'Output': 'Salida', 'Variables': 'Variables',
+      'Bubble sort': 'Ordenamiento burbuja', 'Insertion sort': 'Ordenamiento por inserción', 'Selection sort': 'Ordenamiento por selección', 'Merge sort': 'Ordenamiento por mezcla',
+      'Quicksort (last-element pivot)': 'Quicksort (pivote: último)', 'Quicksort (random pivot)': 'Quicksort (pivote aleatorio)', 'Heapsort': 'Heapsort',
+      'Linear search': 'Búsqueda lineal', 'Binary search': 'Búsqueda binaria',
+      'Random': 'Aleatoria', 'Sorted': 'Ordenada', 'Reversed': 'Invertida', 'Nearly sorted': 'Casi ordenada', 'Few unique values': 'Pocos valores distintos',
+      'comparisons': 'compar.', 'swaps': 'interc.', 'writes': 'escrit.', 'done ✓': 'listo ✓',
+      'Queue': 'Cola', 'Stack (call stack)': 'Pila (pila de llamadas)', 'empty': 'vacía', 'node': 'nodo', 'dist': 'dist.' },
   };
-  const tr = (s) => (document.documentElement.lang.toLowerCase().startsWith('zh') && ZH_UI[s]) || s;
+  // Templates with interpolated values: per-language functions keyed by id, so word order can differ.
+  // tt(key, vars, en) returns en (the English text, computed by the caller) unless a translation exists.
+  const TEMPLATES = {
+    zh: {
+      randPivot: () => '随机选一个基准,并移到末尾',
+      partition: (v) => `围绕基准 ${v.p} 划分 [${v.lo}..${v.hi}]`,
+      pivotFinal: (v) => `基准 ${v.p} 已就位,最终位置为 ${v.i}`,
+      merge: (v) => `合并 [${v.a}..${v.b}] 与 [${v.c}..${v.d}]`,
+      noSwapPass: () => '整整一趟都没有交换:已经有序,提前结束',
+      insertElem: (v) => `把第 ${v.i} 个元素插入已排序的前缀`,
+      findMin: (v) => `找出 [${v.i}..${v.n}] 中的最小值`,
+      heapPhase1: () => '第 1 阶段:建立最大堆',
+      moveMax: () => '把最大值(堆顶)移到末尾',
+      foundAt: (v) => `在索引 ${v.i} 处找到 ${v.t},共检查 ${v.k} 次`,
+      notFound: (v) => `检查 ${v.k} 次后未找到 ${v.t}`,
+      binaryStep: (v) => `lo=${v.lo}, hi=${v.hi}, mid=${v.mid}: a[mid]=${v.m} 与目标 ${v.t} 比较`,
+      bfsStart: (v) => `从 <b>${v.s}</b> 开始的广度优先搜索:按距离由近到远一圈圈地探索`,
+      bfsDequeue: (v) => `出队 <b>${v.u}</b>;查看它的邻居`,
+      bfsEnqueue: (v) => `:入队 ${v.list}`,
+      bfsDone1: (v) => `${v.u} 处理完毕`,
+      bfsEnd: () => '完成。每个可达节点都标注了到起点的距离(边数)',
+      dfsStart: (v) => `从 <b>${v.s}</b> 开始的深度优先搜索:尽可能深入,然后回溯`,
+      dfsVisit: (v) => `访问 <b>${v.u}</b>`,
+      dfsDeeper: (v) => `从 ${v.u} 深入到未访问的 ${v.to}`,
+      dfsBack: (v) => `回到 ${v.u}`,
+      dfsBacktrack: (v) => `${v.u} 没有未访问的邻居:回溯`,
+      dfsEnd: () => '完成。高亮的边构成 DFS 树',
+      djStart: (v) => `从 <b>${v.s}</b> 出发的 Dijkstra 算法:除起点(0)外,所有距离初始为 ∞`,
+      djPick: (v) => `选出距离最小且未确定的节点:<b>${v.u}</b>(${v.d})。它的距离现在已最终确定。`,
+      djUpdate: (v) => `松弛 ${v.u}→${v.to}:${v.du} + ${v.w} = ${v.nd} < ${v.old},所以更新`,
+      djKeep: (v) => `松弛 ${v.u}→${v.to}:${v.du} + ${v.w} = ${v.nd} ≥ ${v.dt},所以不变`,
+      djEnd: () => '完成。每个标签就是从起点出发的最短路径长度',
+    },
+    es: {
+      randPivot: () => 'El pivote aleatorio se mueve al final',
+      partition: (v) => `Particiona [${v.lo}..${v.hi}] alrededor del pivote ${v.p}`,
+      pivotFinal: (v) => `El pivote ${v.p} ya está en su posición final, ${v.i}`,
+      merge: (v) => `Mezcla [${v.a}..${v.b}] con [${v.c}..${v.d}]`,
+      noSwapPass: () => 'Una pasada completa sin intercambios: ya está ordenado, se detiene antes',
+      insertElem: (v) => `Inserta el elemento ${v.i} en el prefijo ordenado`,
+      findMin: (v) => `Busca el mínimo de [${v.i}..${v.n}]`,
+      heapPhase1: () => 'Fase 1: construye un max-heap (montículo máximo)',
+      moveMax: () => 'Mueve el máximo (la raíz) al final',
+      foundAt: (v) => `Se encontró ${v.t} en el índice ${v.i} tras ${v.k} comprobaciones`,
+      notFound: (v) => `No se encontró ${v.t} tras ${v.k} comprobaciones`,
+      binaryStep: (v) => `lo=${v.lo}, hi=${v.hi}, mid=${v.mid}: a[mid]=${v.m} frente al objetivo ${v.t}`,
+      bfsStart: (v) => `Búsqueda en anchura desde <b>${v.s}</b>: explora en anillos de distancia creciente`,
+      bfsDequeue: (v) => `Desencola <b>${v.u}</b>; mira a sus vecinos`,
+      bfsEnqueue: (v) => `: encola ${v.list}`,
+      bfsDone1: (v) => `${v.u} está terminado`,
+      bfsEnd: () => 'Listo. Cada nodo alcanzable queda etiquetado con su distancia (número de aristas) desde el inicio',
+      dfsStart: (v) => `Búsqueda en profundidad desde <b>${v.s}</b>: baja lo más hondo posible y luego retrocede`,
+      dfsVisit: (v) => `Visita <b>${v.u}</b>`,
+      dfsDeeper: (v) => `Desde ${v.u}, baja al nodo no visitado ${v.to}`,
+      dfsBack: (v) => `De vuelta en ${v.u}`,
+      dfsBacktrack: (v) => `${v.u} no tiene vecinos sin visitar: retrocede`,
+      dfsEnd: () => 'Listo. Las aristas resaltadas forman el árbol de la DFS',
+      djStart: (v) => `Dijkstra desde <b>${v.s}</b>: todas las distancias empiezan en ∞ salvo la del inicio (0)`,
+      djPick: (v) => `Elige el nodo sin terminar con la menor distancia: <b>${v.u}</b> (${v.d}). Su distancia ya es definitiva.`,
+      djUpdate: (v) => `Relaja ${v.u}→${v.to}: ${v.du} + ${v.w} = ${v.nd} < ${v.old}, así que se actualiza`,
+      djKeep: (v) => `Relaja ${v.u}→${v.to}: ${v.du} + ${v.w} = ${v.nd} ≥ ${v.dt}, así que no cambia`,
+      djEnd: () => 'Listo. Cada etiqueta es la longitud del camino más corto desde el inicio',
+    },
+  };
+  const langKey = () => document.documentElement.lang.toLowerCase().slice(0, 2);
+  const tt = (key, vars, en) => { const t = TEMPLATES[langKey()]; return t && t[key] ? t[key](vars || {}) : en; };
+  const tr = (s) => { const t = UI_STRINGS[document.documentElement.lang.toLowerCase().slice(0, 2)]; return (t && t[s]) || s; };
 
   const Viz = {};
   const registry = [];
@@ -219,9 +299,9 @@
     if (lo === hi) { yield { sorted: [lo] }; return; }
     if (ctx.randomPivot) {
       const r = lo + Math.floor(ctx.rand() * (hi - lo + 1));
-      if (r !== hi) { swap(a, r, hi); yield { swap: [r, hi], range: [lo, hi + 1], note: 'Random pivot moved to the end' }; }
+      if (r !== hi) { swap(a, r, hi); yield { swap: [r, hi], range: [lo, hi + 1], note: tt('randPivot', {}, 'Random pivot moved to the end') }; }
     }
-    yield { range: [lo, hi + 1], pivot: hi, note: `Partition [${lo}..${hi}] around pivot ${a[hi]}` };
+    yield { range: [lo, hi + 1], pivot: hi, note: tt('partition', { lo, hi, p: a[hi] }, `Partition [${lo}..${hi}] around pivot ${a[hi]}`) };
     const p = a[hi];
     let i = lo;
     for (let j = lo; j < hi; j++) {
@@ -232,7 +312,7 @@
       }
     }
     if (i !== hi) { swap(a, i, hi); yield { swap: [i, hi], pivot: i }; }
-    yield { sorted: [i], pivot: null, note: `Pivot ${p} is now in its final position ${i}` };
+    yield { sorted: [i], pivot: null, note: tt('pivotFinal', { p, i }, `Pivot ${p} is now in its final position ${i}`) };
     yield* qsLomuto(a, lo, i - 1, ctx);
     yield* qsLomuto(a, i + 1, hi, ctx);
   }
@@ -241,7 +321,7 @@
     const mid = (lo + hi) >> 1;
     yield* msMove(a, lo, mid);
     yield* msMove(a, mid, hi);
-    yield { range: [lo, hi], note: `Merge [${lo}..${mid - 1}] with [${mid}..${hi - 1}]` };
+    yield { range: [lo, hi], note: tt('merge', { a: lo, b: mid - 1, c: mid, d: hi - 1 }, `Merge [${lo}..${mid - 1}] with [${mid}..${hi - 1}]`) };
     let i = lo, j = mid;
     while (i < j && j < hi) {
       yield { cmp: [i, j] };
@@ -274,14 +354,14 @@
           if (a[j] > a[j + 1]) { swap(a, j, j + 1); swapped = true; yield { swap: [j, j + 1] }; }
         }
         yield { sorted: [n - 1 - i] };
-        if (!swapped) { yield { sorted: range(0, n - 1 - i), note: 'A full pass with no swaps: already sorted, stop early' }; return; }
+        if (!swapped) { yield { sorted: range(0, n - 1 - i), note: tt('noSwapPass', {}, 'A full pass with no swaps: already sorted, stop early') }; return; }
       }
       yield { sorted: [0] };
     },
     *insertion(a) {
       const n = a.length;
       for (let i = 1; i < n; i++) {
-        yield { range: [0, i + 1], note: `Insert element ${i} into the sorted prefix` };
+        yield { range: [0, i + 1], note: tt('insertElem', { i }, `Insert element ${i} into the sorted prefix`) };
         let j = i;
         while (j > 0) {
           yield { cmp: [j - 1, j] };
@@ -294,7 +374,7 @@
       const n = a.length;
       for (let i = 0; i < n - 1; i++) {
         let m = i;
-        yield { pivot: m, note: `Find the minimum of [${i}..${n - 1}]` };
+        yield { pivot: m, note: tt('findMin', { i, n: n - 1 }, `Find the minimum of [${i}..${n - 1}]`) };
         for (let j = i + 1; j < n; j++) {
           yield { cmp: [m, j], pivot: m };
           if (a[j] < a[m]) { m = j; yield { pivot: m }; }
@@ -309,11 +389,11 @@
     *quickRandom(a, ctx) { yield* qsLomuto(a, 0, a.length - 1, Object.assign({}, ctx, { randomPivot: true })); yield { range: null, pivot: null }; },
     *heap(a) {
       const n = a.length;
-      yield { note: 'Phase 1: build a max-heap' };
+      yield { note: tt('heapPhase1', {}, 'Phase 1: build a max-heap') };
       for (let start = (n >> 1) - 1; start >= 0; start--) yield* siftDown(a, start, n);
       for (let end = n - 1; end > 0; end--) {
         swap(a, 0, end);
-        yield { swap: [0, end], note: 'Move the max (root) to the end' };
+        yield { swap: [0, end], note: tt('moveMax', {}, 'Move the max (root) to the end') };
         yield { sorted: [end] };
         yield { range: [0, end] };
         yield* siftDown(a, 0, end);
@@ -323,25 +403,25 @@
     *linear(a, ctx) {
       for (let i = 0; i < a.length; i++) {
         yield { pivot: i, note: `a[${i}] = ${a[i]} ${a[i] === ctx.target ? '=' : '≠'} ${ctx.target}` };
-        if (a[i] === ctx.target) { yield { found: i, pivot: null, note: `Found ${ctx.target} at index ${i} after ${i + 1} checks` }; return; }
+        if (a[i] === ctx.target) { yield { found: i, pivot: null, note: tt('foundAt', { t: ctx.target, i, k: i + 1 }, `Found ${ctx.target} at index ${i} after ${i + 1} checks`) }; return; }
       }
-      yield { pivot: null, note: `${ctx.target} not found after ${a.length} checks` };
+      yield { pivot: null, note: tt('notFound', { t: ctx.target, k: a.length }, `${ctx.target} not found after ${a.length} checks`) };
     },
     *binary(a, ctx) {
       let lo = 0, hi = a.length - 1, k = 0;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1; k++;
-        yield { range: [lo, hi + 1], pivot: mid, note: `lo=${lo}, hi=${hi}, mid=${mid}: a[mid]=${a[mid]} vs target ${ctx.target}` };
-        if (a[mid] === ctx.target) { yield { found: mid, pivot: null, note: `Found ${ctx.target} at index ${mid} after ${k} checks` }; return; }
+        yield { range: [lo, hi + 1], pivot: mid, note: tt('binaryStep', { lo, hi, mid, m: a[mid], t: ctx.target }, `lo=${lo}, hi=${hi}, mid=${mid}: a[mid]=${a[mid]} vs target ${ctx.target}`) };
+        if (a[mid] === ctx.target) { yield { found: mid, pivot: null, note: tt('foundAt', { t: ctx.target, i: mid, k }, `Found ${ctx.target} at index ${mid} after ${k} checks`) }; return; }
         if (a[mid] < ctx.target) lo = mid + 1; else hi = mid - 1;
       }
-      yield { range: null, pivot: null, note: `${ctx.target} not found after ${k} checks` };
+      yield { range: null, pivot: null, note: tt('notFound', { t: ctx.target, k }, `${ctx.target} not found after ${k} checks`) };
     },
   };
   Viz.algorithmNames = {
-    bubble: 'Bubble sort', insertion: 'Insertion sort', selection: 'Selection sort', merge: 'Merge sort',
-    quick: 'Quicksort (last-element pivot)', quickRandom: 'Quicksort (random pivot)', heap: 'Heapsort',
-    linear: 'Linear search', binary: 'Binary search',
+    bubble: tr('Bubble sort'), insertion: tr('Insertion sort'), selection: tr('Selection sort'), merge: tr('Merge sort'),
+    quick: tr('Quicksort (last-element pivot)'), quickRandom: tr('Quicksort (random pivot)'), heap: tr('Heapsort'),
+    linear: tr('Linear search'), binary: tr('Binary search'),
   };
 
   function makeInput(kind, n, seed) {
@@ -357,7 +437,7 @@
     }
   }
   Viz.makeInput = makeInput;
-  const INPUT_NAMES = { random: 'Random', sorted: 'Sorted', reversed: 'Reversed', nearly: 'Nearly sorted', few: 'Few unique values' };
+  const INPUT_NAMES = { random: tr('Random'), sorted: tr('Sorted'), reversed: tr('Reversed'), nearly: tr('Nearly sorted'), few: tr('Few unique values') };
 
   function runAlgorithm(values, algorithm, ctx, maxFrames = 6000) {
     const gen = typeof algorithm === 'function' ? algorithm : Viz.algorithms[algorithm];
@@ -421,8 +501,8 @@
           if (f.found === p) cls += ' found';
           b.className = cls;
         });
-        stats.innerHTML = `<span>comparisons <b>${f.counts.cmp}</b></span><span>swaps <b>${f.counts.swap}</b></span><span>writes <b>${f.counts.write}</b></span>` +
-          (finished ? '<span class="bars-done">done ✓</span>' : '');
+        stats.innerHTML = `<span>${tr('comparisons')} <b>${f.counts.cmp}</b></span><span>${tr('swaps')} <b>${f.counts.swap}</b></span><span>${tr('writes')} <b>${f.counts.write}</b></span>` +
+          (finished ? `<span class="bars-done">${tr('done ✓')}</span>` : '');
       },
     };
   }
@@ -719,41 +799,41 @@
   Viz.graphAlgo = {
     bfs(g, start) {
       const adj = adjacency(g.nodes, g.edges, g.directed);
-      const frames = [{ caption: `Breadth-first search from <b>${start}</b>: explore in rings of increasing distance`, side: sideList('Queue', [start]) , nodes: { [start]: { cls: 'frontier', badge: 'd=0' } } }];
+      const frames = [{ caption: tt('bfsStart', { s: start }, `Breadth-first search from <b>${start}</b>: explore in rings of increasing distance`), side: sideList(tr('Queue'), [start]) , nodes: { [start]: { cls: 'frontier', badge: 'd=0' } } }];
       const dist = { [start]: 0 }, q = [start];
       while (q.length) {
         const u = q.shift();
-        const nf = { nodes: { [u]: { cls: 'current' } }, edges: {}, caption: `Dequeue <b>${u}</b>; look at its neighbours` };
+        const nf = { nodes: { [u]: { cls: 'current' } }, edges: {}, caption: tt('bfsDequeue', { u }, `Dequeue <b>${u}</b>; look at its neighbours`) };
         const added = [];
         for (const { to, key } of adj[u]) {
           if (dist[to] == null) { dist[to] = dist[u] + 1; q.push(to); added.push(to); nf.nodes[to] = { cls: 'frontier', badge: 'd=' + dist[to] }; nf.edges[key] = 'tree'; }
         }
-        if (added.length) nf.caption += `: enqueue ${added.join(', ')}`;
-        nf.side = sideList('Queue', q);
+        if (added.length) nf.caption += tt('bfsEnqueue', { list: added.join(', ') }, `: enqueue ${added.join(', ')}`);
+        nf.side = sideList(tr('Queue'), q);
         frames.push(nf);
-        frames.push({ nodes: { [u]: { cls: 'visited' } }, side: sideList('Queue', q), caption: `${u} is done` });
+        frames.push({ nodes: { [u]: { cls: 'visited' } }, side: sideList(tr('Queue'), q), caption: tt('bfsDone1', { u }, `${u} is done`) });
       }
-      frames.push({ caption: 'Done. Every reachable node is labelled with its distance (number of edges) from the start', side: sideList('Queue', []) });
+      frames.push({ caption: tt('bfsEnd', {}, 'Done. Every reachable node is labelled with its distance (number of edges) from the start'), side: sideList(tr('Queue'), []) });
       return frames;
     },
     dfs(g, start) {
       const adj = adjacency(g.nodes, g.edges, g.directed);
-      const frames = [{ caption: `Depth-first search from <b>${start}</b>: go as deep as possible, then backtrack`, side: sideList('Stack (call stack)', []) }];
+      const frames = [{ caption: tt('dfsStart', { s: start }, `Depth-first search from <b>${start}</b>: go as deep as possible, then backtrack`), side: sideList(tr('Stack (call stack)'), []) }];
       const seen = new Set(), stack = [];
       let order = 0;
       const visit = (u, viaKey) => {
         seen.add(u); stack.push(u);
-        const f = { nodes: { [u]: { cls: 'current', badge: '#' + (++order) } }, edges: {}, caption: `Visit <b>${u}</b>`, side: sideList('Stack (call stack)', stack.slice().reverse()) };
+        const f = { nodes: { [u]: { cls: 'current', badge: '#' + (++order) } }, edges: {}, caption: tt('dfsVisit', { u }, `Visit <b>${u}</b>`), side: sideList(tr('Stack (call stack)'), stack.slice().reverse()) };
         if (viaKey) f.edges[viaKey] = 'tree';
         frames.push(f);
         for (const { to, key } of adj[u]) {
-          if (!seen.has(to)) { frames.push({ nodes: { [u]: { cls: 'frontier' } }, caption: `From ${u}, go deeper to unvisited ${to}`, side: sideList('Stack (call stack)', stack.slice().reverse()) }); visit(to, key); frames.push({ nodes: { [u]: { cls: 'current' } }, caption: `Back at ${u}`, side: sideList('Stack (call stack)', stack.slice().reverse()) }); }
+          if (!seen.has(to)) { frames.push({ nodes: { [u]: { cls: 'frontier' } }, caption: tt('dfsDeeper', { u, to }, `From ${u}, go deeper to unvisited ${to}`), side: sideList(tr('Stack (call stack)'), stack.slice().reverse()) }); visit(to, key); frames.push({ nodes: { [u]: { cls: 'current' } }, caption: tt('dfsBack', { u }, `Back at ${u}`), side: sideList(tr('Stack (call stack)'), stack.slice().reverse()) }); }
         }
         stack.pop();
-        frames.push({ nodes: { [u]: { cls: 'visited' } }, caption: `${u} has no unvisited neighbours: backtrack`, side: sideList('Stack (call stack)', stack.slice().reverse()) });
+        frames.push({ nodes: { [u]: { cls: 'visited' } }, caption: tt('dfsBacktrack', { u }, `${u} has no unvisited neighbours: backtrack`), side: sideList(tr('Stack (call stack)'), stack.slice().reverse()) });
       };
       visit(start, null);
-      frames.push({ caption: 'Done. Highlighted edges form the DFS tree' });
+      frames.push({ caption: tt('dfsEnd', {}, 'Done. Highlighted edges form the DFS tree') });
       return frames;
     },
     dijkstra(g, start) {
@@ -764,13 +844,13 @@
       const lbl = (id) => (dist[id] === Infinity ? '∞' : String(dist[id]));
       const all = {};
       g.nodes.forEach((n) => { all[n.id] = { sub: lbl(n.id) }; });
-      const table = () => sideTable(['node', 'dist'], g.nodes.map((n) => [n.id + (done.has(n.id) ? ' ✓' : ''), lbl(n.id)]));
-      const frames = [{ nodes: all, caption: `Dijkstra from <b>${start}</b>: every distance starts at ∞ except the start (0)`, side: table() }];
+      const table = () => sideTable([tr('node'), tr('dist')], g.nodes.map((n) => [n.id + (done.has(n.id) ? ' ✓' : ''), lbl(n.id)]));
+      const frames = [{ nodes: all, caption: tt('djStart', { s: start }, `Dijkstra from <b>${start}</b>: every distance starts at ∞ except the start (0)`), side: table() }];
       while (done.size < g.nodes.length) {
         let u = null;
         for (const n of g.nodes) if (!done.has(n.id) && (u == null || dist[n.id] < dist[u])) u = n.id;
         if (u == null || dist[u] === Infinity) break;
-        frames.push({ nodes: { [u]: { cls: 'current' } }, caption: `Pick the unfinished node with the smallest distance: <b>${u}</b> (${lbl(u)}). Its distance is now final.`, side: table() });
+        frames.push({ nodes: { [u]: { cls: 'current' } }, caption: tt('djPick', { u, d: lbl(u) }, `Pick the unfinished node with the smallest distance: <b>${u}</b> (${lbl(u)}). Its distance is now final.`), side: table() });
         done.add(u);
         for (const { to, w, key } of adj[u]) {
           if (done.has(to)) continue;
@@ -778,21 +858,21 @@
           if (nd < dist[to]) {
             const old = lbl(to);
             dist[to] = nd;
-            frames.push({ nodes: { [to]: { cls: 'frontier', sub: lbl(to) } }, edges: { [key]: 'active' }, caption: `Relax ${u}→${to}: ${lbl(u)} + ${w} = ${nd} < ${old}, so update`, side: table() });
+            frames.push({ nodes: { [to]: { cls: 'frontier', sub: lbl(to) } }, edges: { [key]: 'active' }, caption: tt('djUpdate', { u, to, du: lbl(u), w, nd, old }, `Relax ${u}→${to}: ${lbl(u)} + ${w} = ${nd} < ${old}, so update`), side: table() });
             frames.push({ edges: { [key]: '' } });
           } else {
-            frames.push({ edges: { [key]: 'active' }, caption: `Relax ${u}→${to}: ${lbl(u)} + ${w} = ${nd} ≥ ${lbl(to)}, so no change`, side: table() });
+            frames.push({ edges: { [key]: 'active' }, caption: tt('djKeep', { u, to, du: lbl(u), w, nd, dt: lbl(to) }, `Relax ${u}→${to}: ${lbl(u)} + ${w} = ${nd} ≥ ${lbl(to)}, so no change`), side: table() });
             frames.push({ edges: { [key]: '' } });
           }
         }
         frames.push({ nodes: { [u]: { cls: 'visited' } }, side: table() });
       }
-      frames.push({ caption: 'Done. Each label is the length of the shortest path from the start', side: table() });
+      frames.push({ caption: tt('djEnd', {}, 'Done. Each label is the length of the shortest path from the start'), side: table() });
       return frames;
     },
   };
   function sideList(title, items) {
-    return `<div class="side-title">${esc(title)}</div><div class="side-list">${items.length ? items.map((x) => `<span>${esc(x)}</span>`).join('') : '<em>empty</em>'}</div>`;
+    return `<div class="side-title">${esc(title)}</div><div class="side-list">${items.length ? items.map((x) => `<span>${esc(x)}</span>`).join('') : `<em>${tr('empty')}</em>`}</div>`;
   }
   function sideTable(head, rows) {
     return `<table class="side-table"><tr>${head.map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;

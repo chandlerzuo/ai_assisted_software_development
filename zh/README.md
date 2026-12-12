@@ -24,7 +24,7 @@
 
 ## 为什么要开设一门新课程?
 
-传统的计算机科学课程假定瓶颈在于手工*编写*代码。这个假定已经不再成立。现在的瓶颈是**知道要构建什么、判断构建出来的东西是否正确,以及让它在生产环境中持续运行。**本课程围绕这一新的瓶颈,重构了计算机学位的核心内容(编程入门、数据结构与算法、计算机系统、操作系统、网络、数据库、软件工程、安全和系统设计)。(*数据结构*、*算法*和*操作系统*等术语会在各模块和[术语表](resources/glossary.md)中解释。)关于我们保留什么、压缩什么、跳过什么,请参见 [PHILOSOPHY.md](PHILOSOPHY.md)。
+传统的计算机科学课程假定瓶颈在于手工*编写*代码。这个假定已经不再成立。现在的瓶颈是**知道要构建什么、判断构建出来的东西是否正确,以及让它在生产环境中持续运行。** 本课程围绕这一新的瓶颈,重构了计算机学位的核心内容(编程入门、数据结构与算法、计算机系统、操作系统、网络、数据库、软件工程、安全和系统设计)。(*数据结构*、*算法*和*操作系统*等术语会在各模块和[术语表](resources/glossary.md)中解释。)关于我们保留什么、压缩什么、跳过什么,请参见 [PHILOSOPHY.md](PHILOSOPHY.md)。
 
 ## 课程地图
 
@@ -38,7 +38,7 @@
 | 2 | 5. 生产工程 | [18 安全](modules/18-security/) · [19 可靠性与可观测性](modules/19-reliability-and-observability/) · [20 交付:CI/CD 与部署](modules/20-delivery-ci-cd-and-deployment/) · [21 大规模测试策略](modules/21-test-strategy-at-scale/) · [22 调试与遗留代码](modules/22-debugging-and-legacy-code/) |
 | 2 | 6. 系统设计 | [23 系统设计基础](modules/23-system-design-fundamentals/) · [24 分布式系统模式](modules/24-distributed-systems-patterns/) · [25 设计文档与估算](modules/25-design-documents-and-estimation/) · [26 软件中的 AI 组件](modules/26-ai-components-inside-software/) · [27 职业实践](modules/27-professional-practice/) |
 
-**工具箱主线。**这是围绕工程师日常所用工具的简短实操模块,在实验课期间与主线课程并行进行。其中 Git 占三个模块。
+**工具箱主线。** 这是围绕工程师日常所用工具的简短实操模块,在实验课期间与主线课程并行进行。其中 Git 占三个模块。
 
 | 工具箱模块 | 周次 | 重点 |
 |---|---|---|

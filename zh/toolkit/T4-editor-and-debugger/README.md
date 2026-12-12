@@ -7,11 +7,11 @@
 
 ## 关键术语(通俗说明)
 
-- **源代码(source code):** 程序员编写的文本文件。**程序(program):** 计算机遵循的一组指令。**运行(run)**程序:让计算机执行这些指令。**变量(variable)**是存放一个值的带名字的盒子;**函数(function)**是带名字、可重复使用的一组指令。**状态(state)**指某一时刻所有变量的当前值。
-- **编辑器 / IDE:** 编辑器是用来写代码的程序;IDE(集成开发环境,integrated development environment)在此基础上增加调试器和终端等工具。**VS Code** 是一款流行的免费编辑器。**扩展(extension)**是为它增加新功能的附加组件。
+- **源代码(source code):** 程序员编写的文本文件。**程序(program):** 计算机遵循的一组指令。**运行(run)** 程序:让计算机执行这些指令。**变量(variable)** 是存放一个值的带名字的盒子;**函数(function)** 是带名字、可重复使用的一组指令。**状态(state)** 指某一时刻所有变量的当前值。
+- **编辑器 / IDE:** 编辑器是用来写代码的程序;IDE(集成开发环境,integrated development environment)在此基础上增加调试器和终端等工具。**VS Code** 是一款流行的免费编辑器。**扩展(extension)** 是为它增加新功能的附加组件。
 - **终端:** 一个文本窗口,你在其中输入命令而不是用鼠标点击(在 [T5](../T5-command-line-power-tools/) 中系统讲授)。**调试器:** 在你的控制下让程序"慢动作"运行的工具。**缺陷(bug):** 导致程序做错事的错误。
 - **Python:** 实验中使用的编程语言。`.py` 文件就是 Python 源代码。
-- **Git / diff:** Git 是记录文件每个版本的工具(在 [T1](../T1-git-foundations/) 中讲授)。**diff(差异)**是并排列出两个版本之间究竟哪些行发生了变化的清单。
+- **Git / diff:** Git 是记录文件每个版本的工具(在 [T1](../T1-git-foundations/) 中讲授)。**diff(差异)** 是并排列出两个版本之间究竟哪些行发生了变化的清单。
 
 ## 为什么重要
 
@@ -56,7 +56,7 @@
 
 ### 2. 语言服务器
 
-编辑器本身并不理解 Python、TypeScript 或 Go。一个独立的程序,即**语言服务器(language server)**,会**解析(parse)**你的代码(读取并理清它的结构,就像给句子划分成分),并通过**语言服务器协议(Language Server Protocol,LSP)**回答关于代码的问题。**协议(protocol)**是两个程序之间约定好的消息格式,因此任何编辑器都能与任何语言服务器对话。Pylance 或 Pyright 为 Python 服务,`tsserver` 为 TypeScript 服务,`gopls` 为 Go 服务。(TypeScript 和 Go 是另外两种编程语言;现在不必关心这些名字。)
+编辑器本身并不理解 Python、TypeScript 或 Go。一个独立的程序,即**语言服务器(language server)**,会**解析(parse)** 你的代码(读取并理清它的结构,就像给句子划分成分),并通过**语言服务器协议(Language Server Protocol,LSP)** 回答关于代码的问题。**协议(protocol)** 是两个程序之间约定好的消息格式,因此任何编辑器都能与任何语言服务器对话。Pylance 或 Pyright 为 Python 服务,`tsserver` 为 TypeScript 服务,`gopls` 为 Go 服务。(TypeScript 和 Go 是另外两种编程语言;现在不必关心这些名字。)
 
 ```
 Editor                                   Language server
@@ -69,7 +69,7 @@ Editor                                   Language server
   │◄──── textDocument/publishDiagnostics ──────────│  (pushed as you type)
 ```
 
-语言服务器基于代码的**结构**工作:名称、**作用域(scope)**(程序中某个名称可见的部分)、**导入(import)**(从另一个文件引入代码的行)以及**类型(type)**(值的种类,例如数字或文本)。它知道函数 `total` 和变量 `subtotal` 是不同的东西,尽管一个名称包含另一个。它还提供**悬停(hover)**(类型和文档)、**自动补全(autocomplete)**和**诊断(diagnostics)**(对未定义的名称、错误的**实参(argument)**个数(实参是你交给函数的值)以及类型错误显示红色波浪线)。对于 Python,请在基础(basic)或标准(standard)模式下开启类型检查。它能在你运行任何代码之前,抓住许多 AI 幻觉,例如调用不存在的函数或方法。
+语言服务器基于代码的**结构**工作:名称、**作用域(scope)**(程序中某个名称可见的部分)、**导入(import)**(从另一个文件引入代码的行)以及**类型(type)**(值的种类,例如数字或文本)。它知道函数 `total` 和变量 `subtotal` 是不同的东西,尽管一个名称包含另一个。它还提供**悬停(hover)**(类型和文档)、**自动补全(autocomplete)** 和**诊断(diagnostics)**(对未定义的名称、错误的**实参(argument)** 个数(实参是你交给函数的值)以及类型错误显示红色波浪线)。对于 Python,请在基础(basic)或标准(standard)模式下开启类型检查。它能在你运行任何代码之前,抓住许多 AI 幻觉,例如调用不存在的函数或方法。
 
 ### 3. 重命名符号 vs. 查找/替换
 
@@ -94,7 +94,7 @@ after:  {'order_total_cents': 350, 'label': 'order_total: 350'}
 
 ### 4. 调试器
 
-调试器在受控状态下运行你的程序,让你可以暂停它并检查一切。在下表中,**行(line)**是源代码的一行,**迭代(iteration)**是循环(重复多次的代码)的一轮,**表达式(expression)**是任何能产生值的东西,例如 `len(items) + 1`。**函数调用(function call)**是运行一个函数;**帧(frame)**是一次调用自己的那组变量。
+调试器在受控状态下运行你的程序,让你可以暂停它并检查一切。在下表中,**行(line)** 是源代码的一行,**迭代(iteration)** 是循环(重复多次的代码)的一轮,**表达式(expression)** 是任何能产生值的东西,例如 `len(items) + 1`。**函数调用(function call)** 是运行一个函数;**帧(frame)** 是一次调用自己的那组变量。
 
 | 概念 | 作用 | 何时使用 |
 |---|---|---|
@@ -141,10 +141,10 @@ Bo 只订了一件商品,但 `items` 里有三件,包括 Ana 的。默认列表 
 
 ### 6. 终端里的 pdb 和 `breakpoint()`
 
-你不会总有图形界面:远程服务器、容器或 CI 任务里就没有。Python 内置的调试器 `pdb` 在任何地方都能用。(**远程服务器(remote server)**是你通过网络控制的另一台计算机;**容器(container)**是封闭、可复现的小型环境,见 [T6](../T6-containers-and-dev-environments/);**CI** 是在机器上自动测试你代码的任务,见 [T2](../T2-git-collaboration/)。)
+你不会总有图形界面:远程服务器、容器或 CI 任务里就没有。Python 内置的调试器 `pdb` 在任何地方都能用。(**远程服务器(remote server)** 是你通过网络控制的另一台计算机;**容器(container)** 是封闭、可复现的小型环境,见 [T6](../T6-containers-and-dev-environments/);**CI** 是在机器上自动测试你代码的任务,见 [T2](../T2-git-collaboration/)。)
 
 - 在某一行加上 `breakpoint()`,或运行 `python3 -m pdb script.py`(`python3` 启动 Python **解释器(interpreter)**,即逐行读取并执行 Python 代码的程序;`-m pdb` 告诉它运行 `pdb` 模块,`script.py` 是你的文件)。出现 `(Pdb)` 提示符表示它在等待命令。
-- 命令:`n`(next / 单步跳过)、`s`(单步进入)、`r`(return / 单步跳出)、`c`(continue / 继续)、`b 20` 或 `b file.py:20, condition`(断点)、`p expr` / `pp expr`(打印 / 美化打印)、`l`(列出源代码)、`w`(where:调用栈)、`u` / `d`(在栈中上移和下移)、`q`(退出)。**回溯(traceback)**是 Python 在崩溃时打印的调用列表。
+- 命令:`n`(next / 单步跳过)、`s`(单步进入)、`r`(return / 单步跳出)、`c`(continue / 继续)、`b 20` 或 `b file.py:20, condition`(断点)、`p expr` / `pp expr`(打印 / 美化打印)、`l`(列出源代码)、`w`(where:调用栈)、`u` / `d`(在栈中上移和下移)、`q`(退出)。**回溯(traceback)** 是 Python 在崩溃时打印的调用列表。
 - **事后调试(post-mortem):** `python3 -m pdb -c continue script.py`(`-c continue` 是一个标志(flag),即改变命令行为的选项,这里是在开始时自动输入 `continue`)会运行脚本,并在**崩溃的那一行**把你带入调试器,所有变量都完好保留:
 
 ```
@@ -164,7 +164,7 @@ Uncaught exception. Entering post mortem debugging
 
 ### 7. 保存时运行格式化器和 linter
 
-把编辑器配置为**保存时格式化**(Python 用 ruff format 或 black,JS/TS 用 Prettier;**格式化器(formatter)**把代码重写成统一的版式,**linter** 则在不运行代码的情况下警告可能的错误),并在你输入时显示 **lint 诊断**(ruff)。这样代码风格就不会在评审中被提起,而诊断会在 AI 输出落地的那一刻,抓住未使用的导入、未定义的名称、可变默认值和被遮蔽的变量。把团队的设置(`pyproject.toml`、`.editorconfig`、`.vscode/settings.json`)**提交(commit)**(在 git 中保存永久、共享的快照;见 [T1](../T1-git-foundations/)),这样每个人以及每个智能体都遵循相同的规则。
+把编辑器配置为**保存时格式化**(Python 用 ruff format 或 black,JS/TS 用 Prettier;**格式化器(formatter)** 把代码重写成统一的版式,**linter** 则在不运行代码的情况下警告可能的错误),并在你输入时显示 **lint 诊断**(ruff)。这样代码风格就不会在评审中被提起,而诊断会在 AI 输出落地的那一刻,抓住未使用的导入、未定义的名称、可变默认值和被遮蔽的变量。把团队的设置(`pyproject.toml`、`.editorconfig`、`.vscode/settings.json`)**提交(commit)**(在 git 中保存永久、共享的快照;见 [T1](../T1-git-foundations/)),这样每个人以及每个智能体都遵循相同的规则。
 
 ### 8. 编辑器中的 AI 助手
 
@@ -172,7 +172,7 @@ Uncaught exception. Entering post mortem debugging
 |---|---|---|
 | **行内补全(Inline completion)**(幽灵文本(ghost text):淡色显示的建议代码) | 在你输入时建议下一行或下一段代码;`Tab` 接受 | 在按 `Tab` 之前读完整条建议。如果只有一部分正确,可逐词接受(`Cmd+→` / `Ctrl+→`)。留意编造的名称、差一错误(off-by-one)的范围,以及看似合理但错误的常量。 |
 | **聊天(Chat)** | 在侧边面板中回答问题并提出代码 | 把它当作草稿。自己应用它,再让语言服务器和测试来检查。 |
-| **智能体模式(Agent mode)** | 编辑多个文件并运行命令 | 接受之前,打开**源代码管理(Source Control)**视图(VS Code 中列出已更改文件的面板),像对待 Aider(一个终端里的 AI 编程助手)和 `git diff`(打印更改的 git 命令;模块 04)那样,阅读每个文件的 diff。检查有没有你没预料到会改动的文件。 |
+| **智能体模式(Agent mode)** | 编辑多个文件并运行命令 | 接受之前,打开**源代码管理(Source Control)** 视图(VS Code 中列出已更改文件的面板),像对待 Aider(一个终端里的 AI 编程助手)和 `git diff`(打印更改的 git 命令;模块 04)那样,阅读每个文件的 diff。检查有没有你没预料到会改动的文件。 |
 
 Continue(一个开源的编辑器扩展)可配合由 Ollama 提供服务的**本地**模型(运行在你自己计算机上的 AI 模型)使用,如 [setup/](../../setup/) 中所设置的。无论用哪种工具,规则都一样:**diff 才是事实**,而不是助手对它所做之事的总结。
 
@@ -184,8 +184,8 @@ VS Code 可以通过 **SSH**(通过网络安全登录另一台计算机的方式
 
 - **编辑器之争与深度定制**(Vim 键位、主题、上百个扩展)。等概念扎实之后,用你喜欢的就行。
 - **性能分析器(Profiler)**(测量程序时间花在哪里的工具)。它们随性能在模块 06 引入,随生产环境调试在模块 22 引入。
-- **调试已编译代码或原生代码**(gdb、lldb;"已编译"的代码由**编译器(compiler)**提前翻译成机器指令,不同于由解释器直接读取的 Python)。概念相同,只是命令不同;只有做系统方面的工作时才需要。
-- **远程附加到运行中的服务器**(**服务器(server)**是等待并回应其他程序请求的程序)。在模块 22 中简要涉及。
+- **调试已编译代码或原生代码**(gdb、lldb;"已编译"的代码由**编译器(compiler)** 提前翻译成机器指令,不同于由解释器直接读取的 Python)。概念相同,只是命令不同;只有做系统方面的工作时才需要。
+- **远程附加到运行中的服务器**(**服务器(server)** 是等待并回应其他程序请求的程序)。在模块 22 中简要涉及。
 
 ## AI 如何出错
 

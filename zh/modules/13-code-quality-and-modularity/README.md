@@ -106,7 +106,7 @@ def book(user, event, qty):
     return reserve(user, event, qty)
 ```
 
-- **注释解释*为什么*,而不是*是什么*。** `# retry because the payment provider returns 503 during deploys` 很有价值。`# increment i` 是噪音。AI 的输出常常充斥着说明"是什么"的注释,而缺少说明"为什么"的注释。评审时,要求写出原因。
+- **注释解释“为什么”,而不是“是什么”。** `# retry because the payment provider returns 503 during deploys` 很有价值。`# increment i` 是噪音。AI 的输出常常充斥着说明"是什么"的注释,而缺少说明"为什么"的注释。评审时,要求写出原因。
 
 ### 3. 模块、内聚与耦合
 

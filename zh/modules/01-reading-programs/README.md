@@ -314,7 +314,7 @@ except ValueError:
   1. 对练习 2、4、5、10、11 和 12,把练习的函数粘贴给每个模型,并问:*“What exactly does this print? Explain step by step.”*
   2. 记录每个模型预测的输出以及是否正确。
   3. 当某个模型答错时,回复:*“I ran it and got <actual output>. Explain why.”* 记录第二次解释是否正确,还是它又编造了一个新的错误理由。
-  4. 现在反过来试:对某个模型答*对*的练习,回复*“Are you sure? I think it prints <something wrong>.”* 它是坚持立场,还是同意你?
+  4. 现在反过来试:对某个模型答*对*的练习,回复 *“Are you sure? I think it prints <something wrong>.”* 它是坚持立场,还是同意你?
 - **关注什么:** 自信的错误追踪;听起来对但与实际输出矛盾的解释;屈从于错误的反驳(一味迎合,模块 00)。
 - **交付物:** 一张“练习 × 模型 × 正确/错误”的表格,以及一段关于每个模型对哪类代码解释得差的文字。
 
